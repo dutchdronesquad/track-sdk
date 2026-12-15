@@ -914,6 +914,7 @@ export function DiveGate3D({
             color={selected ? "#93c5fd" : color}
             transparent
             opacity={selected ? 0.15 : 0.07}
+            depthWrite={false}
             side={THREE.DoubleSide}
           />
         </mesh>
