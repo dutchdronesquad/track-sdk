@@ -32,7 +32,8 @@ import { Gate3D } from "./Gate3D";
 import { Ladder3D } from "./Ladder3D";
 import { Flag3D } from "./Flag3D";
 import { DiveGate3D } from "./DiveGate3D";
-import { getTunnel3DParts, Tunnel3D } from "./Tunnel3D";
+import { getTunnelLayout } from "@trackdraw/schema/geometry/tunnel";
+import { Tunnel3D } from "./Tunnel3D";
 import { Cone3D } from "../../components/canvas/preview3d/items/Cone3D";
 import { Label3D } from "../../components/canvas/preview3d/items/Label3D";
 import { StartFinish3D } from "../../components/canvas/preview3d/items/StartFinish3D";
@@ -122,7 +123,7 @@ const shapeTopYDispatch: Record<ShapeKind, (shape: Shape) => number> = {
   },
   divegate: (shape) => Math.max(getDiveGateTopY(shape as DiveGateShape), 0.5),
   barrier: (shape) => getBarrierTopY(shape as BarrierShape),
-  tunnel: (shape) => getTunnel3DParts(shape as TunnelShape).layout.topY,
+  tunnel: (shape) => getTunnelLayout(shape as TunnelShape).topY,
 };
 
 function getShapeTopY(shape: Shape): number {
