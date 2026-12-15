@@ -63,6 +63,10 @@
     "./geometry/frame-gate": {
       "types": "./dist/geometry/frame-gate.d.ts",
       "import": "./dist/geometry/frame-gate.js"
+    },
+    "./geometry/tunnel": {
+      "types": "./dist/geometry/tunnel.d.ts",
+      "import": "./dist/geometry/tunnel.js"
     }
   },
   "repository": {

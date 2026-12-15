@@ -168,12 +168,12 @@ export const scenarios: Scenario[] = [
   })),
   {
     id: "tiny-whoop",
-    name: "Tiny Whoop frames",
+    name: "Tiny Whoop course",
     group: "Tracks",
     description:
-      "Closed rectangle, hoop and hexagon frames on a small indoor field, each tagged with its clear opening.",
+      "Closed rectangle, hoop and hexagon frames and a straight tunnel on a small indoor field, each tagged with its clear opening.",
     design: {
-      ...base("Tiny Whoop frames", [], 7, 6),
+      ...base("Tiny Whoop course", [], 7, 6),
       field: { width: 7, height: 6, origin: "tl", gridStep: 0.25, ppm: 100 },
       shapes: [
         {
@@ -211,6 +211,16 @@ export const scenarios: Scenario[] = [
           thick: 0.03,
           elevation: 0.15,
           frameProfile: "hexagon",
+        },
+        {
+          id: "tunnel",
+          kind: "tunnel",
+          x: 5.4,
+          y: 4.1,
+          rotation: 200,
+          width: 0.6,
+          height: 0.6,
+          length: 1,
         },
       ],
     },

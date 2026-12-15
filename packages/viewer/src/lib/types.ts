@@ -3,7 +3,14 @@ import type { ShapeKind } from "@trackdraw/schema/shape-types";
 
 export type InventoryShapeKind = Extract<
   ShapeKind,
-  "gate" | "flag" | "cone" | "startfinish" | "ladder" | "divegate" | "barrier"
+  | "gate"
+  | "flag"
+  | "cone"
+  | "startfinish"
+  | "ladder"
+  | "divegate"
+  | "barrier"
+  | "tunnel"
 >;
 
 export type InventoryProfile = Record<InventoryShapeKind, number>;

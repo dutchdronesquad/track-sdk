@@ -19,6 +19,7 @@ export type {
   StartFinishShape,
   TowerShape,
   TrackDesign,
+  TunnelShape,
 } from "./lib/types";
 
 export type { MeasurementUnitSystem } from "./lib/track/units";
