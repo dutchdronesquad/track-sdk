@@ -268,7 +268,7 @@ function PanelFrameLadder3D({
   elevationOverrideRef?: RefObject<number | null>;
   visual: PanelFrameLadderVisualSpec;
 }) {
-  const { frame, panels } = visual;
+  const { panels } = visual;
   const topPanel = panels.top;
   const {
     bannerH,
@@ -468,16 +468,6 @@ function PanelFrameLadder3D({
                 emissiveIntensity={panelEmissiveIntensity}
               />
             </mesh>
-            {/* Opening fill */}
-            <mesh position={[0, section.openingMidY, -panelDepth / 2 - 0.004]}>
-              <planeGeometry args={[w, openingH]} />
-              <meshBasicMaterial
-                color={frame.color}
-                transparent
-                opacity={selected ? 0.1 : 0.045}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
           </group>
         );
       })}
@@ -599,6 +589,7 @@ export function Ladder3D({
               color={selected ? "#93c5fd" : color}
               transparent
               opacity={selected ? 0.14 : 0.06}
+              depthWrite={false}
               side={THREE.DoubleSide}
             />
           </mesh>

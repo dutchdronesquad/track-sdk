@@ -264,7 +264,7 @@ function PanelFrameGate3D({
   rot: [number, number, number];
 }) {
   const catalogId = getTrackElementCatalogIdentity(shape.meta)?.elementId;
-  const { frame, panels } = visual;
+  const { panels } = visual;
   const h = shape.height ?? 2;
   const {
     frameTube,
@@ -281,7 +281,6 @@ function PanelFrameGate3D({
     topPanelHeight,
     topPanelW,
     topPanelY,
-    w,
   } = getPanelFrameGateLayout(shape, visual);
   const frameTubeMat = {
     color: "#e5e7eb",
@@ -383,16 +382,6 @@ function PanelFrameGate3D({
           />
         </Suspense>
       </PanelTextureBoundary>
-
-      <mesh position={[0, h / 2, -panelDepth / 2 - 0.004]}>
-        <planeGeometry args={[w, h]} />
-        <meshBasicMaterial
-          color={frame.color}
-          transparent
-          opacity={selected ? 0.1 : 0.045}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
     </group>
   );
 }
