@@ -16,6 +16,18 @@ import "./app.css";
 import { Preview } from "./preview";
 import { Showcase } from "./showcase";
 import { Develop } from "./develop";
+import { DemoNavigation } from "./navigation";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./components/ui/sheet";
+import { ChevronDown, Link2, SlidersHorizontal, Upload } from "lucide-react";
+import logo from "./assets/trackdraw-logo-color-darkbg.svg";
 
 import { importTrack, type ImportedTrack } from "./import-track";
 
@@ -25,6 +37,7 @@ function App() {
   const [state, setState] = useState(() => readState(location.search));
   const [settings, setSettings] = useState(false);
   const [search, setSearch] = useState("");
+  const [picker, setPicker] = useState(false);
   const [imported, setImported] = useState<ImportedTrack | null>(null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -217,169 +230,254 @@ function App() {
     </label>
   );
   const groups = ["Tracks", "Items", "Edge cases"];
+  const query = search.trim().toLowerCase();
+  const sceneList = (inSheet: boolean) => (
+    <>
+      <label className="scenario-search">
+        <span className="visually-hidden">Search scenes</span>
+        <input
+          type="search"
+          placeholder="Find a scene…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </label>
+      {groups.map((group) => {
+        const matches = scenarios.filter(
+          (s) =>
+            s.group === group &&
+            `${s.name} ${s.description}`.toLowerCase().includes(query)
+        );
+        if (!matches.length) return null;
+        return (
+          <section key={group} className="scenario-group">
+            <h2>{group}</h2>
+            {matches.map((s) => {
+              const selected = !imported && s.id === state.scenario;
+              const button = (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="scenario-item"
+                  aria-pressed={selected}
+                  onClick={() => choose(s.id)}
+                >
+                  {s.name}
+                </button>
+              );
+              return inSheet ? (
+                <SheetClose key={s.id} asChild>
+                  {button}
+                </SheetClose>
+              ) : (
+                button
+              );
+            })}
+          </section>
+        );
+      })}
+    </>
+  );
   return (
-    <div className={`scenarios ${state.clean === "on" ? "clean" : ""}`}>
-      <header className="header" inert={settings}>
-        <a className="brand" href="/" aria-label="TrackDraw Demo home">
-          <span className="brand-symbol">↗</span>
-          <strong>
-            TrackDraw<span> / Demo</span>
-          </strong>
-        </a>
-        <span className="dev-badge">DEVELOPMENT</span>
-        <div className="header-actions">
-          <label className="button import">
-            {busy ? "Loading…" : "Import track"}
-            <input
-              type="file"
-              accept=".json,.tdviewer.zip,.zip"
-              disabled={busy}
-              onChange={(e) => {
-                void load(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          <button onClick={() => void copyLink()}>Copy preview URL</button>
-          <button
-            className="primary"
-            ref={finetuneButton}
-            aria-expanded={settings}
-            aria-controls="settings"
-            onClick={() => setSettings((v) => !v)}
-          >
-            Finetune
-          </button>
+    <div
+      className={`developer scenario-page ${state.clean === "on" ? "clean" : ""}`}
+    >
+      <header className="developer-nav" inert={settings}>
+        <div className="developer-nav-inner">
+          <a href="/" aria-label="TrackDraw viewer demo home">
+            <img src={logo} alt="TrackDraw" width={180} height={35} />
+          </a>
+          <DemoNavigation
+            label="Scenario navigation"
+            badge={<span className="demo-badge">Demo</span>}
+            links={[
+              { href: "/", label: "Showcase" },
+              { href: "/develop", label: "Developers" },
+              { href: "/scenarios", label: "Scenario tools", current: true },
+              {
+                href: "https://github.com/dutchdronesquad/track-viewer",
+                label: "GitHub ↗",
+                external: true,
+              },
+            ]}
+          />
         </div>
       </header>
-      <main className="workspace" inert={settings}>
-        <aside className="scenarios">
-          <div className="eyebrow">EXPLORE THE VIEWER</div>
-          <h1>Choose a scene.</h1>
-          <p className="muted">Real rendering. Repeatable scenarios.</p>
-          <input
-            className="search"
-            type="search"
-            aria-label="Search scenarios"
-            placeholder="Find a scene…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {groups.map((group) => (
-            <section key={group}>
-              <h2>{group}</h2>
-              {scenarios
-                .filter(
-                  (s) =>
-                    s.group === group &&
-                    `${s.name} ${s.description}`
-                      .toLowerCase()
-                      .includes(search.toLowerCase())
-                )
-                .map((s) => (
-                  <button
-                    key={s.id}
-                    className={`scene ${!imported && s.id === state.scenario ? "selected" : ""}`}
-                    aria-pressed={!imported && s.id === state.scenario}
-                    onClick={() => choose(s.id)}
-                  >
-                    <span>{s.name}</span>
-                    <span className="scene-arrow">↗</span>
-                  </button>
-                ))}
-            </section>
-          ))}
-          <div className="sidebar-note">
-            Scenario tools · public viewer API
-            <br />
-            No account or editor state.
+      <main className="scenario-main" inert={settings}>
+        <div className="scenario-intro">
+          <div>
+            <p className="dev-eyebrow">Scenario tools · public viewer API</p>
+            <h1>Choose a scene.</h1>
+            <p>
+              Real rendering, repeatable scenarios. Every scene and setting
+              lives in the URL. No account or editor state.
+            </p>
           </div>
-        </aside>
-        <div className="stage-area">
-          <div className="scene-heading">
-            <div>
-              <div className="eyebrow">
-                {imported ? "LOCAL IMPORT" : scenario.group.toUpperCase()}
-              </div>
-              <h2>{imported?.name ?? scenario.name}</h2>
-              <p className="muted">
-                {imported
-                  ? "Your track, rendered locally. Choose any scene to return to fixtures."
-                  : scenario.description}
-              </p>
-            </div>
-            <div className="view-switch" aria-label="Preview view">
-              {(["2d", "3d"] as const).map((view) => (
-                <button
-                  key={view}
-                  aria-pressed={state.view === view}
-                  className={state.view === view ? "active" : ""}
-                  onClick={() => patch("view", view)}
-                >
-                  {view.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div
-            className={`stage background-${state.background} viewport-${state.viewport} ${state.compare === "on" ? "comparison" : ""}`}
-          >
-            <div className="preview-frame">
-              <Preview
-                key={imported?.id ?? scenario.id}
-                options={options}
-                resetRevision={resetRevision}
-                onState={setEffective}
+          <div className="scenario-actions">
+            <label className="scenario-button scenario-import">
+              <Upload size={16} aria-hidden />
+              {busy ? "Loading…" : "Import track"}
+              <input
+                type="file"
+                accept=".json,.tdviewer.zip,.zip"
+                disabled={busy}
+                onChange={(e) => {
+                  void load(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
               />
-            </div>
-            {state.compare === "on" && (
-              <div className="preview-frame">
-                <Preview
-                  key={`compare-${imported?.id ?? scenario.id}`}
-                  options={{
-                    ...options,
-                    theme: state.theme === "light" ? "dark" : "light",
-                    view: state.view === "3d" ? "2d" : "3d",
-                  }}
-                  resetRevision={resetRevision}
-                  onState={setCompared}
-                />
+            </label>
+            <button
+              type="button"
+              className="scenario-button"
+              onClick={() => void copyLink()}
+            >
+              <Link2 size={16} aria-hidden />
+              Copy preview URL
+            </button>
+            <button
+              type="button"
+              className="scenario-button primary"
+              ref={finetuneButton}
+              aria-expanded={settings}
+              aria-controls="settings"
+              onClick={() => setSettings((v) => !v)}
+            >
+              <SlidersHorizontal size={16} aria-hidden />
+              Finetune
+            </button>
+          </div>
+        </div>
+        <div className="scenario-layout">
+          <aside className="scenario-list" aria-label="Scenes">
+            {sceneList(false)}
+          </aside>
+          <Sheet open={picker} onOpenChange={setPicker}>
+            <SheetTrigger asChild>
+              <button type="button" className="scenario-picker">
+                <span>
+                  {imported?.name ?? scenario.name}
+                  <small>
+                    {imported ? "Local import" : scenario.group} · Choose a
+                    scene
+                  </small>
+                </span>
+                <ChevronDown size={18} aria-hidden />
+              </button>
+            </SheetTrigger>
+            <SheetContent closeLabel="Close scenes" className="scenario-sheet">
+              <SheetHeader>
+                <SheetTitle>Choose a scene</SheetTitle>
+                <SheetDescription className="demo-nav-description">
+                  Pick a track, item or edge case to preview.
+                </SheetDescription>
+              </SheetHeader>
+              <nav aria-label="Scenes">{sceneList(true)}</nav>
+            </SheetContent>
+          </Sheet>
+          <section className="scenario-stage" aria-label="Selected scene">
+            <div className="scenario-heading">
+              <div>
+                <p className="dev-eyebrow">
+                  {imported ? "Local import" : scenario.group}
+                </p>
+                <h2>{imported?.name ?? scenario.name}</h2>
+                <p className="scenario-description">
+                  {imported
+                    ? "Your track, rendered locally. Choose any scene to return to fixtures."
+                    : scenario.description}
+                </p>
               </div>
+              {state.controls === "off" && (
+                <div className="scenario-view-switch" aria-label="Preview view">
+                  {(["2d", "3d"] as const).map((view) => (
+                    <button
+                      key={view}
+                      type="button"
+                      aria-pressed={state.view === view}
+                      onClick={() => patch("view", view)}
+                    >
+                      {view.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="scenario-preview">
+              <div className="scenario-preview-bar">
+                <span>Live preview</span>
+                <span className="scenario-status">
+                  <span className="status-dot" />
+                  {effective
+                    ? `${effective.view.toUpperCase()}${!effective.available3D ? " · WebGL unavailable" : " · interactive"}`
+                    : "Initializing viewer…"}
+                  {state.compare === "on" && compared
+                    ? ` / ${compared.view.toUpperCase()} comparison`
+                    : ""}
+                </span>
+              </div>
+              <div
+                className={`stage background-${state.background} viewport-${state.viewport} ${state.compare === "on" ? "comparison" : ""}`}
+              >
+                <div className="preview-frame">
+                  <Preview
+                    key={imported?.id ?? scenario.id}
+                    options={options}
+                    resetRevision={resetRevision}
+                    onState={setEffective}
+                  />
+                </div>
+                {state.compare === "on" && (
+                  <div className="preview-frame">
+                    <Preview
+                      key={`compare-${imported?.id ?? scenario.id}`}
+                      options={{
+                        ...options,
+                        theme: state.theme === "light" ? "dark" : "light",
+                        view: state.view === "3d" ? "2d" : "3d",
+                      }}
+                      resetRevision={resetRevision}
+                      onState={setCompared}
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="scenario-preview-footer">
+                <span>
+                  {design.field.width} × {design.field.height} m ·{" "}
+                  {design.shapes.length} items
+                </span>
+                {state.reset === "off" && (
+                  <button
+                    type="button"
+                    className="scenario-button"
+                    onClick={() => reset((n) => n + 1)}
+                  >
+                    Reset overview
+                  </button>
+                )}
+              </div>
+            </div>
+            <p className="notice" role="status">
+              {notice}
+            </p>
+            {state.assets === "missing" && (
+              <p className="asset-warning">
+                Missing-asset mode: all requested textures intentionally return
+                404. Choose Obstacle catalog to inspect the renderer’s fallback.
+              </p>
             )}
-          </div>
-          <div className="stage-footer">
-            <span>
-              <span className="status-dot" />
-              {effective
-                ? `${effective.view.toUpperCase()}${!effective.available3D ? " · WebGL unavailable" : " · interactive"}`
-                : "Initializing viewer…"}
-              {state.compare === "on" && compared
-                ? ` / ${compared.view.toUpperCase()} comparison`
-                : ""}
-            </span>
-            <span>
-              {design.field.width} × {design.field.height} m ·{" "}
-              {design.shapes.length} items
-            </span>
-            <button onClick={() => reset((n) => n + 1)}>Reset overview</button>
-          </div>
-          <p className="notice" role="status">
-            {notice}
-          </p>
-          {state.assets === "missing" && (
-            <p className="asset-warning">
-              Missing-asset mode: all requested textures intentionally return
-              404. Choose Obstacle catalog to inspect the renderer’s fallback.
-            </p>
-          )}
-          <details className="integration">
-            <summary>Integration options</summary>
-            <p className="muted">
-              Supply your validated snapshot design. Runtime callbacks and local
-              archive URLs are omitted below.
-            </p>
-            <pre>{`createTrackDrawViewer(container, ${JSON.stringify({ ...options, design: "snapshot.design", assetResolver: undefined, onViewChange: undefined }, null, 2)});`}</pre>
-          </details>
+            <details className="integration">
+              <summary>Integration options</summary>
+              <p>
+                Supply your validated snapshot design. Runtime callbacks and
+                local archive URLs are omitted below.
+              </p>
+              <pre>
+                <code>{`createTrackDrawViewer(container, ${JSON.stringify({ ...options, design: "snapshot.design", assetResolver: undefined, onViewChange: undefined }, null, 2)});`}</code>
+              </pre>
+            </details>
+          </section>
         </div>
       </main>
       {settings && (
