@@ -58,6 +58,6 @@ The renderer-independent `@trackdraw/schema/geometry/frame-gate` entry derives i
 
 ## Straight tunnels
 
-`tunnel` shapes describe a straight closed tunnel by its clear opening `width` and `height` and its travel `length`, plus an optional external wall `thick`ness (default 0.02 m). The three dimensions are independent. Rotation follows the gate convention: the route travels along the local forward axis, and a 180° turn swaps entry and exit. The tunnel stands on the floor with two side walls and a roof; both ends are open.
+`tunnel` shapes describe a straight closed tunnel by its `profile` (`rectangle`, `round` or `hexagon`, default `rectangle`), its clear opening `width` and `height` and its travel `length`, plus an optional wall `thick`ness (default 0.02 m). For `round` and `hexagon`, `width` is the diameter or the size across flats and `height` follows it. The dimensions are otherwise independent. Rotation follows the gate convention: the route travels along the local forward axis, and a 180° turn swaps entry and exit. The tunnel is a closed tube resting on the floor; both ends are open.
 
 The renderer-independent `@trackdraw/schema/geometry/tunnel` entry normalizes the dimensions and derives the local layout and both opening planes on the field. Snapshots containing a tunnel require `shape:tunnel`, so older viewers reject them safely. Publish both packages before adding tunnels to TrackDraw.

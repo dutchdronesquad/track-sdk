@@ -473,7 +473,9 @@ export function getTunnel2DShape(shape: TunnelShape, ppm: number) {
   const layout = getTunnelLayout(shape);
   return {
     color: shape.color ?? TUNNEL_DEFAULT_COLOR,
-    openingWidth: m2px(layout.width, ppm),
+    // From above the walls are the outermost span; round and hexagonal
+    // sections show their widest point.
+    openingWidth: m2px(layout.outerWidth - 2 * layout.thick, ppm),
     width: m2px(layout.outerWidth, ppm),
     length: m2px(layout.length, ppm),
     wall: Math.max(m2px(layout.thick, ppm), 1.5),
