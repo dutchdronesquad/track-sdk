@@ -18,7 +18,12 @@ export function DemoNavigation({
   badge,
 }: {
   label: string;
-  links: { href: string; label: string; external?: boolean }[];
+  links: {
+    href: string;
+    label: string;
+    external?: boolean;
+    current?: boolean;
+  }[];
   badge?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -38,6 +43,7 @@ export function DemoNavigation({
           href={link.href}
           target={link.external ? "_blank" : undefined}
           rel={link.external ? "noopener noreferrer" : undefined}
+          aria-current={link.current ? "page" : undefined}
         >
           {link.label}
         </a>
