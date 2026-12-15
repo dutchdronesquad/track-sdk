@@ -33,7 +33,7 @@ export function getGate2DShape(shape: GateShape, ppm: number) {
       width: m2px(layout.outerWidth, ppm),
       openingWidth: m2px(layout.clearWidth, ppm),
       depth: m2px(layout.thick, ppm),
-      color: shape.color ?? "#f97316",
+      color: shape.color ?? "#3b82f6",
       radius: 0,
     };
   }
