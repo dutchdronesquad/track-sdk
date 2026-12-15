@@ -1,3 +1,6 @@
+"use client";
+
+import { getFrameGateLayout } from "@trackdraw/schema/geometry/frame-gate";
 //
 // Copy of src/components/canvas/preview3d/items/TrackItem3D.tsx threaded
 // with an assetResolver prop, dispatched down to the texture-using leaf
@@ -5,8 +8,6 @@
 // package-local copies). The remaining leaf components (Cone3D, Label3D,
 // StartFinish3D, RaceLine3D) have no texture/store coupling and are reused
 // directly from the app.
-
-"use client";
 
 import { getTowerTopY, Tower3D } from "./Tower3D";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
@@ -122,6 +123,8 @@ const shapeTopYDispatch: Record<ShapeKind, (shape: Shape) => number> = {
 };
 
 function getShapeTopY(shape: Shape): number {
+  if (shape.kind === "gate" && shape.frameProfile)
+    return getFrameGateLayout(shape).topY;
   return shapeTopYDispatch[shape.kind](shape);
 }
 

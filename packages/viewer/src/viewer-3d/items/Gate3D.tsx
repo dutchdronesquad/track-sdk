@@ -1,4 +1,6 @@
 "use client";
+
+import { FrameGate3D } from "./FrameGate3D";
 import { PanelTextureBoundary } from "./PanelTextureBoundary";
 //
 // Copy of src/components/canvas/preview3d/items/Gate3D.tsx with every
@@ -427,6 +429,16 @@ export function Gate3D({
     (-(shape.rotation + 180) * Math.PI) / 180,
     0,
   ];
+
+  if (shape.frameProfile)
+    return (
+      <FrameGate3D
+        shape={shape}
+        selected={selected}
+        outerRef={outerRef}
+        color={color}
+      />
+    );
 
   if (visual.variant === "pvc-set") {
     return (

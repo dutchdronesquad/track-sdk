@@ -59,6 +59,10 @@
     "./appearance/registry": {
       "types": "./dist/appearance/registry.d.ts",
       "import": "./dist/appearance/registry.js"
+    },
+    "./geometry/frame-gate": {
+      "types": "./dist/geometry/frame-gate.d.ts",
+      "import": "./dist/geometry/frame-gate.js"
     }
   },
   "repository": {

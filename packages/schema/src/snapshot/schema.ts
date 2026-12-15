@@ -38,6 +38,8 @@ export const viewerShapeSchema = z.discriminatedUnion("kind", [
   z.object({
     ...base,
     kind: z.literal("gate"),
+    frameProfile: z.enum(["rectangle", "hoop", "hexagon"]).optional(),
+    elevation: z.number().nonnegative().max(100_000).optional(),
     width: dimension,
     height: dimension,
     thick: dimension.optional(),

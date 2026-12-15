@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: "src/index.ts",
     "appearance/registry": "src/appearance/registry.ts",
+    "geometry/frame-gate": "src/geometry/frame-gate.ts",
     "shape-types": "src/shape-types.ts",
     "snapshot/types": "src/snapshot/types.ts",
     "snapshot/schema": "src/snapshot/schema.ts",

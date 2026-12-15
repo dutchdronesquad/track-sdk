@@ -49,3 +49,9 @@ Viewer 1.x retains its existing `snapshot/*`, `assets/*`, and root data exports.
 5. Rendering hosts may upgrade independently during the viewer 1.x compatibility window. Link cross-repository consumer delivery to [issue #11](https://github.com/dutchdronesquad/track-viewer/issues/11) before closing it.
 
 Package extraction, npm publication and deployed consumer validation are separate delivery steps.
+
+## Closed practice frames
+
+Gate shapes can carry an optional `frameProfile` (`rectangle`, `hoop`, `hexagon`) and a floor-to-opening `elevation`. Hoops use one clear diameter; regular hexagons use the distance between opposite inner flats, with horizontal top and bottom flats. Their stored width and height are equal. Rectangles retain independent opening dimensions. Frame thickness expands outside the clear opening; floor-to-opening height is at least that thickness.
+
+The renderer-independent `@trackdraw/schema/geometry/frame-gate` entry derives inner/outer contours and dimensions without importing Three.js or a renderer. Studio and the viewer extrude those same contours. Snapshots using the profile require `shape:gate:closed-frame`; catalog provenance may also require `catalog:tiny whoop`. Existing gates and snapshot schema v1 are unchanged. Publish both packages before upgrading the TrackDraw dependency and lockfile.

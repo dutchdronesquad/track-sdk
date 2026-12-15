@@ -12,6 +12,8 @@ export { isViewerCompatible } from "@trackdraw/schema/snapshot/version";
  */
 export const RENDERER_CAPABILITIES = [
   "shape:gate",
+  "shape:gate:closed-frame",
+  "catalog:tiny whoop",
   "appearance:registry:gate-standard-v1",
   "appearance:registry:gate-championship-v1",
   "shape:tower",
