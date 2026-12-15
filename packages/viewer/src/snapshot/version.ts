@@ -26,6 +26,7 @@ export const RENDERER_CAPABILITIES = [
   "shape:ladder:thickness",
   "shape:divegate",
   "shape:barrier",
+  "shape:tunnel",
   "catalog:trackdraw",
   "catalog:multigp",
   "catalog:racegow",

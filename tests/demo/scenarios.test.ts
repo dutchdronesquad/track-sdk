@@ -58,6 +58,7 @@ describe("demo fixtures", () => {
       "polyline",
       "startfinish",
       "tower",
+      "tunnel",
     ]);
   });
   it("restores a complete scenario and ignores unsupported URL values", () => {

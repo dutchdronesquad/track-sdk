@@ -9,6 +9,7 @@ import {
   renderShape2D,
 } from "../components/canvas/renderers/shape2d";
 import { renderFrameGateLabel } from "../components/canvas/renderers/shape2d/frame-gate-label";
+import { renderTunnelLabel } from "../components/canvas/renderers/shape2d/tunnel-label";
 import { PolylineShape } from "../components/canvas/viewer/PolylineShape";
 import type { Shape } from "../types";
 
@@ -32,6 +33,7 @@ function ViewerShapeNodeComponent({
   zmin,
 }: ViewerShapeNodeProps) {
   const frameGate = shape.kind === "gate" && shape.frameProfile ? shape : null;
+  const tunnel = shape.kind === "tunnel" ? shape : null;
   const node = (
     <Group
       x={m2px(shape.kind === "polyline" ? 0 : shape.x, designPpm)}
@@ -54,16 +56,21 @@ function ViewerShapeNodeComponent({
       {shape.locked && renderLockedIndicator(shape, false, designPpm)}
     </Group>
   );
-  if (!frameGate) return node;
+  const tagged = frameGate ?? tunnel;
+  if (!tagged) return node;
   return (
     <>
       {node}
       <Group
-        x={m2px(frameGate.x, designPpm)}
-        y={m2px(frameGate.y, designPpm)}
+        x={m2px(tagged.x, designPpm)}
+        y={m2px(tagged.y, designPpm)}
         listening={false}
       >
-        {renderFrameGateLabel(frameGate, designPpm, unitSystem, isDark)}
+        {frameGate
+          ? renderFrameGateLabel(frameGate, designPpm, unitSystem, isDark)
+          : tunnel
+            ? renderTunnelLabel(tunnel, designPpm, unitSystem, isDark)
+            : null}
       </Group>
     </>
   );

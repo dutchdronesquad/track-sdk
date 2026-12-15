@@ -11,7 +11,8 @@ export type ShapeKind =
   | "startfinish"
   | "ladder"
   | "divegate"
-  | "barrier";
+  | "barrier"
+  | "tunnel";
 
 export interface BaseShape {
   appearance?: AppearanceReference;
@@ -97,6 +98,23 @@ export interface BarrierShape extends BaseShape {
   height: number; // m height above ground (top of barrier)
 }
 
+/**
+ * Straight closed tunnel resting on the floor. Width and height describe the
+ * clear opening (a round tunnel's diameter, a hexagon's distance across the
+ * flats); length is the travel distance between the two opening planes.
+ * Rotation follows the gate convention, so the route passes along the local
+ * forward axis.
+ */
+export interface TunnelShape extends BaseShape {
+  kind: "tunnel";
+  /** Cross-section. Absent means rectangle. */
+  profile?: "rectangle" | "round" | "hexagon";
+  width: number; // m clear opening width, diameter or across flats
+  height: number; // m clear opening height (equals width unless rectangle)
+  length: number; // m travel length between the opening planes
+  thick?: number; // m wall thickness outside the clear opening (default 0.02)
+}
+
 export interface PolylinePoint {
   x: number;
   y: number;
@@ -123,7 +141,8 @@ export type Shape =
   | StartFinishShape
   | LadderShape
   | DiveGateShape
-  | BarrierShape;
+  | BarrierShape
+  | TunnelShape;
 
 export type ShapeDraft<T extends Shape = Shape> = T extends Shape
   ? Omit<T, "id">

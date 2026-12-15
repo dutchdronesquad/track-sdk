@@ -55,3 +55,9 @@ Package extraction, npm publication and deployed consumer validation are separat
 Gate shapes can carry an optional `frameProfile` (`rectangle`, `hoop`, `hexagon`) and a floor-to-opening `elevation`. Hoops use one clear diameter; regular hexagons use the distance between opposite inner flats, with horizontal top and bottom flats. Their stored width and height are equal. Rectangles retain independent opening dimensions. Frame thickness expands outside the clear opening; floor-to-opening height is at least that thickness.
 
 The renderer-independent `@trackdraw/schema/geometry/frame-gate` entry derives inner/outer contours and dimensions without importing Three.js or a renderer. Studio and the viewer extrude those same contours. Snapshots using the profile require `shape:gate:closed-frame`; catalog provenance may also require `catalog:tiny whoop`. Existing gates and snapshot schema v1 are unchanged. Publish both packages before upgrading the TrackDraw dependency and lockfile.
+
+## Straight tunnels
+
+`tunnel` shapes describe a straight closed tunnel by its `profile` (`rectangle`, `round` or `hexagon`, default `rectangle`), its clear opening `width` and `height` and its travel `length`, plus an optional wall `thick`ness (default 0.02 m). For `round` and `hexagon`, `width` is the diameter or the size across flats and `height` follows it. The dimensions are otherwise independent. Rotation follows the gate convention: the route travels along the local forward axis, and a 180° turn swaps entry and exit. The tunnel is a closed tube resting on the floor; both ends are open.
+
+The renderer-independent `@trackdraw/schema/geometry/tunnel` entry normalizes the dimensions and derives the local layout and both opening planes on the field. Snapshots containing a tunnel require `shape:tunnel`, so older viewers reject them safely. Publish both packages before adding tunnels to TrackDraw.

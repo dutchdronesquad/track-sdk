@@ -95,6 +95,15 @@ export const viewerShapeSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     ...base,
+    kind: z.literal("tunnel"),
+    profile: z.enum(["rectangle", "round", "hexagon"]).optional(),
+    width: dimension,
+    height: dimension,
+    length: dimension,
+    thick: dimension.optional(),
+  }),
+  z.object({
+    ...base,
     kind: z.literal("polyline"),
     points: z
       .array(
