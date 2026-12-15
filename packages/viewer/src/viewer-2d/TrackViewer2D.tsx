@@ -390,13 +390,23 @@ const TrackViewer2D = memo(
           <ShapeNode
             key={shape.id}
             designPpm={design.field.ppm}
+            isDark={isDark}
             isPrimaryPolyline={primaryPolylineId === shape.id}
             shape={shape}
+            unitSystem={unitSystem}
             zmax={zmax}
             zmin={zmin}
           />
         )),
-      [design.field.ppm, designShapes, primaryPolylineId, zmax, zmin]
+      [
+        design.field.ppm,
+        designShapes,
+        isDark,
+        primaryPolylineId,
+        unitSystem,
+        zmax,
+        zmin,
+      ]
     );
 
     return (
