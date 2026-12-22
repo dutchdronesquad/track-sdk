@@ -32,6 +32,9 @@ export function TrackViewer({
   showSafetyNets,
   showRaceLineCurtain,
   camera3D,
+  flyThrough,
+  autoRotate,
+  showCameraControls,
   show3DAxes,
   gateBackColors,
   unitSystem,
@@ -175,6 +178,11 @@ export function TrackViewer({
                           assetsBaseUrl={assetsBaseUrl}
                           assetResolver={assetResolver}
                           camera={camera3D}
+                          flyThrough={transparent ? undefined : flyThrough}
+                          autoRotate={autoRotate}
+                          showCameraControls={
+                            !transparent && showCameraControls
+                          }
                           showGizmo={show3DAxes ?? !transparent}
                           gateBackColors={gateBackColors}
                           active={active3D}
@@ -197,7 +205,7 @@ export function TrackViewer({
                   <button
                     type="button"
                     onClick={() => setLocalReset((value) => value + 1)}
-                    className="border-border bg-card text-foreground focus-visible:outline-primary absolute right-2 bottom-2 min-h-11 rounded-md border px-3 py-2 focus-visible:outline-2"
+                    className={`border-border bg-card text-foreground focus-visible:outline-primary absolute ${!transparent && (flyThrough || showCameraControls) ? "top-2 left-2" : "right-2 bottom-2"} min-h-11 rounded-md border px-3 py-2 focus-visible:outline-2`}
                   >
                     {labels?.resetOverview ??
                       DEFAULT_VIEWER_LABELS.canvasOverlay.resetOverview}
