@@ -4,13 +4,8 @@ import type { MeasurementUnitSystem } from "./types";
 import type { ViewerDesign } from "@trackdraw/schema/snapshot/types";
 import type { AssetResolver } from "@trackdraw/schema/assets/asset-url";
 
-export const viewerScenes = [
-  "auto",
-  "grid",
-  "daylight",
-  "hall",
-  "alkmaar",
-] as const;
+import { viewerScenes } from "@trackdraw/schema/presentation";
+export { viewerScenes };
 export type ViewerScene = (typeof viewerScenes)[number];
 
 export type ViewerView = "2d" | "3d";

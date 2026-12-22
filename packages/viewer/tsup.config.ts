@@ -7,6 +7,7 @@ export default defineConfig([
   {
     entry: {
       index: "src/index.ts",
+      server: "src/server.ts",
       mount: "src/mount.ts",
       "snapshot/types": "src/snapshot/types.ts",
       "snapshot/version": "src/snapshot/version.ts",
@@ -35,8 +36,8 @@ export default defineConfig([
     outDir: "dist",
     platform: "browser",
     tsconfig: "./tsconfig.json",
-    external: ["@trackdraw/schema", /^@trackdraw\/schema\//],
-    noExternal: [/^(?!@trackdraw\/schema(?:\/|$))/],
+    external: ["zod", "@trackdraw/schema", /^@trackdraw\/schema\//],
+    noExternal: [/^(?!zod$|@trackdraw\/schema(?:\/|$))/],
     minify: true,
     define: { "process.env.NODE_ENV": '"production"' },
   },

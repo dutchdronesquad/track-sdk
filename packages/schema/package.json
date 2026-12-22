@@ -20,6 +20,10 @@
       "types": "./dist/shape-types.d.ts",
       "import": "./dist/shape-types.js"
     },
+    "./presentation": {
+      "types": "./dist/presentation.d.ts",
+      "import": "./dist/presentation.js"
+    },
     "./snapshot/types": {
       "types": "./dist/snapshot/types.d.ts",
       "import": "./dist/snapshot/types.js"
