@@ -351,3 +351,42 @@ it("keeps the existing toolbar for scene-only embeds and lets hosts hide all con
   expect(viewer.querySelector("[data-viewer-toolbar]")).toBeNull();
   await act(async () => handle.destroy());
 });
+
+it("keeps subscribers across setSource and isolates viewers, fallback and teardown", async () => {
+  let first!: MountedTrack, second!: MountedTrack;
+  const source = snapshotFixture();
+  await act(async () => {
+    first = await mountTrack(document.createElement("div"), {
+      source,
+      initialView: "3d",
+    });
+    second = await mountTrack(document.createElement("div"), {
+      source,
+      forceWebglUnsupported: true,
+    });
+  });
+  const change = vi.fn(),
+    scene = vi.fn();
+  const unsubscribe = first.on("statechange", change);
+  first.on("scenechange", scene);
+  expect(Object.isFrozen(first.getState())).toBe(true);
+  expect(second.getState()).toMatchObject({ view: "2d", available3D: false });
+  expect(second.flight.play()).toBe(false);
+  await act(async () => {
+    await first.setSource(source);
+  });
+  await act(async () => first.update({ scene3D: "hall" }));
+  expect(scene).toHaveBeenCalledWith(first.getState());
+  expect(second.getState().scene).toBe("auto");
+  unsubscribe();
+  change.mockClear();
+  await act(async () => first.update({ view: "2d" }));
+  expect(change).not.toHaveBeenCalled();
+  expect(first.getState().view).toBe("2d");
+  await act(async () => {
+    first.destroy();
+    second.destroy();
+  });
+  expect(first.camera.reset()).toBe(false);
+  expect(scene).toHaveBeenCalledTimes(1);
+});

@@ -193,3 +193,35 @@ document.querySelector("#reset").onclick = () => viewer.resetOverview();
 The alpha-transparent WebGL canvas retains the bounded field plate, obstacles, textures and racing line, without sky, fog or surrounding terrain. Its canonical 46° perspective overview uses direction `[-14, 18, 20]` and 15% padding, matching TrackDraw's transparent PNG export. Actual scene bounds (including obstacle height) and the container aspect ratio determine target and distance. Loading geometry, design updates, resizing and `resetOverview()` refit the course. Orbit and zoom remain interactive on desktop and touch. The canonical preset takes precedence over `camera3D` in this mode.
 
 If WebGL is unavailable or fails, the viewer displays the existing 2D fallback with an accessible explanation. `onViewStateChange` reports the effective view for host controls. Loading, fallback and reset copy can be customized through `labels.loading3D`, `labels.unavailable3D`, and `labels.resetOverview`. A fallback is a normal 2D canvas, rather than a transparent 3D scene.
+
+### Custom camera and flight controls
+
+Both `mountTrack` and `createTrackDrawViewer` return the same controls. See the [plain HTML example](https://github.com/dutchdronesquad/track-viewer/blob/main/examples/controller.html) for a complete toolbar and timeline.
+
+```js
+const viewer = await mountTrack("#track", {
+  source: "/track.snapshot.json",
+  initialView: "3d",
+  showViewControls: false,
+  flyThrough: { showControls: false },
+});
+
+const button = document.querySelector("#play");
+function render({ cameraReady, flightAvailable, cameraMode }) {
+  button.disabled = !cameraReady || !flightAvailable;
+  button.textContent = cameraMode === "flight" ? "Pause" : "Play";
+}
+render(viewer.getState());
+const unsubscribe = viewer.on("statechange", render);
+button.onclick = () => {
+  if (viewer.getState().cameraMode === "flight") viewer.flight.pause();
+  else viewer.flight.play();
+};
+```
+
+- Commands return whether the request was accepted. Rendering is asynchronous. Wait for `cameraReady` before sending commands. Switching to 2D suspends playback and disables commands until 3D returns. Enable `flyThrough` in framed 3D with a flyable Race Line for flight commands.
+- Use `camera.setView("top")`, `camera.setView("orbit")`, `camera.startRotation()`, `camera.stopRotation()` and `camera.reset()`. Orbit restores the previous orbit pose. Reset returns to the configured opening camera or fitted transparent overview.
+- Use `flight.play()`, `flight.pause()`, `flight.resume()`, `flight.seek(0.5)` and `flight.stop()`. Play also resumes a paused flight. Seeking pauses at a fraction from 0 to 1. Invalid positions return false. Stop returns to orbit.
+- Each listener receives a read-only `ViewerState` snapshot with effective `view`, `available3D`, selected `scene` (including auto), `cameraReady`, `cameraMode`, `flightAvailable`, normalized `progress` and `durationSeconds`. Camera modes are orbit, rotate, top, flight and paused. Progress resets when leaving flight. Continuous playback reports about ten times per second at most.
+- Subscribe to `statechange`, `viewchange`, `scenechange`, `camerachange`, `flightstart`, `flightpause`, `flightresume`, `flightprogress`, `flightstop` or `flightend`. Camera events report mode changes. Natural completion emits `flightend` and interruption emits `flightstop`. Both built-in and custom controls feed the same events.
+- Call `unsubscribe()` to remove a listener. Subscriptions belong to one viewer, survive `setSource()` and are released by `destroy()`.
