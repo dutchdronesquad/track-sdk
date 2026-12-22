@@ -1,11 +1,3 @@
-//
-// Trimmed copy of src/components/canvas/preview3d/overlays.tsx: only
-// AxisGizmoOverlay and FieldWatermark are ported (no next-intl coupling).
-// FlyThroughControlsOverlay and TrackPreview3DHintOverlays are cut from
-// Phase 1 scope — both are next-intl-coupled and drive the flythrough
-// feature, which this spike does not extract (see the extraction plan).
-// The viewer-owned watermark is embedded for cold offline rendering.
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -87,7 +79,10 @@ export function AxisGizmoOverlay({
   if (!showGizmo) return null;
 
   return (
-    <div className="pointer-events-none absolute top-3 right-3 select-none">
+    <div
+      data-axis-overlay=""
+      className="pointer-events-none absolute top-3 right-3 select-none"
+    >
       <div
         data-viewer-gizmo
         className="rounded-full border border-white/20 bg-[#17272e] p-2 shadow-md"

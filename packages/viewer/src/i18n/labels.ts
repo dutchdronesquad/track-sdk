@@ -5,6 +5,13 @@
 import type { ViewerScene } from "../viewer-options";
 export interface TrackViewerLabels {
   canvasOverlay: {
+    topView?: string;
+    rotate?: string;
+    flyThrough?: string;
+    flightPosition?: string;
+    pauseFlight?: string;
+    resumeFlight?: string;
+    stopFlight?: string;
     scenePicker?: string;
     scenes?: Partial<Record<ViewerScene, string>>;
     raceLineStart?: string;
@@ -20,6 +27,13 @@ export interface TrackViewerLabels {
 
 export const DEFAULT_VIEWER_LABELS: TrackViewerLabels = {
   canvasOverlay: {
+    topView: "Top view",
+    rotate: "Rotate",
+    flyThrough: "Fly through",
+    flightPosition: "Flight position",
+    pauseFlight: "Pause",
+    resumeFlight: "Resume",
+    stopFlight: "Stop",
     scenePicker: "3D scene",
     scenes: {
       auto: "Auto",

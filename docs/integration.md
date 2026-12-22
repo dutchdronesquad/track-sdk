@@ -55,20 +55,23 @@ Import `createTrackDrawViewer` from `@trackdraw/viewer` or `@trackdraw/viewer/mo
 
 The renderer is browser-only. In React or another component framework, mount it after the container exists and destroy it during cleanup. Keep updates on the existing handle rather than mounting another viewer in the same container. There is no public React component or `@trackdraw/viewer/react` entry point.
 
-| Option                | Purpose                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| `design`              | Required portable `ViewerDesign`; use a validated snapshot's `design`.                           |
-| `initialView`         | Initial `"2d"` or `"3d"` mode; defaults to `"2d"`.                                               |
-| `view`                | Controlled `"2d"` or `"3d"` mode, overriding the internal selection.                             |
-| `showViewControls`    | Show the built-in mode buttons; defaults to `true`.                                              |
-| `onViewChange`        | Receives mode requests from the built-in buttons. A controlled host must update `view` itself.   |
-| `onViewStateChange`   | Reports effective `{ view, available3D }`, including fallback to 2D.                             |
-| `theme`               | `"light"` or `"dark"`; defaults to `"light"`.                                                    |
-| `unitSystem`          | Choose `"metric"` or `"imperial"`.                                                               |
-| `labels`              | Override the `grid`, `viewerPanZoom`, and `fitToWindow` labels; `grid` is a formatting function. |
-| `showObstacleNumbers` | Configure obstacle numbering.                                                                    |
-| `assetsBaseUrl`       | Override the catalog asset base URL for local or custom hosting.                                 |
-| `assetResolver`       | Resolve individual asset paths; takes precedence over `assetsBaseUrl`.                           |
+| Option                | Purpose                                                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `design`              | Required portable `ViewerDesign`; use a validated snapshot's `design`.                                                        |
+| `initialView`         | Initial `"2d"` or `"3d"` mode; defaults to `"2d"`.                                                                            |
+| `view`                | Controlled `"2d"` or `"3d"` mode, overriding the internal selection.                                                          |
+| `showViewControls`    | Show the built-in mode buttons; defaults to `true`.                                                                           |
+| `showCameraControls`  | Enable top view and rotation buttons in framed 3D.                                                                            |
+| `autoRotate`          | Start rotating around the orbit target.                                                                                       |
+| `flyThrough`          | Enable [Race Line playback](../packages/viewer/README.md#fly-through-and-camera-controls) with optional autoplay and looping. |
+| `onViewChange`        | Receives mode requests from the built-in buttons. A controlled host must update `view` itself.                                |
+| `onViewStateChange`   | Reports effective `{ view, available3D }`, including fallback to 2D.                                                          |
+| `theme`               | `"light"` or `"dark"`; defaults to `"light"`.                                                                                 |
+| `unitSystem`          | Choose `"metric"` or `"imperial"`.                                                                                            |
+| `labels`              | Override the `grid`, `viewerPanZoom`, and `fitToWindow` labels; `grid` is a formatting function.                              |
+| `showObstacleNumbers` | Configure obstacle numbering.                                                                                                 |
+| `assetsBaseUrl`       | Override the catalog asset base URL for local or custom hosting.                                                              |
+| `assetResolver`       | Resolve individual asset paths; takes precedence over `assetsBaseUrl`.                                                        |
 
 For a host-owned toolbar, set `showViewControls: false`, call `update({ ...options, view: nextView })` on selection, and use `onViewStateChange` to reflect the effective mode and hide or disable 3D when unavailable.
 

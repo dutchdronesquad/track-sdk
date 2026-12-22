@@ -10,6 +10,7 @@ export type {
   ViewerView,
   ViewerViewState,
   ViewerCamera3D,
+  ViewerFlyThrough,
 } from "./viewer-options";
 export { createTrackDrawViewer, type TrackDrawViewerHandle } from "./mount";
 export type {

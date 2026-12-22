@@ -108,6 +108,32 @@ export const recipes: Recipe[] = [
     },
   },
   {
+    id: "flight",
+    title: "Fly a continuous lap",
+    use: "Race briefings & event screens",
+    explanation:
+      "Follow the Race Line through a full lap. Pause to inspect a turn, then stop to switch to a rotating overview or top view. Set autoplay to true for an unattended display.",
+    design: {
+      ...flow,
+      title: "Flight circuit",
+      shapes: flow.shapes.map((shape) =>
+        shape.kind === "polyline" ? { ...shape, closed: true } : shape
+      ),
+    },
+    options: {
+      initialView: "3d",
+      scene3D: "daylight",
+      showCameraControls: true,
+      show3DAxes: false,
+      flyThrough: {
+        autoplay: false,
+        loop: true,
+        showControls: true,
+        speedMps: 7,
+      },
+    },
+  },
+  {
     id: "hero",
     title: "A transparent hero",
     use: "Landing pages & announcements",
@@ -213,7 +239,7 @@ export function sampleSnapshot(design: ViewerDesign) {
   return validateViewerDesignSnapshot({
     schema: VIEWER_SNAPSHOT_SCHEMA,
     snapshotId: `showcase-${design.title!.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-    requiredViewer: getRequiredViewer(design.shapes),
+    requiredViewer: getRequiredViewer(design.shapes, design.field),
     design,
     assets: getDesignAssetManifest(design.shapes),
   });

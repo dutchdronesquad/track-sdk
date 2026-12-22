@@ -330,3 +330,24 @@ describe("scene selection", () => {
     await act(async () => handle.destroy());
   });
 });
+
+it("keeps the existing toolbar for scene-only embeds and lets hosts hide all controls", async () => {
+  const { container, handle } = await mount("3d");
+  const design = snapshotFixture().design;
+  const viewer = container.querySelector(".trackdraw-viewer")!;
+  await act(async () => handle.update({ design, showScenePicker: true }));
+  expect(viewer.hasAttribute("data-camera-ui")).toBe(false);
+  expect(viewer.querySelector("select")).not.toBeNull();
+  await act(async () => handle.update({ design, showCameraControls: true }));
+  expect(viewer.hasAttribute("data-floating")).toBe(true);
+  await act(async () =>
+    handle.update({
+      design,
+      showViewControls: false,
+      flyThrough: { autoplay: true, showControls: false },
+    })
+  );
+  expect(viewer.hasAttribute("data-camera-ui")).toBe(false);
+  expect(viewer.querySelector("[data-viewer-toolbar]")).toBeNull();
+  await act(async () => handle.destroy());
+});

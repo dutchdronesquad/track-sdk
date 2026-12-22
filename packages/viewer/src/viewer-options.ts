@@ -1,3 +1,4 @@
+import type { FpvSettings } from "./lib/track/fpv-settings";
 import type { TrackViewerLabels } from "./i18n/labels";
 import type { MeasurementUnitSystem } from "./types";
 import type { ViewerDesign } from "@trackdraw/schema/snapshot/types";
@@ -25,6 +26,15 @@ export interface ViewerCamera3D {
   minDistance?: number;
 }
 
+export interface ViewerFlyThrough extends Partial<FpvSettings> {
+  autoplay?: boolean;
+  /** Repeat closed laps without the takeoff. Open lines always stop. */
+  loop?: boolean;
+  showControls?: boolean;
+  /** Defaults to the first flyable Race Line. */
+  raceLineId?: string;
+}
+
 export interface TrackDrawViewerOptions {
   design: ViewerDesign;
   /** Transparent bounded 3D scene; defaults to framed viewing. */
@@ -40,6 +50,12 @@ export interface TrackDrawViewerOptions {
   onViewStateChange?: (state: ViewerViewState) => void;
   /** Optional initial framing for compact obstacle previews. Orbit remains interactive. */
   camera3D?: ViewerCamera3D;
+  /** Enable framed 3D Race Line playback. */
+  flyThrough?: ViewerFlyThrough;
+  /** Start orbiting the current target in 3D. */
+  autoRotate?: boolean;
+  /** Show top view and rotation buttons in framed 3D. */
+  showCameraControls?: boolean;
   /** Hide the orientation overlay in compact previews; defaults to true. */
   show3DAxes?: boolean;
   /** Transient solid colours for unprinted panel-frame gate backs, keyed by shape ID. */

@@ -1,13 +1,11 @@
-//
-// Extracted from src/components/canvas/viewer/TrackPreview3D.tsx: takes a
-// `design` prop instead of reading the global editor Zustand store, a
-// `theme` prop instead of useTheme()'s DOM-classList read, and an
-// `assetsBaseUrl` prop for non-root-prefix texture resolution. Flythrough
-// is cut from Phase 1 scope (see viewer-3d/overlays.tsx) - only orbit/pan/
-// zoom controls are ported, matching the issue's acceptance criteria.
-
 "use client";
 
+import {
+  CameraButtons,
+  CameraPlayback,
+  useCameraPlayback,
+} from "./CameraPlayback";
+import { alkmaarViewSize } from "../lib/track/alkmaar";
 import { OrbitControls } from "@react-three/drei";
 import { RaceLineCurtainVisible } from "../components/canvas/preview3d/items/RaceLineElevation";
 import { CeilingOutline } from "../components/canvas/preview3d/CeilingOutline";
@@ -53,7 +51,11 @@ import {
   getPresentationBounds,
 } from "./presentation-camera";
 import { getScenePlacement } from "./scene-placement";
-import type { ViewerCamera3D, ViewerScene } from "../viewer-options";
+import type {
+  ViewerCamera3D,
+  ViewerScene,
+  ViewerFlyThrough,
+} from "../viewer-options";
 
 export interface TrackViewer3DHandle {
   screenshot: () => string;
@@ -74,6 +76,9 @@ export interface TrackViewer3DProps {
   assetResolver?: AssetResolver;
   active?: boolean;
   camera?: ViewerCamera3D;
+  flyThrough?: ViewerFlyThrough;
+  autoRotate?: boolean;
+  showCameraControls?: boolean;
   gateBackColors?: Readonly<Record<string, string>>;
   onUnavailable(): void;
 }
@@ -95,6 +100,9 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       assetResolver: resolveAsset,
       active = true,
       camera,
+      flyThrough,
+      autoRotate = false,
+      showCameraControls = false,
       gateBackColors,
       onUnavailable,
     },
@@ -112,6 +120,13 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       [design, scene]
     );
     const shapes = useMemo(() => getViewerDesignShapes(design), [design]);
+    const playback = useCameraPlayback(
+      shapes,
+      flyThrough,
+      autoRotate,
+      showCameraControls,
+      resetRevision
+    );
     useDesignTextureWarmup(shapes, assetResolver, design.appearances);
     const isMobile = useIsTouchDevice();
     const t = SCENE_3D_THEME[theme];
@@ -245,7 +260,9 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
                   unitSystem={unitSystem}
                 />
               )}
-            <RaceLineCurtainVisible.Provider value={showRaceLineCurtain}>
+            <RaceLineCurtainVisible.Provider
+              value={!playback.flying && showRaceLineCurtain}
+            >
               <group position={offset}>
                 <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
               </group>
@@ -272,17 +289,18 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
           <WheelBridge
             key={resetRevision}
             controlsRef={orbitControlsRef}
-            enabled={!isMobile}
+            enabled={!isMobile && !playback.locked}
             minDistance={camera?.minDistance ?? (presentation ? 0.1 : 8)}
             maxDistance={Math.max(120, longest * (presentation ? 20 : 3))}
           />
           <OrbitGroundConstraint controlsRef={orbitControlsRef} />
-          {showGizmo ? (
+          {showGizmo && !playback.locked ? (
             <CameraAxisTracker onChange={setAxisQuaternion} />
           ) : null}
           {isMobile ? (
             <OrbitControls
               ref={orbitControlsRef}
+              enabled={!playback.locked}
               makeDefault
               enableDamping
               dampingFactor={0.08}
@@ -304,6 +322,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
           ) : (
             <OrbitControls
               ref={orbitControlsRef}
+              enabled={!playback.locked}
               makeDefault
               enableDamping
               dampingFactor={0.08}
@@ -320,11 +339,28 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
               }}
             />
           )}
+          <CameraPlayback
+            playback={playback}
+            controls={orbitControlsRef}
+            offset={offset}
+            center={[cx, cz]}
+            extent={scene === "alkmaar" ? alkmaarViewSize : field}
+            active={active}
+          />
         </Canvas>
+        {active && (
+          <CameraButtons
+            playback={playback}
+            showCameraControls={showCameraControls}
+            showFlightControls={
+              !!flyThrough && flyThrough.showControls !== false
+            }
+          />
+        )}
 
         <AxisGizmoOverlay
           axisQuaternion={axisQuaternion}
-          showGizmo={showGizmo}
+          showGizmo={showGizmo && !playback.locked}
         />
       </div>
     );
