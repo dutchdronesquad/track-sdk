@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Download } from "lucide-react";
-import { quickStart } from "./portal-model";
+import { useNarrow } from "./portal-settings";
+import { quickStart, wideCamera, narrowCamera } from "./portal-model";
 import { DemoNavigation } from "./navigation";
 import logo from "./assets/trackdraw-logo-color-lightbg.svg";
 import darkLogo from "./assets/trackdraw-logo-color-darkbg.svg";
@@ -23,6 +24,8 @@ const links = [
   { href: "/docs", label: "Docs" },
 ];
 const { track, preview, playground, code } = quickStart;
+const mobilePreview = { ...preview, camera3D: narrowCamera };
+const desktopPreview = { ...preview, camera3D: wideCamera };
 const tools = [
   [
     playground,
@@ -55,7 +58,8 @@ function Sample() {
   );
 }
 export function Home() {
-  const viewer = useViewer(preview);
+  const narrow = useNarrow();
+  const viewer = useViewer(narrow ? mobilePreview : desktopPreview);
   return (
     <>
       <section className="course-hero">

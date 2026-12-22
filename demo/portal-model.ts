@@ -133,7 +133,6 @@ const starterOptions = {
   initialView: "3d",
   scene3D: "daylight",
   show3DAxes: false,
-  camera3D: wideCamera,
 } as const;
 const interactiveOptions = {
   ...starterOptions,
@@ -147,5 +146,5 @@ export const quickStart = {
     ...interactiveOptions,
   },
   playground: playgroundPath(starterTrack.id, interactiveOptions),
-  code: snippets(starterOptions).JavaScript,
+  code: snippets({ ...starterOptions, camera3D: wideCamera }).JavaScript,
 };
