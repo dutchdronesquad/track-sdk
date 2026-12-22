@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
 import {
   type TrackDrawViewerOptions,
   type ViewerViewState,
@@ -12,11 +11,7 @@ import {
   stateQuery,
   type ScenarioState,
 } from "./state";
-import "./app.css";
 import { Preview } from "./preview";
-import { Showcase } from "./showcase";
-import { Portal } from "./portal";
-import { Develop } from "./develop";
 import { DemoNavigation } from "./navigation";
 import {
   Sheet,
@@ -32,9 +27,7 @@ import logo from "./assets/trackdraw-logo-color-darkbg.svg";
 
 import { importTrack, type ImportedTrack } from "./import-track";
 
-declare const __DEMO_DEV__: boolean;
-
-function App() {
+export function Scenarios() {
   const [state, setState] = useState(() => readState(location.search));
   const [settings, setSettings] = useState(false);
   const [search, setSearch] = useState("");
@@ -67,14 +60,6 @@ function App() {
     },
     [imported]
   );
-  useEffect(() => {
-    if (!__DEMO_DEV__) return;
-    const source = new EventSource("/__reload");
-    source.onmessage = () => location.reload();
-    return () => {
-      source.close();
-    };
-  }, []);
   useEffect(() => {
     if (!settings) return;
     const trigger = finetuneButton.current;
@@ -552,16 +537,3 @@ function App() {
     </div>
   );
 }
-const page = location.pathname.replace(/\/$/, "");
-createRoot(document.getElementById("root")!).render(
-  page === "/scenarios" ? (
-    <App />
-  ) : page === "/develop" ? (
-    <Develop />
-  ) : page === "/showcase" ||
-    (!page && ["#track", "#details", "#hero-title"].includes(location.hash)) ? (
-    <Showcase />
-  ) : (
-    <Portal page={page} />
-  )
-);

@@ -7,7 +7,10 @@ import { Code, Screen, useViewer } from "./portal-viewer";
 import { LayoutPicker, scenes } from "./portal-settings";
 const explorerOptions = {
   source: sampleSnapshot(layouts[0].design),
-  camera3D: window.innerWidth <= 800 ? narrowCamera : wideCamera,
+  camera3D:
+    typeof window !== "undefined" && window.innerWidth <= 800
+      ? narrowCamera
+      : wideCamera,
   initialView: "3d",
   showViewControls: false,
   show3DAxes: false,

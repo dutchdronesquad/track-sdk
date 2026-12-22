@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type {
   ViewerViewState,
   ViewerView,
@@ -10,7 +10,6 @@ import { recipes, recipeCode, downloadSample, eventTracks } from "./examples";
 import logo from "./assets/trackdraw-logo-color-darkbg.svg";
 import "./develop.css";
 
-declare const __DEMO_DEV__: boolean;
 export function Develop() {
   const [selected, select] = useState(
     () =>
@@ -27,13 +26,6 @@ export function Develop() {
   const [state, setState] = useState<ViewerViewState | null>(null);
   const [resetRevision, reset] = useState(0);
   const [copied, setCopied] = useState("");
-  useEffect(() => {
-    document.title = "TrackDraw · Developer examples";
-    if (!__DEMO_DEV__) return;
-    const stream = new EventSource("/__reload");
-    stream.onmessage = () => location.reload();
-    return () => stream.close();
-  }, []);
   const options = {
     ...selected.options,
     ...(selected.id === "controls" ? { view } : {}),

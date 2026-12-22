@@ -60,7 +60,7 @@ See [Shared schema migration](docs/schema-migration.md) for ownership, compatibi
 
 ## Demo
 
-Run `npm run dev:demo` and open `http://localhost:5180`. Set `DEMO_PORT` to use another port. The demo bundles the current source through the public viewer mount API; source and demo CSS changes rebuild and reload the preview while preserving URL settings. If viewer stylesheet utilities change, restart `dev:demo` to regenerate the scoped package CSS.
+Run `npm run dev:demo` and open `http://localhost:5180`. Set `DEMO_PORT` to use another port. TanStack Start serves the routes in `demo/src/routes`. Vite reloads demo changes. Restart `dev:demo` after changing package code or viewer styles to rebuild the local packages. Commit the generated route tree alongside route changes.
 
 The developer portal starts at `/`. In `/playground`, change the track, view, scene, layers and flight settings. Share the URL or copy JavaScript, HTML, React and JSON examples. Check `/explorer` with the host buttons and timeline, then inspect state and events. Use `/cms` to save a simulated event, change its source and compare linked and pinned results. CMS data lives in memory until reload. No keys or private data are needed. The quick start lives at `/docs`.
 
@@ -74,7 +74,7 @@ Import track accepts validated viewer snapshot JSON and `.tdviewer.zip` archives
 
 Use Force WebGL unavailable to exercise the 2D fallback, and choose Obstacle catalog with Catalog textures set to missing to inspect failed texture loading. Runtime status reports each viewer's effective mode; container presets are bounded by available space, rather than simulating browser/device dimensions. Verify actual mobile breakpoints and touch interaction separately.
 
-Before changing the demo, run the normal checks and `npm run build:demo`. This creates an unhosted build under `demo/dist`; the demo is excluded from both published npm packages. The public demo uses Cloudflare Workers Static Assets; see [Demo deployment](docs/demo-deployment.md). The demo adds no account, API credential or analytics integration.
+Before changing the demo, run the normal checks and `npm run build:demo`. This creates an unhosted build under `demo/dist/client`; the demo is excluded from both published npm packages. The public demo uses Cloudflare Workers Static Assets; see [Demo deployment](docs/demo-deployment.md). The demo adds no account, API credential or analytics integration.
 
 Browser acceptance checks:
 
