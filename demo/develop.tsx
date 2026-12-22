@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type {
   ViewerViewState,
   ViewerView,
@@ -10,7 +10,6 @@ import { recipes, recipeCode, downloadSample, eventTracks } from "./examples";
 import logo from "./assets/trackdraw-logo-color-darkbg.svg";
 import "./develop.css";
 
-declare const __DEMO_DEV__: boolean;
 export function Develop() {
   const [selected, select] = useState(
     () =>
@@ -27,13 +26,6 @@ export function Develop() {
   const [state, setState] = useState<ViewerViewState | null>(null);
   const [resetRevision, reset] = useState(0);
   const [copied, setCopied] = useState("");
-  useEffect(() => {
-    document.title = "TrackDraw · Developer examples";
-    if (!__DEMO_DEV__) return;
-    const stream = new EventSource("/__reload");
-    stream.onmessage = () => location.reload();
-    return () => stream.close();
-  }, []);
   const options = {
     ...selected.options,
     ...(selected.id === "controls" ? { view } : {}),
@@ -69,7 +61,7 @@ export function Develop() {
               { href: "/cms", label: "CMS demo" },
               { href: "/scenarios", label: "Scenario tools ↗" },
               {
-                href: "https://github.com/dutchdronesquad/track-viewer",
+                href: "https://github.com/dutchdronesquad/track-sdk",
                 label: "GitHub ↗",
                 external: true,
               },
@@ -92,7 +84,7 @@ export function Develop() {
           <p className="development-build-note">
             These examples use the current development build. New options may
             not yet be available in the latest npm release.{" "}
-            <a href="https://github.com/dutchdronesquad/track-viewer">
+            <a href="https://github.com/dutchdronesquad/track-sdk">
               View the package source ↗
             </a>
           </p>

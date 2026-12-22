@@ -46,7 +46,7 @@ Viewer 1.x retains its existing `snapshot/*`, `assets/*`, and root data exports.
 2. Publish a stable paired release (the first extraction release is intended as `v1.1.0`): schema first, then viewer.
 3. Verify the exact registry versions and clean consumer installations.
 4. Complete [TrackDraw consumer migration #955](https://github.com/dutchdronesquad/trackdraw/issues/955): migrate TrackDraw's snapshot/API/export imports and remove its direct viewer dependency; run adapter, API and offline archive tests against the published package before merging.
-5. Rendering hosts may upgrade independently during the viewer 1.x compatibility window. Link cross-repository consumer delivery to [issue #11](https://github.com/dutchdronesquad/track-viewer/issues/11) before closing it.
+5. Rendering hosts may upgrade independently during the viewer 1.x compatibility window. Link cross-repository consumer delivery to [issue #11](https://github.com/dutchdronesquad/track-sdk/issues/11) before closing it.
 
 Package extraction, npm publication and deployed consumer validation are separate delivery steps.
 

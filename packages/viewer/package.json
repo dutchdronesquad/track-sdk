@@ -70,10 +70,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dutchdronesquad/track-viewer.git"
+    "url": "git+https://github.com/dutchdronesquad/track-sdk.git"
   },
-  "homepage": "https://github.com/dutchdronesquad/track-viewer",
-  "bugs": "https://github.com/dutchdronesquad/track-viewer/issues",
+  "homepage": "https://github.com/dutchdronesquad/track-sdk",
+  "bugs": "https://github.com/dutchdronesquad/track-sdk/issues",
   "dependencies": {
     "@trackdraw/schema": "0.0.0",
     "zod": "^4.0.0"

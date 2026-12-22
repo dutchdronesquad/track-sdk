@@ -43,7 +43,13 @@ jobs:
       - name: 🚀 Run package build
         run: npm run build
       - name: Build demo site
-        run: node scripts/demo.mjs --build
+        run: npm run prerender:demo
+      - name: Check static portal routes
+        run: |
+          git diff --exit-code -- demo/src/routeTree.gen.ts
+          for page in index playground explorer cms docs showcase develop scenarios; do
+            test -s "demo/dist/client/$page.html"
+          done
       - name: Verify demo deployment bundle
         run: npx wrangler deploy --config wrangler.demo.jsonc --dry-run
       - name: Verify standalone package

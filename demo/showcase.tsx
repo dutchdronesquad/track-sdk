@@ -17,7 +17,6 @@ import logoDark from "./assets/trackdraw-logo-color-darkbg.svg";
 import logoLight from "./assets/trackdraw-logo-color-lightbg.svg";
 import { eventTracks } from "./examples";
 
-declare const __DEMO_DEV__: boolean;
 const circuit = scenarios.find((scene) => scene.id === "circuit")!.design;
 const items: {
   id: TrackElementCatalogId;
@@ -109,12 +108,6 @@ export function Showcase() {
     null
   );
   const [gateBack, setGateBack] = useState("original");
-  useEffect(() => {
-    if (!__DEMO_DEV__) return;
-    const stream = new EventSource("/__reload");
-    stream.onmessage = () => location.reload();
-    return () => stream.close();
-  }, []);
   const transparent: TrackDrawViewerOptions = {
     design: circuit,
     presentation: "transparent",
@@ -137,7 +130,7 @@ export function Showcase() {
             { href: "#details", label: "The details" },
             { href: "/", label: "Developers" },
             {
-              href: "https://github.com/dutchdronesquad/track-viewer",
+              href: "https://github.com/dutchdronesquad/track-sdk",
               label: "GitHub ↗",
               external: true,
             },

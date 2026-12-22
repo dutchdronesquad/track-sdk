@@ -6,9 +6,15 @@ Public demo: [TrackDraw Viewer demo](https://viewer.trackdraw.app/).
 
 ## Build and preview
 
-Run `npm ci`, then `npm run build:demo`. Production output lives in `demo/dist`, is minified and excludes source maps, development reload code and npm package contents. It is rebuilt from scratch to avoid deploying stale chunks. The demo remains outside the published packages.
+Run `npm ci`, then `npm run build:demo`. Production output lives in `demo/dist/client`, is minified and excludes source maps, development reload code and npm package contents. It is rebuilt from scratch to avoid deploying stale chunks. The demo remains outside the published packages.
 
-Run `npm run preview:demo` to build and serve through Wrangler's local Static Assets runtime. Check `/`, `/develop?recipe=controls`, `/develop?recipe=fallback` and `/scenarios`. The static build emits explicit HTML entry points for `/`, `/playground`, `/explorer`, `/cms`, `/docs`, `/showcase`, `/develop` and `/scenarios`. Query parameters select recipes and scenario settings. No server-side application or SPA path fallback is needed. Unknown asset paths return 404. Stable entry files revalidate through the deployed `_headers` file. Content-hashed lazy chunks live under `assets/` and use one-year immutable browser caching, so repeat visits avoid revalidating the large rendering bundles. Keep HTML, `app.js`, `app.css` and the unversioned viewer stylesheet outside that immutable rule. Static Assets serves these files without invoking application Worker code.
+Run `npm run preview:demo` to build and serve through Wrangler's local Static Assets runtime. Check `/`, `/develop?recipe=controls`, `/develop?recipe=fallback` and `/scenarios`. The static build emits explicit HTML entry points for `/`, `/playground`, `/explorer`, `/cms`, `/docs`, `/showcase`, `/develop` and `/scenarios`. Query parameters select recipes and scenario settings. No server-side application or SPA path fallback is needed. Unknown asset paths return 404. Stable entry files revalidate through the deployed `_headers` file. Content-hashed lazy chunks live under `assets/` and use one-year immutable browser caching, so repeat visits avoid revalidating the large rendering bundles. Keep HTML and the favicon outside that immutable rule. Static Assets serves these files without invoking application Worker code.
+
+## Pull request previews
+
+Connect this repository to a Vercel project using the GitHub integration, the repository root and Node.js 24. Leave build overrides disabled and keep credentials out of the preview environment. The root `vercel.json` builds the portal with TanStack Start and serves only the prerendered client directory. The server bundle stays in the build environment.
+
+Vercel posts a preview link on connected pull requests. Branch pushes can also create previews. Automatic Vercel deployments from `main` are disabled. Cloudflare serves production. Check a deep link such as `/develop?recipe=controls` on the preview and verify that an unknown path returns 404.
 
 ## Publish
 

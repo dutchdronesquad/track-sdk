@@ -1,0 +1,15 @@
+import { createFileRoute, ClientOnly } from "@tanstack/react-router";
+import { Playground } from "../../portal-playground";
+import { Portal } from "../../portal";
+export const Route = createFileRoute("/playground")({
+  head: () => ({ meta: [{ title: "Playground · TrackDraw Developers" }] }),
+  component: function Page() {
+    return (
+      <Portal page="/playground">
+        <ClientOnly fallback={<main>Loading Playground…</main>}>
+          <Playground />
+        </ClientOnly>
+      </Portal>
+    );
+  },
+});

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -9,9 +9,6 @@ import {
   Database,
   BookOpen,
 } from "lucide-react";
-import { Playground } from "./portal-playground";
-import { Explorer } from "./portal-explorer";
-import { Cms } from "./portal-cms";
 import { layouts, snippets } from "./portal-model";
 import { DemoNavigation } from "./navigation";
 import logo from "./assets/trackdraw-logo-color-darkbg.svg";
@@ -19,7 +16,7 @@ import { downloadSample, sampleSnapshot } from "./examples";
 import { Screen, Code, CopyButton, useViewer } from "./portal-viewer";
 import "./portal.css";
 
-const github = "https://github.com/dutchdronesquad/track-viewer";
+const github = "https://github.com/dutchdronesquad/track-sdk";
 const links = [
   { href: "/playground", label: "Playground" },
   { href: "/explorer", label: "API explorer" },
@@ -56,7 +53,7 @@ const tools = [
     url: "/cms",
   },
 ];
-function Home() {
+export function Home() {
   const viewer = useViewer(homeOptions);
   return (
     <>
@@ -129,7 +126,7 @@ function Home() {
     </>
   );
 }
-function Docs() {
+export function Docs() {
   return (
     <main className="portal-width lab-main">
       <header>
@@ -221,15 +218,17 @@ function Docs() {
     </main>
   );
 }
-export function Portal({ page }: { page: string }) {
-  const title = links.find((item) => item.href === page)?.label;
+export function Portal({
+  page,
+  children,
+}: {
+  page: string;
+  children: ReactNode;
+}) {
   useEffect(() => {
     if (location.hash)
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    document.title = title
-      ? title + " · TrackDraw Developers"
-      : "TrackDraw Developers";
-  }, [title]);
+  }, [page]);
   return (
     <div className="portal">
       <header className="portal-nav">
@@ -248,19 +247,7 @@ export function Portal({ page }: { page: string }) {
           />
         </div>
       </header>
-      {page === "/playground" ? (
-        <Playground />
-      ) : page === "/explorer" ? (
-        <Explorer />
-      ) : page === "/cms" ? (
-        <Cms />
-      ) : page === "/docs" ? (
-        <Docs />
-      ) : (
-        <main>
-          <Home />
-        </main>
-      )}
+      {children}
       <footer className="portal-width lab-between">
         <span>Development build · Sample data · APIs may differ from npm</span>
         <div className="lab-actions">
