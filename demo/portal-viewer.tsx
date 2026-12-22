@@ -1,0 +1,155 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  mountTrack,
+  type MountedTrack,
+  type ViewerState,
+  type ViewerEvent,
+  type MountTrackOptions,
+} from "@trackdraw/viewer";
+import { Copy, Check } from "lucide-react";
+
+export function CopyButton({
+  text,
+  label = "Copy code",
+}: {
+  text: string;
+  label?: string;
+}) {
+  const [result, set] = useState("");
+  useEffect(() => {
+    if (result) {
+      const timer = setTimeout(() => set(""), 2200);
+      return () => clearTimeout(timer);
+    }
+  }, [result]);
+  return (
+    <button
+      className="lab-button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          set("Copied");
+        } catch {
+          set("Select text to copy");
+        }
+      }}
+    >
+      {result === "Copied" ? <Check size={15} /> : <Copy size={15} />}
+      {result || label}
+    </button>
+  );
+}
+export function Code({ value }: { value: string }) {
+  return (
+    <div className="lab-code">
+      <CopyButton text={value} />
+      <pre>
+        <code>{value}</code>
+      </pre>
+    </div>
+  );
+}
+
+const events: ViewerEvent[] = [
+  "viewchange",
+  "scenechange",
+  "camerachange",
+  "flightstart",
+  "flightpause",
+  "flightresume",
+  "flightstop",
+  "flightend",
+  "flightprogress",
+];
+export function useViewer(
+  options: MountTrackOptions,
+  inspect = false,
+  revision = 0
+) {
+  const latest = useRef(options);
+  const cameraKey = JSON.stringify(options.camera3D);
+  const host = useRef<HTMLDivElement>(null);
+  const handle = useRef<MountedTrack | null>(null);
+  const [state, setState] = useState<ViewerState>();
+  const [error, setError] = useState("");
+  const [log, setLog] = useState<string[]>([]);
+  useEffect(() => {
+    latest.current = options;
+    const { source: _source, signal: _signal, ...display } = options;
+    handle.current?.update(display);
+  }, [options]);
+  useEffect(() => {
+    const abort = new AbortController();
+
+    void mountTrack(host.current!, { ...latest.current, signal: abort.signal })
+      .then((viewer) => {
+        if (abort.signal.aborted) {
+          viewer.destroy();
+          return;
+        }
+        setError("");
+        setLog([]);
+        handle.current = viewer;
+        const { source: _source, signal: _signal, ...display } = latest.current;
+        viewer.update(display);
+        setState(viewer.getState());
+        viewer.on("statechange", setState);
+        if (inspect)
+          for (const event of events)
+            viewer.on(event, (next) => {
+              const entry =
+                event +
+                "  " +
+                (event === "flightprogress"
+                  ? Math.round(next.progress * 100) + "%"
+                  : event === "viewchange"
+                    ? next.view
+                    : event === "scenechange"
+                      ? next.scene
+                      : next.cameraMode);
+              setLog((prev) =>
+                [
+                  entry,
+                  ...(event === "flightprogress" && prev[0]?.startsWith(event)
+                    ? prev.slice(1)
+                    : prev),
+                ].slice(0, 7)
+              );
+            });
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setError("This track could not be loaded.");
+      });
+    return () => {
+      abort.abort();
+      const last = handle.current;
+      handle.current = null;
+      if (last) queueMicrotask(() => last.destroy());
+    };
+  }, [
+    options.source,
+    options.initialView,
+    options.scene3D,
+    cameraKey,
+    inspect,
+    revision,
+  ]);
+  return { host, handle, state, error, log, clear: () => setLog([]) };
+}
+
+export function Screen({
+  host,
+  error,
+  state,
+}: Pick<ReturnType<typeof useViewer>, "host" | "error" | "state">) {
+  return (
+    <div className="lab-screen">
+      <div className="viewer-mount" ref={host} />
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : state && !state.available3D ? (
+        <small>2D preview · WebGL 2 unavailable or starting</small>
+      ) : null}
+    </div>
+  );
+}

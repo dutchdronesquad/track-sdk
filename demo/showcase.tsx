@@ -135,7 +135,7 @@ export function Showcase() {
           links={[
             { href: "#track", label: "The track" },
             { href: "#details", label: "The details" },
-            { href: "/develop", label: "Developers" },
+            { href: "/", label: "Developers" },
             {
               href: "https://github.com/dutchdronesquad/track-viewer",
               label: "GitHub ↗",

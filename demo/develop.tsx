@@ -63,7 +63,10 @@ export function Develop() {
           <DemoNavigation
             label="Developer navigation"
             links={[
-              { href: "/", label: "Showcase" },
+              { href: "/", label: "Developers" },
+              { href: "/playground", label: "Playground" },
+              { href: "/explorer", label: "API explorer" },
+              { href: "/cms", label: "CMS demo" },
               { href: "/scenarios", label: "Scenario tools ↗" },
               {
                 href: "https://github.com/dutchdronesquad/track-viewer",

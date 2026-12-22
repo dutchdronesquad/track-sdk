@@ -2,7 +2,7 @@
 
 For project selection, backend authentication and pinned event snapshots, see the [CMS integration guide](cms.md).
 
-Try the [live demo](https://viewer.trackdraw.app/) for practical website embeds and the [developer examples](https://viewer.trackdraw.app/develop) for live previews, copyable HTML/JavaScript and sample tracks. These examples follow the current development source and may include options not yet available in the latest npm release.
+Try the [developer portal](https://viewer.trackdraw.app/), [playground](https://viewer.trackdraw.app/playground), [API explorer](https://viewer.trackdraw.app/explorer), [CMS simulation](https://viewer.trackdraw.app/cms) for practical website embeds and the [developer examples](https://viewer.trackdraw.app/develop) for live previews, copyable HTML/JavaScript and sample tracks. These examples follow the current development source and may include options not yet available in the latest npm release.
 
 ## Simple website embed
 
