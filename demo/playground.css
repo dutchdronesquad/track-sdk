@@ -83,7 +83,7 @@
   .playground
     .with-controls
     .lab-output
-    > :is(.lab-between, .stage, .lab-code) {
+    > :is(.lab-between, .playground-stage, .lab-code) {
     order: -1;
   }
   .playground .lab-output h2 {

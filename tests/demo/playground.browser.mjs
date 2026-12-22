@@ -37,6 +37,19 @@ try {
   });
   await page.goto(base + "/explorer");
   await page.getByRole("heading", { name: "Viewer state" }).waitFor();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const mode of ["Configure", "Controls"]) {
+      await click(mode);
+      const screen = await page.locator(".viewer-mount").boundingBox();
+      assert.ok(
+        screen &&
+          screen.width >= (width === 390 ? 300 : 700) &&
+          screen.height >= 300,
+        `${mode} viewer collapsed at ${width}px`
+      );
+    }
+  }
   await click("Configure");
   await page
     .getByRole("combobox", { name: "Track", exact: true })

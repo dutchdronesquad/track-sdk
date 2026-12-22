@@ -153,7 +153,11 @@ export function Playground({
               ))}
             </div>
           </div>
-          <div className={phone ? "stage phone-preview" : "stage"}>
+          <div
+            className={
+              phone ? "playground-stage phone-preview" : "playground-stage"
+            }
+          >
             <div className="course-gate">
               <Screen
                 host={viewer.host}
