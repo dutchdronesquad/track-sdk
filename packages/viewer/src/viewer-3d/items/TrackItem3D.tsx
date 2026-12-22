@@ -59,6 +59,10 @@ import type {
   TowerShape,
   TunnelShape,
 } from "../../types";
+import {
+  getConeHeight,
+  getFramePanelWidth,
+} from "../../lib/track/obstacle-models";
 
 const SELECTION_MARKER_MARGIN = 0.35;
 
@@ -101,13 +105,13 @@ const shapeTopYDispatch: Record<ShapeKind, (shape: Shape) => number> = {
     if (gateVisual.variant === "pvc-set") {
       return getPvcSetGate3DParts(s, gateVisual).topY;
     }
-    return openingH;
+    return openingH + getFramePanelWidth(s.thick);
   },
   tower: (shape) => getTowerTopY(shape as TowerShape),
   flag: (shape) => Math.max((shape as FlagShape).poleHeight ?? 3.5, 0.5),
   cone: (shape) => {
     const radius = (shape as ConeShape).radius ?? 0.2;
-    return Math.max(radius * 1.15, 0.1);
+    return Math.max(getConeHeight(radius), 0.1);
   },
   label: (shape) => ((shape as LabelShape).project ? 0.1 : 2.8),
   polyline: (shape) => getPolylineTopY(shape as PolylineShape),
@@ -119,7 +123,9 @@ const shapeTopYDispatch: Record<ShapeKind, (shape: Shape) => number> = {
       getLadderRenderedHeight(
         s,
         ladderVisual?.variant === "panel-frame" ? ladderVisual : null
-      ) + (s.elevation ?? 0),
+      ) +
+        (s.elevation ?? 0) +
+        (ladderVisual ? 0 : getFramePanelWidth(s.thick)),
       0.5
     );
   },

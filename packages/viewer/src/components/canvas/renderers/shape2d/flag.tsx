@@ -49,14 +49,9 @@ export function renderFlag(shape: FlagShape, selected: boolean, ppm: number) {
           ctx.fillStrokeShape(shapeNode);
         }}
         fill={color}
-        opacity={0.8}
       />
       <Circle radius={mastRadius} fill={color} />
-      <Circle
-        radius={Math.max(1.5, mastRadius * 0.38)}
-        fill="#ffffff"
-        opacity={0.78}
-      />
+      <Circle radius={Math.max(1.5, mastRadius * 0.38)} fill="#f8fafc" />
     </>
   );
 }
