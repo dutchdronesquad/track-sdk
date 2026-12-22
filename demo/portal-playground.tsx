@@ -45,6 +45,7 @@ export function Playground() {
     <main className="portal-width lab-main">
       <header>
         <h1>Viewer playground</h1>
+        <a href="/explorer">API explorer →</a>
         <div className="lab-actions">
           <button
             className="lab-button"

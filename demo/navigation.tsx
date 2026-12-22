@@ -75,7 +75,9 @@ export function DemoNavigation({
           <SheetHeader>
             <SheetTitle className="demo-sheet-brand">
               <img src={logo} alt="TrackDraw" width={130} height={26} />
-              <span className="demo-badge">Demo</span>
+              <span className="demo-badge">
+                {label === "Developer navigation" ? "Developers" : "Demo"}
+              </span>
             </SheetTitle>
             <SheetDescription className="demo-nav-description">
               Choose a page or section to explore.
