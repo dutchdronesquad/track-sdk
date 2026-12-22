@@ -2,11 +2,12 @@ import { SceneLabel } from "../SceneLabel";
 import { RaceLabels } from "../../../../i18n/race-labels";
 import { createLeadIn3D } from "../../../../lib/track/lead-in-3d";
 import { POLYLINE_3D_HEIGHT_OFFSET } from "../../../../lib/track/constants";
-import { useContext, useEffect, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo } from "react";
 import * as THREE from "three";
 
 import type { PolylineShape } from "../../../../lib/types";
 
+export const RaceLineCurtainVisible = createContext(true);
 function StartPill({
   point,
   finish = false,
@@ -36,6 +37,7 @@ export function RaceLineElevation({
   shape: PolylineShape;
   dark: boolean;
 }) {
+  const showCurtain = useContext(RaceLineCurtainVisible);
   const entry = useMemo(() => {
     const branch = shape.leadIn;
     return branch ? createLeadIn3D(branch, POLYLINE_3D_HEIGHT_OFFSET) : null;
@@ -138,7 +140,7 @@ export function RaceLineElevation({
   );
   return (
     <>
-      <mesh geometry={curtain} raycast={() => null}>
+      <mesh visible={showCurtain} geometry={curtain} raycast={() => null}>
         <meshBasicMaterial
           vertexColors
           transparent

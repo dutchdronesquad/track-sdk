@@ -28,6 +28,7 @@ export function TrackViewer({
   scene3D,
   showGrid3D,
   showSafetyNets,
+  showRaceLineCurtain,
   camera3D,
   show3DAxes,
   gateBackColors,
@@ -132,6 +133,7 @@ export function TrackViewer({
                         }
                       >
                         <TrackViewer3D
+                          showRaceLineCurtain={showRaceLineCurtain}
                           unitSystem={unitSystem}
                           environment={scene3D}
                           showGrid={showGrid3D}

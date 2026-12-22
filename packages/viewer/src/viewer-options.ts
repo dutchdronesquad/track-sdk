@@ -43,6 +43,8 @@ export interface TrackDrawViewerOptions {
   scene3D?: "grid" | "daylight" | "hall" | "alkmaar";
   showGrid3D?: boolean;
   showSafetyNets?: boolean;
+  /** Hide just the translucent surface under the Race Line in 3D. Defaults to true. */
+  showRaceLineCurtain?: boolean;
   theme?: "light" | "dark";
   labels?: Partial<TrackViewerLabels["canvasOverlay"]>;
   showObstacleNumbers?: boolean;

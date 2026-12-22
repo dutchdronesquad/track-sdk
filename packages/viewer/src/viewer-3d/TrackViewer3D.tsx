@@ -9,6 +9,7 @@
 "use client";
 
 import { OrbitControls } from "@react-three/drei";
+import { RaceLineCurtainVisible } from "../components/canvas/preview3d/items/RaceLineElevation";
 import { CeilingOutline } from "../components/canvas/preview3d/CeilingOutline";
 import { Scenery } from "./Scenery";
 import { FlagMotion } from "./flag-motion";
@@ -64,6 +65,7 @@ export interface TrackViewer3DProps {
   unitSystem?: import("../types").MeasurementUnitSystem;
   environment?: import("../viewer-options").TrackDrawViewerOptions["scene3D"];
   showGrid?: boolean;
+  showRaceLineCurtain?: boolean;
   safetyNets?: boolean;
   theme?: "light" | "dark";
   showGizmo?: boolean;
@@ -83,6 +85,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       presentation = false,
       environment = design.field.venue ?? "grid",
       showGrid,
+      showRaceLineCurtain = true,
       safetyNets,
       resetRevision = "0",
       theme = "light",
@@ -237,7 +240,9 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
                   unitSystem={unitSystem}
                 />
               )}
-            <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
+            <RaceLineCurtainVisible.Provider value={showRaceLineCurtain}>
+              <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
+            </RaceLineCurtainVisible.Provider>
 
             {scene === "grid" && (
               <FieldWatermark
