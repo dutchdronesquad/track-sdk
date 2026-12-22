@@ -5,6 +5,8 @@ export type ShapeKind =
   | "gate"
   | "tower"
   | "flag"
+  | "gymbench"
+  | "vaultingbox"
   | "cone"
   | "label"
   | "polyline"
@@ -53,6 +55,15 @@ export interface FlagShape extends BaseShape {
   radius: number; // m footprint
   poleHeight?: number; // m AGL
 }
+
+interface GymDimensions extends BaseShape {
+  length: number;
+  depth: number;
+  height: number;
+}
+export type GymShape =
+  | (GymDimensions & { kind: "gymbench" })
+  | (GymDimensions & { kind: "vaultingbox" });
 
 export interface ConeShape extends BaseShape {
   kind: "cone";
@@ -123,6 +134,8 @@ export interface PolylinePoint {
 
 export interface PolylineShape extends BaseShape {
   kind: "polyline";
+  /** Sampled approach, separate from the timed lap. */
+  leadIn?: PolylinePoint[];
   points: PolylinePoint[];
   closed?: boolean;
   strokeWidth?: number; // m
@@ -135,6 +148,7 @@ export type Shape =
   | GateShape
   | TowerShape
   | FlagShape
+  | GymShape
   | ConeShape
   | LabelShape
   | PolylineShape
@@ -149,6 +163,8 @@ export type ShapeDraft<T extends Shape = Shape> = T extends Shape
   : never;
 
 export interface FieldSpec {
+  ceilingHeight?: number;
+  venue?: "alkmaar";
   width: number; // m
   height: number; // m
   origin: "tl" | "bl";

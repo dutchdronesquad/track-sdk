@@ -33,6 +33,7 @@ import { Ladder3D } from "./Ladder3D";
 import { Flag3D } from "./Flag3D";
 import { DiveGate3D } from "./DiveGate3D";
 import { getTunnelLayout } from "@trackdraw/schema/geometry/tunnel";
+import { GymEquipment3D } from "./GymEquipment3D";
 import { Tunnel3D } from "./Tunnel3D";
 import { Cone3D } from "../../components/canvas/preview3d/items/Cone3D";
 import { Label3D } from "../../components/canvas/preview3d/items/Label3D";
@@ -48,6 +49,7 @@ import type {
   ConeShape,
   DiveGateShape,
   FlagShape,
+  GymShape,
   GateShape,
   LabelShape,
   LadderShape,
@@ -123,6 +125,8 @@ const shapeTopYDispatch: Record<ShapeKind, (shape: Shape) => number> = {
   },
   divegate: (shape) => Math.max(getDiveGateTopY(shape as DiveGateShape), 0.5),
   barrier: (shape) => getBarrierTopY(shape as BarrierShape),
+  gymbench: (s) => (s as GymShape).height,
+  vaultingbox: (s) => (s as GymShape).height,
   tunnel: (shape) => getTunnelLayout(shape as TunnelShape).topY,
 };
 
@@ -161,7 +165,6 @@ function SelectionMarker3D({ shape }: { shape: Shape }) {
 function Shape3D({
   assetResolver,
   gateBackColor,
-  isPrimaryPolyline,
   isSelected,
   onSelect,
   shape,
@@ -172,7 +175,6 @@ function Shape3D({
 }: {
   assetResolver: AssetResolver;
   gateBackColor?: string;
-  isPrimaryPolyline: boolean;
   isSelected: boolean;
   onSelect: (event: ThreeEvent<MouseEvent>, shapeId: string) => void;
   shape: Shape;
@@ -237,13 +239,7 @@ function Shape3D({
     case "polyline":
       return (
         <group onClick={(event) => onSelect(event, shape.id)}>
-          <RaceLine3D
-            isPrimary={isPrimaryPolyline}
-            shape={shape}
-            selected={isSelected}
-            theme={theme}
-          />
-          {isSelected && <SelectionMarker3D shape={shape} />}
+          <RaceLine3D shape={shape} theme={theme} />
         </group>
       );
     case "startfinish":
@@ -305,6 +301,18 @@ function Shape3D({
           {isSelected && <SelectionMarker3D shape={shape} />}
         </group>
       );
+    case "gymbench":
+    case "vaultingbox":
+      return (
+        <group onClick={(event) => onSelect(event, shape.id)}>
+          <GymEquipment3D
+            shape={shape}
+            selected={isSelected}
+            outerRef={outerRef}
+          />
+          {isSelected && <SelectionMarker3D shape={shape} />}
+        </group>
+      );
     case "tunnel":
       return (
         <group onClick={(event) => onSelect(event, shape.id)}>
@@ -323,7 +331,6 @@ export const MemoShape3D = memo(
     prev.assetResolver === next.assetResolver &&
     prev.gateBackColor === next.gateBackColor &&
     prev.shape === next.shape &&
-    prev.isPrimaryPolyline === next.isPrimaryPolyline &&
     prev.isSelected === next.isSelected &&
     prev.onSelect === next.onSelect &&
     prev.outerRef === next.outerRef &&

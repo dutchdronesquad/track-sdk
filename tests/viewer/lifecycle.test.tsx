@@ -2,6 +2,10 @@
 import { act } from "react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createTrackDrawViewer } from "../../packages/viewer/src/mount";
+import {
+  mountTrack,
+  type MountedTrack,
+} from "../../packages/viewer/src/mount-track";
 import { snapshotFixture } from "../helpers/snapshot";
 
 const state = vi.hoisted(() => ({ fail: false }));
@@ -14,18 +18,24 @@ vi.mock("../../packages/viewer/src/viewer-2d/TrackViewer2D", () => ({
 vi.mock("../../packages/viewer/src/viewer-3d/TrackViewer3D", () => ({
   default: ({
     active,
+    environment,
     presentation,
+    showRaceLineCurtain,
     resetRevision,
   }: {
     active: boolean;
+    environment: string;
     presentation?: boolean;
+    showRaceLineCurtain?: boolean;
     resetRevision?: string;
   }) => {
     if (state.fail) throw new Error("WebGL initialization failed");
     return (
       <div
         data-view="3d"
+        data-scene={environment}
         data-active={String(active)}
+        data-curtain={String(showRaceLineCurtain)}
         data-presentation={String(presentation)}
         data-reset={resetRevision}
       />
@@ -140,6 +150,9 @@ describe("host controls", () => {
       available3D: true,
     });
     await act(async () => handle.update({ ...options, view: "3d" }));
+    expect(
+      container.querySelector('[data-view="3d"]')?.getAttribute("data-curtain")
+    ).toBe("true");
     expect(onViewStateChange).toHaveBeenLastCalledWith({
       view: "3d",
       available3D: true,
@@ -219,6 +232,7 @@ describe("transparent presentation", () => {
     const scene = () => container.querySelector('[data-view="3d"]');
     expect(scene()?.getAttribute("data-active")).toBe("true");
     expect(scene()?.getAttribute("data-presentation")).toBe("true");
+    expect(scene()?.getAttribute("data-curtain")).toBe("false");
     const revision = scene()?.getAttribute("data-reset");
     await act(async () => handle.resetOverview());
     expect(scene()?.getAttribute("data-reset")).not.toBe(revision);
@@ -232,8 +246,10 @@ describe("transparent presentation", () => {
         design: snapshotFixture().design,
         presentation: "transparent",
         showResetControl: false,
+        showRaceLineCurtain: true,
       })
     );
+    expect(scene()?.getAttribute("data-curtain")).toBe("true");
     expect(container.querySelector("button")).toBeNull();
     await act(async () => handle.resetOverview());
     expect(scene()?.getAttribute("data-presentation")).toBe("true");
@@ -255,6 +271,62 @@ describe("transparent presentation", () => {
     );
     expect(container.querySelector('[data-view="3d"]')).toBeNull();
     expect(container.querySelector('[data-view="2d"]')).not.toBeNull();
+    await act(async () => handle.destroy());
+  });
+});
+
+describe("scene selection", () => {
+  it("keeps visitor choices across updates until the host overrides them", async () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const onSceneChange = vi.fn();
+    let viewer!: MountedTrack;
+    await act(async () => {
+      viewer = await mountTrack(container, {
+        source: snapshotFixture(),
+        initialView: "3d",
+        showViewControls: false,
+        showScenePicker: true,
+        onSceneChange,
+      });
+    });
+    const picker = container.querySelector<HTMLSelectElement>(
+      'select[aria-label="3D scene"]'
+    )!;
+    const scene = () =>
+      container.querySelector("[data-scene]")?.getAttribute("data-scene");
+    expect(picker.value).toBe("auto");
+    expect(scene()).toBe("grid");
+    await act(async () => {
+      picker.value = "alkmaar";
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(onSceneChange).toHaveBeenCalledWith("alkmaar");
+    await act(async () => viewer.update({ theme: "dark" }));
+    expect(scene()).toBe("alkmaar");
+    await act(async () => viewer.update({ scene3D: "auto" }));
+    expect(scene()).toBe("grid");
+    expect(onSceneChange).toHaveBeenCalledTimes(1);
+    await act(async () => viewer.update({ presentation: "transparent" }));
+    expect(container.querySelector("select")).toBeNull();
+    await act(async () => viewer.destroy());
+  });
+  it("uses the saved venue in auto and only offers the picker in active 3D", async () => {
+    const { container, handle } = await mount("3d");
+    expect(container.querySelector("select")).toBeNull();
+    const design = snapshotFixture().design;
+    design.field.venue = "alkmaar";
+    await act(async () =>
+      handle.update({ design, showScenePicker: true, scene3D: "hall" })
+    );
+    expect(container.querySelector('[data-scene="hall"]')).not.toBeNull();
+    await act(async () => handle.update({ design, showScenePicker: true }));
+    expect(container.querySelector('[data-scene="alkmaar"]')).not.toBeNull();
+    expect(container.querySelector("select")?.value).toBe("auto");
+    await act(async () => {
+      container.querySelector("button")!.click();
+    });
+    expect(container.querySelector("select")).toBeNull();
     await act(async () => handle.destroy());
   });
 });

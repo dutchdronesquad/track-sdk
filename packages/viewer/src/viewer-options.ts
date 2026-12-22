@@ -3,6 +3,15 @@ import type { MeasurementUnitSystem } from "./types";
 import type { ViewerDesign } from "@trackdraw/schema/snapshot/types";
 import type { AssetResolver } from "@trackdraw/schema/assets/asset-url";
 
+export const viewerScenes = [
+  "auto",
+  "grid",
+  "daylight",
+  "hall",
+  "alkmaar",
+] as const;
+export type ViewerScene = (typeof viewerScenes)[number];
+
 export type ViewerView = "2d" | "3d";
 
 export interface ViewerViewState {
@@ -39,6 +48,16 @@ export interface TrackDrawViewerOptions {
   /** Overrides assetsBaseUrl, for example with validated archive object URLs. */
   assetResolver?: AssetResolver;
   unitSystem?: MeasurementUnitSystem;
+  /** Framed 3D only. Defaults to the saved venue, otherwise the grid. */
+  scene3D?: ViewerScene;
+  /** Opt into a built-in scene picker when framed 3D is active. */
+  showScenePicker?: boolean;
+  /** Reports a visitor choice, including Auto. */
+  onSceneChange?: (scene: ViewerScene) => void;
+  showGrid3D?: boolean;
+  showSafetyNets?: boolean;
+  /** Show the translucent surface under the Race Line. Defaults to off in transparent presentation and on in framed 3D. */
+  showRaceLineCurtain?: boolean;
   theme?: "light" | "dark";
   labels?: Partial<TrackViewerLabels["canvasOverlay"]>;
   showObstacleNumbers?: boolean;

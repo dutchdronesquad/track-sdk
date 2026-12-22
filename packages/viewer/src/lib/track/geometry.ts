@@ -317,25 +317,20 @@ export function getPolyline2DPoints(
 export function getPolylineSegment2DPoints(
   points: PolylinePoint[],
   options?: SmoothPolylineOptions & { smooth?: boolean }
-): Array<Array<{ x: number; y: number }>> {
+): PolylinePoint[][] {
   const smooth = options?.smooth ?? true;
   const closed = options?.closed ?? false;
 
   if (!smooth) {
-    const basePoints = withClosedPoint(
-      points.map(({ x, y }) => ({ x, y })),
-      closed
-    );
-    const segments: Array<Array<{ x: number; y: number }>> = [];
+    const basePoints = withClosedPoint(points, closed);
+    const segments: PolylinePoint[][] = [];
     for (let index = 1; index < basePoints.length; index += 1) {
       segments.push([basePoints[index - 1], basePoints[index]]);
     }
     return segments;
   }
 
-  return smoothPolylinePointSegments(points, options).map((segment) =>
-    segment.map(({ x, y }) => ({ x, y }))
-  );
+  return smoothPolylinePointSegments(points, options);
 }
 
 export function polylineLength(points: PolylinePoint[]): number {
@@ -449,13 +444,13 @@ export function getPolylineSegment3DPoints(
 export function getPolylineArrowMarkers(
   points: PolylinePoint[],
   spacing: number,
-  options?: SmoothPolylineOptions
+  options?: SmoothPolylineOptions & { smooth?: boolean }
 ): Array<{ x: number; y: number; angle: number }> {
   const closed = options?.closed ?? false;
   const smoothPoints = getPolyline2DPoints(points, {
     ...options,
     closed,
-    smooth: true,
+    smooth: options?.smooth ?? true,
   });
 
   if (smoothPoints.length < 2 || spacing <= 0) return [];

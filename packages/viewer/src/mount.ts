@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TrackViewer } from "./TrackViewer";
-import type { TrackDrawViewerOptions } from "./viewer-options";
+import type { TrackDrawViewerOptions, ViewerScene } from "./viewer-options";
 
 export interface TrackDrawViewerHandle {
   /** Re-renders with new options (e.g. after refreshing a snapshot). */
@@ -23,8 +23,15 @@ export function createTrackDrawViewer(
   const root: Root = createRoot(container);
   let current = options;
   let resetRevision = 0;
+  const onSceneChange = (scene3D: ViewerScene) => {
+    current = { ...current, scene3D };
+    render();
+    current.onSceneChange?.(scene3D);
+  };
   const render = () =>
-    root.render(createElement(TrackViewer, { ...current, resetRevision }));
+    root.render(
+      createElement(TrackViewer, { ...current, resetRevision, onSceneChange })
+    );
   render();
 
   return {

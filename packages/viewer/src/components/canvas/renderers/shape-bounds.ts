@@ -1,4 +1,5 @@
 import {
+  getGym2DShape,
   getBarrier2DShape,
   getCone2DShape,
   getTower2DShape,
@@ -15,6 +16,7 @@ import type {
   ConeShape,
   DiveGateShape,
   FlagShape,
+  GymShape,
   GateShape,
   LabelShape,
   LadderShape,
@@ -92,6 +94,8 @@ const shapeBoundsDispatch: Record<
     const { width, depth } = getBarrier2DShape(shape as BarrierShape, ppm);
     return { x: -width / 2, y: -depth / 2, width, height: depth };
   },
+  gymbench: (s, ppm) => getGym2DShape(s as GymShape, ppm),
+  vaultingbox: (s, ppm) => getGym2DShape(s as GymShape, ppm),
   tunnel: (shape, ppm) => {
     const { width, length } = getTunnel2DShape(shape as TunnelShape, ppm);
     return { x: -width / 2, y: -length / 2, width, height: length };

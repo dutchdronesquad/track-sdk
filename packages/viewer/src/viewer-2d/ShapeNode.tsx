@@ -16,21 +16,17 @@ import type { Shape } from "../types";
 interface ViewerShapeNodeProps {
   designPpm: number;
   isDark: boolean;
-  isPrimaryPolyline: boolean;
+  viewportScale: number;
   shape: Shape;
   unitSystem: MeasurementUnitSystem;
-  zmax: number;
-  zmin: number;
 }
 
 function ViewerShapeNodeComponent({
   designPpm,
   isDark,
-  isPrimaryPolyline,
+  viewportScale,
   shape,
   unitSystem,
-  zmax,
-  zmin,
 }: ViewerShapeNodeProps) {
   const frameGate = shape.kind === "gate" && shape.frameProfile ? shape : null;
   const tunnel = shape.kind === "tunnel" ? shape : null;
@@ -45,11 +41,10 @@ function ViewerShapeNodeComponent({
         {renderShape2D(shape, false, designPpm)}
         {shape.kind === "polyline" && (
           <PolylineShape
-            designPpm={designPpm}
-            isPrimaryPolyline={isPrimaryPolyline}
+            ppm={designPpm}
+            dark={isDark}
             path={shape}
-            zmax={zmax}
-            zmin={zmin}
+            viewportScale={viewportScale}
           />
         )}
       </Group>

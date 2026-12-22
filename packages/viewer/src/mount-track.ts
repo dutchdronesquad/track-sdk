@@ -150,12 +150,18 @@ export async function mountTrack(
   } finally {
     signal?.removeEventListener("abort", abort);
   }
+  const viewerOptions = (track: LoadedTrack): TrackDrawViewerOptions => ({
+    ...display,
+    design: track.snapshot.design,
+    assetResolver: track.assets?.assetResolver,
+    onSceneChange(scene3D) {
+      // Keep visitor choices across partial updates and subsequent sources.
+      display = { ...display, scene3D };
+      display.onSceneChange?.(scene3D);
+    },
+  });
   const mount = (track: LoadedTrack) =>
-    createTrackDrawViewer(element, {
-      ...display,
-      design: track.snapshot.design,
-      assetResolver: track.assets?.assetResolver,
-    });
+    createTrackDrawViewer(element, viewerOptions(track));
   let viewer: TrackDrawViewerHandle;
   try {
     viewer = mount(current);
@@ -167,11 +173,7 @@ export async function mountTrack(
     update(next) {
       if (destroyed) return;
       display = { ...display, ...next };
-      viewer.update({
-        ...display,
-        design: current.snapshot.design,
-        assetResolver: current.assets?.assetResolver,
-      });
+      viewer.update(viewerOptions(current));
     },
     async setSource(nextSource) {
       if (destroyed) return false;

@@ -18,7 +18,7 @@ type Cached2DPolylineMetrics = {
     { x: number; y: number; width: number; height: number }
   >;
   elevationSamples: Array<{ d: number; z: number }>;
-  smoothSegmentPoints: Array<Array<{ x: number; y: number }>>;
+  smoothSegmentPoints: PolylinePoint[][];
   smoothPoints: Array<{ x: number; y: number }>;
   smoothPxByPpm: Map<number, number[]>;
   smoothSegmentPxByPpm: Map<number, number[][]>;
@@ -42,7 +42,7 @@ function get2DCache(
 }
 
 function get2DCacheKey(path: PolylineShape) {
-  return `${path.closed ? 1 : 0}|${path.showArrows ? 1 : 0}|${path.arrowSpacing ?? 15}`;
+  return `${path.smooth ?? true}|${path.closed ? 1 : 0}|${path.showArrows ? 1 : 0}|${path.arrowSpacing ?? 15}`;
 }
 
 export function getPolyline2DDerived(
@@ -72,6 +72,7 @@ export function getPolyline2DDerived(
     arrowMarkers: path.showArrows
       ? getPolylineArrowMarkers(path.points, path.arrowSpacing ?? 15, {
           closed: path.closed ?? false,
+          smooth: path.smooth ?? true,
           samplesPerSegment: POLYLINE_2D_SAMPLES_PER_SEGMENT,
         })
       : [],
@@ -79,12 +80,12 @@ export function getPolyline2DDerived(
     elevationSamples,
     smoothSegmentPoints: getPolylineSegment2DPoints(path.points, {
       closed: path.closed ?? false,
-      smooth: true,
+      smooth: path.smooth ?? true,
       samplesPerSegment: POLYLINE_2D_SAMPLES_PER_SEGMENT,
     }),
     smoothPoints: getPolyline2DPoints(path.points, {
       closed: path.closed ?? false,
-      smooth: true,
+      smooth: path.smooth ?? true,
       samplesPerSegment: POLYLINE_2D_SAMPLES_PER_SEGMENT,
     }),
     smoothPxByPpm: new Map(),

@@ -11,6 +11,11 @@ export { isViewerCompatible } from "@trackdraw/schema/snapshot/version";
  * whenever a new shape kind or catalog organization gains renderer support.
  */
 export const RENDERER_CAPABILITIES = [
+  "venue:alkmaar",
+  "field:ceiling",
+  "shape:polyline:lead-in",
+  "shape:gymbench",
+  "shape:vaultingbox",
   "shape:gate",
   "shape:gate:closed-frame",
   "catalog:tiny whoop",
