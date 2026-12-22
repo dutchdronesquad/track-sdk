@@ -130,7 +130,7 @@ export function Showcase() {
             { href: "#details", label: "The details" },
             { href: "/", label: "Developers" },
             {
-              href: "https://github.com/dutchdronesquad/track-viewer",
+              href: "https://github.com/dutchdronesquad/track-sdk",
               label: "GitHub ↗",
               external: true,
             },

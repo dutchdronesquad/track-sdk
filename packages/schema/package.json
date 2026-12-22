@@ -75,10 +75,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dutchdronesquad/track-viewer.git"
+    "url": "git+https://github.com/dutchdronesquad/track-sdk.git"
   },
-  "homepage": "https://github.com/dutchdronesquad/track-viewer",
-  "bugs": "https://github.com/dutchdronesquad/track-viewer/issues",
+  "homepage": "https://github.com/dutchdronesquad/track-sdk",
+  "bugs": "https://github.com/dutchdronesquad/track-sdk/issues",
   "scripts": {
     "build": "node ../../scripts/clean-dist.mjs && tsup && tsc -p tsconfig.build.json"
   },

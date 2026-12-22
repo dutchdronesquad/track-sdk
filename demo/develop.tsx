@@ -61,7 +61,7 @@ export function Develop() {
               { href: "/cms", label: "CMS demo" },
               { href: "/scenarios", label: "Scenario tools ↗" },
               {
-                href: "https://github.com/dutchdronesquad/track-viewer",
+                href: "https://github.com/dutchdronesquad/track-sdk",
                 label: "GitHub ↗",
                 external: true,
               },
@@ -84,7 +84,7 @@ export function Develop() {
           <p className="development-build-note">
             These examples use the current development build. New options may
             not yet be available in the latest npm release.{" "}
-            <a href="https://github.com/dutchdronesquad/track-viewer">
+            <a href="https://github.com/dutchdronesquad/track-sdk">
               View the package source ↗
             </a>
           </p>

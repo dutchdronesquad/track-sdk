@@ -15,15 +15,15 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@trackdraw/viewer"><img alt="npm version" src="https://img.shields.io/npm/v/@trackdraw/viewer.svg"></a>
   <a href="https://www.npmjs.com/package/@trackdraw/viewer"><img alt="npm downloads" src="https://img.shields.io/npm/dm/@trackdraw/viewer.svg"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/dutchdronesquad/track-viewer.svg"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/dutchdronesquad/track-sdk.svg"></a>
   <img alt="Project stage" src="https://img.shields.io/badge/project%20stage-stable-green.svg">
   <img alt="Project maintenance" src="https://img.shields.io/maintenance/yes/2026.svg">
 </p>
 
 <p align="center">
-  <a href="https://github.com/dutchdronesquad/track-viewer/actions/workflows/linting.yml"><img alt="Linting" src="https://github.com/dutchdronesquad/track-viewer/actions/workflows/linting.yml/badge.svg"></a>
-  <a href="https://github.com/dutchdronesquad/track-viewer/actions/workflows/tests.yaml"><img alt="Tests" src="https://github.com/dutchdronesquad/track-viewer/actions/workflows/tests.yaml/badge.svg"></a>
-  <a href="https://github.com/dutchdronesquad/track-viewer/actions/workflows/publish.yml"><img alt="Publish to npm" src="https://github.com/dutchdronesquad/track-viewer/actions/workflows/publish.yml/badge.svg"></a>
+  <a href="https://github.com/dutchdronesquad/track-sdk/actions/workflows/linting.yml"><img alt="Linting" src="https://github.com/dutchdronesquad/track-sdk/actions/workflows/linting.yml/badge.svg"></a>
+  <a href="https://github.com/dutchdronesquad/track-sdk/actions/workflows/tests.yaml"><img alt="Tests" src="https://github.com/dutchdronesquad/track-sdk/actions/workflows/tests.yaml/badge.svg"></a>
+  <a href="https://github.com/dutchdronesquad/track-sdk/actions/workflows/publish.yml"><img alt="Publish to npm" src="https://github.com/dutchdronesquad/track-sdk/actions/workflows/publish.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
   &middot;
   <a href="#quick-start"><strong>Quick start</strong></a>
   &middot;
-  <a href="https://github.com/dutchdronesquad/track-viewer/blob/main/docs/integration.md"><strong>Integration guide</strong></a>
+  <a href="https://github.com/dutchdronesquad/track-sdk/blob/main/docs/integration.md"><strong>Integration guide</strong></a>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@
 </p>
 
 <p align="center">
-  <img alt="The same FPV race circuit rendered by TrackDraw Viewer in a 2D track overview and an interactive 3D view" src="https://raw.githubusercontent.com/dutchdronesquad/track-viewer/72aa6697425f41b9ccad764de8e474fcfa8ad04b/docs/images/viewer-showcase.jpg" width="800">
+  <img alt="The same FPV race circuit rendered by TrackDraw Viewer in a 2D track overview and an interactive 3D view" src="https://raw.githubusercontent.com/dutchdronesquad/track-sdk/72aa6697425f41b9ccad764de8e474fcfa8ad04b/docs/images/viewer-showcase.jpg" width="800">
 </p>
 
 <p align="center">
@@ -115,7 +115,7 @@ Copy `dist/static/trackdraw-viewer.global.js` and `dist/static/trackdraw-viewer.
 </script>
 ```
 
-See the [complete HTML example](https://github.com/dutchdronesquad/track-viewer/blob/main/examples/static.html) for archive upload, validation, error handling, and cleanup.
+See the [complete HTML example](https://github.com/dutchdronesquad/track-sdk/blob/main/examples/static.html) for archive upload, validation, error handling, and cleanup.
 
 ## Track data
 
@@ -125,7 +125,7 @@ For imported JSON, use `validateViewerDesignSnapshot` from `@trackdraw/viewer/sn
 
 For TrackDraw REST API responses, pass `response.data` through `viewerSnapshotFromApi` from `@trackdraw/viewer/snapshot/api`. Raw API shapes use a different format and should not be passed directly to the viewer.
 
-The [integration guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/integration.md) includes a validation example, mount options, external 2D/3D controls, and archive creation.
+The [integration guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/integration.md) includes a validation example, mount options, external 2D/3D controls, and archive creation.
 
 ### Shared schema
 
@@ -135,7 +135,7 @@ Existing viewer data subpaths remain available through viewer 1.x. See [Shared s
 
 ## Offline viewing and assets
 
-A `.tdviewer.zip` archive carries `snapshot.json` and the catalog textures used by that track. Load it with `readViewerArchive`, then use `createViewerArchiveAssets` to provide an `assetResolver` to the viewer. Dispose of the asset URLs after destroying the viewer. The [integration guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/integration.md#offline-track-archives) includes a complete example.
+A `.tdviewer.zip` archive carries `snapshot.json` and the catalog textures used by that track. Load it with `readViewerArchive`, then use `createViewerArchiveAssets` to provide an `assetResolver` to the viewer. Dispose of the asset URLs after destroying the viewer. The [integration guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/integration.md#offline-track-archives) includes a complete example.
 
 Install the viewer JavaScript and CSS locally for offline use; archives contain data and images, not executable code. User-uploaded imagery and maps are outside the current archive format.
 
@@ -154,9 +154,9 @@ Each viewer owns its theme and viewport. Styles are scoped to the viewer, and th
 
 ## Development and support
 
-See [Contributing](https://github.com/dutchdronesquad/track-viewer/blob/main/CONTRIBUTING.md) for local setup, validation commands, and dependency maintenance, and [Publishing](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/publishing.md) for the release workflow.
+See [Contributing](https://github.com/dutchdronesquad/track-sdk/blob/main/CONTRIBUTING.md) for local setup, validation commands, and dependency maintenance, and [Publishing](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/publishing.md) for the release workflow.
 
-Report bugs or request features in [GitHub Issues](https://github.com/dutchdronesquad/track-viewer/issues). For rendering problems, include the viewer version, browser, and a minimal track that reproduces the issue.
+Report bugs or request features in [GitHub Issues](https://github.com/dutchdronesquad/track-sdk/issues). For rendering problems, include the viewer version, browser, and a minimal track that reproduces the issue.
 
 ### Demo and development examples
 

@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'dutchdronesquad/track-viewer' && !github.event.release.prerelease
+    if: github.repository == 'dutchdronesquad/track-sdk' && !github.event.release.prerelease
     runs-on: ubuntu-latest
     environment: release
     steps:

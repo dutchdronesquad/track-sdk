@@ -34,7 +34,7 @@ For a site without a bundler, use the [plain HTML integration](#plain-html).
 
 ## Quick start
 
-The default API bundles its own rendering runtime. Your application does not need React. `mountTrack` loads and validates snapshot JSON or an offline archive, checks renderer compatibility and manages archive textures. Catch loading errors in your page; use an `AbortSignal` when your component can unmount during loading. See the [integration guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/integration.md#simple-website-embed) for cleanup and error handling. This API follows the development source and will be available in the next package release.
+The default API bundles its own rendering runtime. Your application does not need React. `mountTrack` loads and validates snapshot JSON or an offline archive, checks renderer compatibility and manages archive textures. Catch loading errors in your page; use an `AbortSignal` when your component can unmount during loading. See the [integration guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/integration.md#simple-website-embed) for cleanup and error handling. This API follows the development source and will be available in the next package release.
 
 ```ts
 import { mountTrack } from "@trackdraw/viewer";
@@ -69,7 +69,7 @@ Copy `dist/static/trackdraw-viewer.global.js` and `dist/static/trackdraw-viewer.
 </script>
 ```
 
-See the [complete HTML example](https://github.com/dutchdronesquad/track-viewer/blob/main/examples/static.html) for archive upload, validation, error handling, and cleanup.
+See the [complete HTML example](https://github.com/dutchdronesquad/track-sdk/blob/main/examples/static.html) for archive upload, validation, error handling, and cleanup.
 
 ## Track data
 
@@ -79,11 +79,11 @@ For imported JSON, use `validateViewerDesignSnapshot` from `@trackdraw/viewer/sn
 
 For TrackDraw REST API responses, pass `response.data` through `viewerSnapshotFromApi` from `@trackdraw/viewer/snapshot/api`. Raw API shapes use a different format and should not be passed directly to the viewer.
 
-The [integration guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/integration.md) includes a validation example, mount options, external 2D/3D controls, and archive creation.
+The [integration guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/integration.md) includes a validation example, mount options, external 2D/3D controls, and archive creation.
 
 ## Offline viewing and assets
 
-A `.tdviewer.zip` archive carries `snapshot.json` and the catalog textures used by that track. Load it with `readViewerArchive`, then use `createViewerArchiveAssets` to provide an `assetResolver` to the viewer. Dispose of the asset URLs after destroying the viewer. The [integration guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/integration.md#offline-track-archives) includes a complete example.
+A `.tdviewer.zip` archive carries `snapshot.json` and the catalog textures used by that track. Load it with `readViewerArchive`, then use `createViewerArchiveAssets` to provide an `assetResolver` to the viewer. Dispose of the asset URLs after destroying the viewer. The [integration guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/integration.md#offline-track-archives) includes a complete example.
 
 Install the viewer JavaScript and CSS locally for offline use; archives contain data and images, not executable code. User-uploaded imagery and maps are outside the current archive format.
 
@@ -97,9 +97,9 @@ Each viewer owns its theme and viewport. Styles are scoped to the viewer, and th
 
 ## Development and support
 
-See [Contributing](https://github.com/dutchdronesquad/track-viewer/blob/main/CONTRIBUTING.md) for local setup, validation commands, and dependency maintenance, and [Publishing](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/publishing.md) for the release workflow.
+See [Contributing](https://github.com/dutchdronesquad/track-sdk/blob/main/CONTRIBUTING.md) for local setup, validation commands, and dependency maintenance, and [Publishing](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/publishing.md) for the release workflow.
 
-Report bugs or request features in [GitHub Issues](https://github.com/dutchdronesquad/track-viewer/issues). For rendering problems, include the viewer version, browser, and a minimal track that reproduces the issue.
+Report bugs or request features in [GitHub Issues](https://github.com/dutchdronesquad/track-sdk/issues). For rendering problems, include the viewer version, browser, and a minimal track that reproduces the issue.
 
 ## License
 
@@ -108,22 +108,22 @@ Report bugs or request features in [GitHub Issues](https://github.com/dutchdrone
 <!-- LINKS -->
 
 [downloads-shield]: https://img.shields.io/npm/dm/@trackdraw/viewer.svg
-[license-shield]: https://img.shields.io/github/license/dutchdronesquad/track-viewer.svg
-[linting-shield]: https://github.com/dutchdronesquad/track-viewer/actions/workflows/linting.yml/badge.svg
-[linting-url]: https://github.com/dutchdronesquad/track-viewer/actions/workflows/linting.yml
+[license-shield]: https://img.shields.io/github/license/dutchdronesquad/track-sdk.svg
+[linting-shield]: https://github.com/dutchdronesquad/track-sdk/actions/workflows/linting.yml/badge.svg
+[linting-url]: https://github.com/dutchdronesquad/track-sdk/actions/workflows/linting.yml
 [maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
 [npm-shield]: https://img.shields.io/npm/v/@trackdraw/viewer.svg
 [npm-url]: https://www.npmjs.com/package/@trackdraw/viewer
 [project-stage-shield]: https://img.shields.io/badge/project%20stage-stable-green.svg
-[publish-shield]: https://github.com/dutchdronesquad/track-viewer/actions/workflows/publish.yml/badge.svg
-[publish-url]: https://github.com/dutchdronesquad/track-viewer/actions/workflows/publish.yml
-[tests-shield]: https://github.com/dutchdronesquad/track-viewer/actions/workflows/tests.yaml/badge.svg
-[tests-url]: https://github.com/dutchdronesquad/track-viewer/actions/workflows/tests.yaml
+[publish-shield]: https://github.com/dutchdronesquad/track-sdk/actions/workflows/publish.yml/badge.svg
+[publish-url]: https://github.com/dutchdronesquad/track-sdk/actions/workflows/publish.yml
+[tests-shield]: https://github.com/dutchdronesquad/track-sdk/actions/workflows/tests.yaml/badge.svg
+[tests-url]: https://github.com/dutchdronesquad/track-sdk/actions/workflows/tests.yaml
 [types-shield]: https://img.shields.io/npm/types/@trackdraw/viewer.svg
 
 ## Shared schema
 
-This repository contains two npm workspaces: `packages/schema` publishes `@trackdraw/schema` for portable snapshot types, validation, identity, archives and asset helpers; `packages/viewer` publishes `@trackdraw/viewer` for rendering. Data producers can use schema without installing a renderer. Existing viewer data subpaths remain available through viewer 1.x; see [Shared schema migration](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/schema-migration.md). Both packages share a release version, with schema published first.
+This repository contains two npm workspaces: `packages/schema` publishes `@trackdraw/schema` for portable snapshot types, validation, identity, archives and asset helpers; `packages/viewer` publishes `@trackdraw/viewer` for rendering. Data producers can use schema without installing a renderer. Existing viewer data subpaths remain available through viewer 1.x; see [Shared schema migration](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/schema-migration.md). Both packages share a release version, with schema published first.
 
 ## Course and environment
 
@@ -196,7 +196,7 @@ If WebGL is unavailable or fails, the viewer displays the existing 2D fallback w
 
 ### Custom camera and flight controls
 
-Both `mountTrack` and `createTrackDrawViewer` return the same controls. See the [plain HTML example](https://github.com/dutchdronesquad/track-viewer/blob/main/examples/controller.html) for a complete toolbar and timeline.
+Both `mountTrack` and `createTrackDrawViewer` return the same controls. See the [plain HTML example](https://github.com/dutchdronesquad/track-sdk/blob/main/examples/controller.html) for a complete toolbar and timeline.
 
 ```js
 const viewer = await mountTrack("#track", {
@@ -228,4 +228,4 @@ button.onclick = () => {
 
 ## Event CMS
 
-Validate a versioned CMS record with `@trackdraw/schema/presentation`. The [CMS guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/cms.md) shows how to use `@trackdraw/viewer/server` to browse projects and serve live or pinned tracks without exposing credentials.
+Validate a versioned CMS record with `@trackdraw/schema/presentation`. The [CMS guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/cms.md) shows how to use `@trackdraw/viewer/server` to browse projects and serve live or pinned tracks without exposing credentials.

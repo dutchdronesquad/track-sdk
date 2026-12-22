@@ -16,7 +16,7 @@ import { downloadSample, sampleSnapshot } from "./examples";
 import { Screen, Code, CopyButton, useViewer } from "./portal-viewer";
 import "./portal.css";
 
-const github = "https://github.com/dutchdronesquad/track-viewer";
+const github = "https://github.com/dutchdronesquad/track-sdk";
 const links = [
   { href: "/playground", label: "Playground" },
   { href: "/explorer", label: "API explorer" },

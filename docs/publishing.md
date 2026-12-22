@@ -5,8 +5,8 @@ Publish a stable GitHub Release to release both packages to npm. The repository 
 ## Release a version
 
 1. Merge the intended changes and wait for **Linting** and **Tests** to pass on the commit you intend to release. The build job includes the packed-package installation checks.
-2. Open the generated draft under [GitHub Releases](https://github.com/dutchdronesquad/track-viewer/releases). Check its target commit, version tag, and notes. For the schema extraction release, use **v1.1.0** and include the [schema migration notes](schema-migration.md). Leave **pre-release** unchecked.
-3. Publish the release. This triggers [Publish to npm](https://github.com/dutchdronesquad/track-viewer/actions/workflows/publish.yml).
+2. Open the generated draft under [GitHub Releases](https://github.com/dutchdronesquad/track-sdk/releases). Check its target commit, version tag, and notes. For the schema extraction release, use **v1.1.0** and include the [schema migration notes](schema-migration.md). Leave **pre-release** unchecked.
+3. Publish the release. This triggers [Publish to npm](https://github.com/dutchdronesquad/track-sdk/actions/workflows/publish.yml).
 4. After the workflow succeeds, verify the exact version in the registry and install it in a clean consumer:
 
 ```sh
@@ -43,11 +43,11 @@ The workflow uses Node.js 24, npm 11, `id-token: write`, and the GitHub Environm
 | Field                | Value             |
 | -------------------- | ----------------- |
 | Organization or user | `dutchdronesquad` |
-| Repository           | `track-viewer`    |
+| Repository           | `track-sdk`       |
 | Workflow filename    | `publish.yml`     |
 | Environment          | `release`         |
 
-Keep the matching [GitHub environment](https://github.com/dutchdronesquad/track-viewer/settings/environments) and allow direct publishing in the npm publisher configuration. Any environment protection rules apply before publication. If authentication fails, check these values and the workflow log against [npm's trusted publishing documentation](https://docs.npmjs.com/trusted-publishers/).
+Keep the matching [GitHub environment](https://github.com/dutchdronesquad/track-sdk/settings/environments) and allow direct publishing in the npm publisher configuration. Any environment protection rules apply before publication. If authentication fails, check these values and the workflow log against [npm's trusted publishing documentation](https://docs.npmjs.com/trusted-publishers/).
 
 The npm scope is `@trackdraw`; the GitHub organization is `dutchdronesquad`. Credentials belong in account settings, never in this repository or a chat.
 

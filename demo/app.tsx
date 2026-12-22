@@ -281,7 +281,7 @@ export function Scenarios() {
               { href: "/develop", label: "Examples" },
               { href: "/scenarios", label: "Scenario tools", current: true },
               {
-                href: "https://github.com/dutchdronesquad/track-viewer",
+                href: "https://github.com/dutchdronesquad/track-sdk",
                 label: "GitHub ↗",
                 external: true,
               },
