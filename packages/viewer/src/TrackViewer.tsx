@@ -133,7 +133,9 @@ export function TrackViewer({
                         }
                       >
                         <TrackViewer3D
-                          showRaceLineCurtain={showRaceLineCurtain}
+                          showRaceLineCurtain={
+                            showRaceLineCurtain ?? !transparent
+                          }
                           unitSystem={unitSystem}
                           environment={scene3D}
                           showGrid={showGrid3D}

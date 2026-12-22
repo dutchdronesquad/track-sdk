@@ -15,10 +15,12 @@ vi.mock("../../packages/viewer/src/viewer-3d/TrackViewer3D", () => ({
   default: ({
     active,
     presentation,
+    showRaceLineCurtain,
     resetRevision,
   }: {
     active: boolean;
     presentation?: boolean;
+    showRaceLineCurtain?: boolean;
     resetRevision?: string;
   }) => {
     if (state.fail) throw new Error("WebGL initialization failed");
@@ -26,6 +28,7 @@ vi.mock("../../packages/viewer/src/viewer-3d/TrackViewer3D", () => ({
       <div
         data-view="3d"
         data-active={String(active)}
+        data-curtain={String(showRaceLineCurtain)}
         data-presentation={String(presentation)}
         data-reset={resetRevision}
       />
@@ -140,6 +143,9 @@ describe("host controls", () => {
       available3D: true,
     });
     await act(async () => handle.update({ ...options, view: "3d" }));
+    expect(
+      container.querySelector('[data-view="3d"]')?.getAttribute("data-curtain")
+    ).toBe("true");
     expect(onViewStateChange).toHaveBeenLastCalledWith({
       view: "3d",
       available3D: true,
@@ -219,6 +225,7 @@ describe("transparent presentation", () => {
     const scene = () => container.querySelector('[data-view="3d"]');
     expect(scene()?.getAttribute("data-active")).toBe("true");
     expect(scene()?.getAttribute("data-presentation")).toBe("true");
+    expect(scene()?.getAttribute("data-curtain")).toBe("false");
     const revision = scene()?.getAttribute("data-reset");
     await act(async () => handle.resetOverview());
     expect(scene()?.getAttribute("data-reset")).not.toBe(revision);
@@ -232,8 +239,10 @@ describe("transparent presentation", () => {
         design: snapshotFixture().design,
         presentation: "transparent",
         showResetControl: false,
+        showRaceLineCurtain: true,
       })
     );
+    expect(scene()?.getAttribute("data-curtain")).toBe("true");
     expect(container.querySelector("button")).toBeNull();
     await act(async () => handle.resetOverview());
     expect(scene()?.getAttribute("data-presentation")).toBe("true");
