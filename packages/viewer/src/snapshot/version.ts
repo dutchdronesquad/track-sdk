@@ -14,6 +14,8 @@ export const RENDERER_CAPABILITIES = [
   "venue:alkmaar",
   "field:ceiling",
   "shape:polyline:lead-in",
+  "shape:tree",
+  "shape:hedge",
   "shape:gymbench",
   "shape:vaultingbox",
   "shape:gate",

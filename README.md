@@ -121,6 +121,8 @@ See the [complete HTML example](https://github.com/dutchdronesquad/track-viewer/
 
 A viewer snapshot contains the track geometry, display metadata, required renderer capabilities, and an asset manifest. It does not require editor storage, inventory, ownership, or account data.
 
+Measured trees and hedges use the `shape:tree` and `shape:hedge` capabilities. Length, depth and height are in metres. Site fences use the existing fence barrier with the `trackdraw-site-fence` catalog identity. The three models use built-in geometry and need no external textures.
+
 For imported JSON, use `validateViewerDesignSnapshot` from `@trackdraw/viewer/snapshot/schema`, then check `isViewerCompatible` from `@trackdraw/viewer/snapshot/version` before rendering. Validation and renderer compatibility are separate checks.
 
 For TrackDraw REST API responses, pass `response.data` through `viewerSnapshotFromApi` from `@trackdraw/viewer/snapshot/api`. Raw API shapes use a different format and should not be passed directly to the viewer.

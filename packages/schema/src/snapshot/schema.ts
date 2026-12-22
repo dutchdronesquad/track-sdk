@@ -38,11 +38,18 @@ const point = z.object({
   y: coordinate,
   z: coordinate.optional(),
 });
-const gym = { ...base, length: dimension, depth: dimension, height: dimension };
+const measured = {
+  ...base,
+  length: dimension,
+  depth: dimension,
+  height: dimension,
+};
 // z.object strips unknown fields at every level, including imported shapes.
 export const viewerShapeSchema = z.discriminatedUnion("kind", [
-  z.object({ ...gym, kind: z.literal("gymbench") }),
-  z.object({ ...gym, kind: z.literal("vaultingbox") }),
+  z.object({ ...measured, kind: z.literal("tree") }),
+  z.object({ ...measured, kind: z.literal("hedge") }),
+  z.object({ ...measured, kind: z.literal("gymbench") }),
+  z.object({ ...measured, kind: z.literal("vaultingbox") }),
   z.object({
     ...base,
     kind: z.literal("gate"),

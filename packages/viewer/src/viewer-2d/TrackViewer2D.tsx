@@ -1,5 +1,6 @@
 "use client";
 
+import { surroundingsFirst } from "../lib/track/items/registry";
 import {
   memo,
   useCallback,
@@ -372,9 +373,13 @@ const TrackViewer2D = memo(
       return elements;
     }, [design.field.ppm, heightPx, isDark, stepPx, widthPx]);
 
+    const paintOrder = useMemo(
+      () => surroundingsFirst(designShapes),
+      [designShapes]
+    );
     const shapeNodes = useMemo(
       () =>
-        designShapes.map((shape) => (
+        paintOrder.map((shape) => (
           <ShapeNode
             key={shape.id}
             designPpm={design.field.ppm}
@@ -384,7 +389,7 @@ const TrackViewer2D = memo(
             unitSystem={unitSystem}
           />
         )),
-      [design.field.ppm, designShapes, isDark, stageTransform.scale, unitSystem]
+      [design.field.ppm, paintOrder, isDark, stageTransform.scale, unitSystem]
     );
 
     return (

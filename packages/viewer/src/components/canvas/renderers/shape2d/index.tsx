@@ -15,6 +15,7 @@ export { renderLadder } from "./ladder";
 export { renderStartFinish } from "./startfinish";
 export { renderTower } from "./tower";
 export { renderTunnel } from "./tunnel";
+import { renderPlant } from "./plant";
 import { renderBarrier } from "./barrier";
 import { renderCone } from "./cone";
 import { renderDiveGate } from "./divegate";
@@ -173,6 +174,8 @@ export const shape2DRenderers: Shape2DRendererMap = {
   ladder: renderLadder,
   startfinish: renderStartFinish,
   tower: renderTower,
+  tree: renderPlant,
+  hedge: renderPlant,
   gymbench: renderGymEquipment,
   vaultingbox: renderGymEquipment,
   tunnel: renderTunnel,

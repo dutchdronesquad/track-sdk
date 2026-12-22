@@ -1,3 +1,4 @@
+import { isSiteFence } from "../site-fence";
 import { getFrameGateLayout } from "@trackdraw/schema/geometry/frame-gate";
 import { getTunnelLayout } from "@trackdraw/schema/geometry/tunnel";
 import {
@@ -540,6 +541,19 @@ export const trackItemAdapters = [
       complexity: "standard" as const,
     }),
   },
+  ...(["tree", "hedge"] as const).map((kind): TrackItemAdapter => ({
+    kind,
+    label: kind === "tree" ? "Tree" : "Hedge",
+    orientation: {},
+    generatedRoute: { traversal: "none" },
+    getSetupProfile: () => ({
+      priority: 99,
+      prepMinutes: 0,
+      placeMinutes: 0,
+      note: "",
+      complexity: "light",
+    }),
+  })),
   ...(["gymbench", "vaultingbox"] as const).map((kind): TrackItemAdapter => ({
     kind,
     label: kind === "gymbench" ? "Gym bench" : "Vaulting box",
@@ -585,6 +599,23 @@ export const trackItemAdapterByKind = Object.fromEntries(
   trackItemAdapters.map((adapter) => [adapter.kind, adapter])
 ) as Record<ShapeKind, TrackItemAdapter>;
 
+export function isOutdoorContext(shape: Shape) {
+  return (
+    shape.kind === "tree" ||
+    shape.kind === "hedge" ||
+    (shape.kind === "barrier" && isSiteFence(shape))
+  );
+}
+
+// Keep course details and their touch targets above authored surroundings.
+export function surroundingsFirst(shapes: readonly Shape[]) {
+  if (!shapes.some(isOutdoorContext)) return shapes;
+  const site: Shape[] = [],
+    course: Shape[] = [];
+  for (const shape of shapes)
+    (isOutdoorContext(shape) ? site : course).push(shape);
+  return site.concat(course);
+}
 export function getTrackItemAdapter(kind: ShapeKind): TrackItemAdapter {
   return trackItemAdapterByKind[kind];
 }

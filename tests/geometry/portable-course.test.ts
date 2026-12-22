@@ -1,3 +1,6 @@
+import { surroundingsFirst } from "../../packages/viewer/src/lib/track/items/registry";
+import { siteFenceGeometry } from "../../packages/viewer/src/lib/track/site-fence-geometry";
+import { plantGeometry } from "../../packages/viewer/src/lib/track/plant-geometry";
 import { it, expect } from "vitest";
 import { getShapeLocalBounds } from "../../packages/viewer/src/components/canvas/renderers/shape-bounds";
 import { createGymGeometry } from "../../packages/viewer/src/lib/track/gym-geometry";
@@ -9,7 +12,7 @@ import {
 } from "../../packages/schema/src/snapshot/version";
 import { RENDERER_CAPABILITIES } from "../../packages/viewer/src/snapshot/version";
 const base = { x: 1, y: 2, rotation: 90, id: "item" };
-it.each(["gymbench", "vaultingbox"] as const)(
+it.each(["gymbench", "vaultingbox", "tree", "hedge"] as const)(
   "preserves %s dimensions, bounds and native mesh",
   (kind) => {
     const shape = { ...base, kind, length: 3, height: 0.6, depth: 0.4 };
@@ -23,7 +26,10 @@ it.each(["gymbench", "vaultingbox"] as const)(
       width: 30,
       height: 4,
     });
-    const geometry = createGymGeometry(shape);
+    const geometry =
+      kind === "tree" || kind === "hedge"
+        ? plantGeometry(kind).clone()
+        : createGymGeometry({ ...shape, kind });
     geometry.computeBoundingBox();
     expect(geometry.boundingBox!.min.y).toBeCloseTo(0);
     expect(geometry.boundingBox!.max.y).toBeCloseTo(1);
@@ -89,4 +95,34 @@ it("preserves sampled height and approach without re-smoothing or exporting pad 
       capabilities: new Set(RENDERER_CAPABILITIES),
     })
   ).toBe(true);
+});
+
+it("distinguishes existing site fences from race barriers with the same variant", () => {
+  const fence = {
+    ...base,
+    kind: "barrier" as const,
+    variant: "fence" as const,
+    width: 4,
+    height: 1.6,
+  };
+  const site = {
+    ...fence,
+    meta: {
+      catalog: {
+        version: 1,
+        official: false,
+        assignedKind: "barrier",
+        elementId: "trackdraw-site-fence",
+        snapshot: { name: "Site fence", dimensionsLabel: "4 m" },
+      },
+    },
+  };
+  expect(viewerShapeSchema.parse(site)).toEqual(site);
+  expect(getShapeLocalBounds(site, 10)?.height).toBe(1.5);
+  expect(getShapeLocalBounds(fence, 10)?.height).toBe(6);
+  expect(surroundingsFirst([fence, site])).toEqual([site, fence]);
+  const panel = siteFenceGeometry();
+  panel.computeBoundingBox();
+  expect(panel.boundingBox!.max.y).toBe(1);
+  expect(panel.boundingBox!.max.z).toBeCloseTo(0.075);
 });

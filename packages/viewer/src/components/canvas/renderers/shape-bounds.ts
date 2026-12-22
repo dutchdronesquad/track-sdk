@@ -1,4 +1,5 @@
 import {
+  getPlant2DShape,
   getGym2DShape,
   getBarrier2DShape,
   getCone2DShape,
@@ -16,6 +17,7 @@ import type {
   ConeShape,
   DiveGateShape,
   FlagShape,
+  PlantShape,
   GymShape,
   GateShape,
   LabelShape,
@@ -94,6 +96,8 @@ const shapeBoundsDispatch: Record<
     const { width, depth } = getBarrier2DShape(shape as BarrierShape, ppm);
     return { x: -width / 2, y: -depth / 2, width, height: depth };
   },
+  tree: (s, ppm) => getPlant2DShape(s as PlantShape, ppm),
+  hedge: (s, ppm) => getPlant2DShape(s as PlantShape, ppm),
   gymbench: (s, ppm) => getGym2DShape(s as GymShape, ppm),
   vaultingbox: (s, ppm) => getGym2DShape(s as GymShape, ppm),
   tunnel: (shape, ppm) => {

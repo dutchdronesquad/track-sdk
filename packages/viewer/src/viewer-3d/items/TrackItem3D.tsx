@@ -1,5 +1,7 @@
 "use client";
 
+import { isSiteFence } from "../../lib/track/site-fence";
+import { Plant3D } from "./Plant3D";
 import { getFrameGateLayout } from "@trackdraw/schema/geometry/frame-gate";
 //
 // Copy of src/components/canvas/preview3d/items/TrackItem3D.tsx threaded
@@ -49,6 +51,7 @@ import type {
   ConeShape,
   DiveGateShape,
   FlagShape,
+  PlantShape,
   GymShape,
   GateShape,
   LabelShape,
@@ -125,6 +128,8 @@ const shapeTopYDispatch: Record<ShapeKind, (shape: Shape) => number> = {
   },
   divegate: (shape) => Math.max(getDiveGateTopY(shape as DiveGateShape), 0.5),
   barrier: (shape) => getBarrierTopY(shape as BarrierShape),
+  tree: (s) => (s as PlantShape).height,
+  hedge: (s) => (s as PlantShape).height,
   gymbench: (s) => (s as GymShape).height,
   vaultingbox: (s) => (s as GymShape).height,
   tunnel: (shape) => getTunnelLayout(shape as TunnelShape).topY,
@@ -287,6 +292,8 @@ function Shape3D({
           {/* Invisible hit plane so clicks anywhere on the barrier face register,
               even between the thin wires of net/fence variants */}
           <mesh
+            userData={{ presentationIgnoreBounds: isSiteFence(shape) }}
+            visible={!isSiteFence(shape)}
             position={[shape.x, shape.height / 2, shape.y]}
             rotation={[0, (-shape.rotation * Math.PI) / 180, 0]}
           >
@@ -298,6 +305,14 @@ function Shape3D({
               depthWrite={false}
             />
           </mesh>
+          {isSelected && <SelectionMarker3D shape={shape} />}
+        </group>
+      );
+    case "tree":
+    case "hedge":
+      return (
+        <group onClick={(event) => onSelect(event, shape.id)}>
+          <Plant3D shape={shape} selected={isSelected} outerRef={outerRef} />
           {isSelected && <SelectionMarker3D shape={shape} />}
         </group>
       );
