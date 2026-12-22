@@ -37,6 +37,38 @@ export const startingOptions: PresentationOptions = {
   flyThrough: { loop: true, showControls: true, speedMps: 7 },
 };
 
+// Framed viewer defaults. An empty flyThrough object still enables flight.
+const defaults: PresentationOptions = {
+  initialView: "2d",
+  scene3D: "auto",
+  theme: "light",
+  showViewControls: true,
+  showCameraControls: false,
+  showRaceLineCurtain: true,
+  showObstacleNumbers: false,
+  showScenePicker: false,
+  show3DAxes: true,
+  autoRotate: false,
+};
+function differences<T extends object>(value: T, base: T): T {
+  const result = { ...value };
+  for (const key of Object.keys(base) as (keyof T)[]) {
+    if (result[key] === base[key]) delete result[key];
+  }
+  return result;
+}
+export function displayOptions(options: PresentationOptions) {
+  const result = differences(options, defaults);
+  if (options.flyThrough)
+    result.flyThrough = differences(options.flyThrough, {
+      showControls: true,
+      autoplay: false,
+      loop: false,
+      speedMps: 7,
+    });
+  return result;
+}
+
 export function readPlayground(search: string) {
   const query = new URLSearchParams(search);
   const layout =
@@ -60,7 +92,10 @@ export function readPlayground(search: string) {
 export function playgroundPath(track: string, options: PresentationOptions) {
   return (
     "/playground?" +
-    new URLSearchParams({ track, options: JSON.stringify(options) })
+    new URLSearchParams({
+      track,
+      options: JSON.stringify(displayOptions(options)),
+    })
   );
 }
 const samples = new Map(

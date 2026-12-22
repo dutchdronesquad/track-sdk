@@ -1,0 +1,152 @@
+// Run after the static build. Serve only the built files and generated examples.
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { chromium } from "playwright-core";
+
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH
+    ? { executablePath: process.env.CHROME_PATH }
+    : { channel: "chrome" }),
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+});
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1024, height: 740 },
+  });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const base = "https://portal.test";
+  const action = (name) =>
+    page.locator("aside").getByRole("button", { name, exact: true });
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const click = (name) => button(name).click();
+  const code = () => page.locator(".lab-code code").first().innerText();
+  let html = "",
+    snapshot;
+  await page.route(base + "/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/embed")
+      return route.fulfill({ contentType: "text/html", body: html });
+    if (path === "/track.snapshot.json")
+      return route.fulfill({ path: snapshot });
+    if (path.startsWith("/trackdraw-viewer."))
+      return route.fulfill({ path: "packages/viewer/dist/static" + path });
+    return route.fulfill({
+      path: "demo/dist/client" + path + (path.includes(".") ? "" : ".html"),
+    });
+  });
+  await page.goto(base + "/explorer");
+  await page.getByRole("heading", { name: "Viewer state" }).waitFor();
+  await click("Configure");
+  await page
+    .getByRole("combobox", { name: "Track", exact: true })
+    .selectOption("technical");
+  await page.getByLabel("3D scene").selectOption("daylight");
+  await page.getByLabel("Obstacle numbers").check();
+  await click("Controls");
+  await page.reload();
+  await page.getByRole("heading", { name: "Viewer state" }).waitFor();
+  assert.equal(
+    await page
+      .getByRole("combobox", { name: "Track", exact: true })
+      .inputValue(),
+    "technical"
+  );
+  assert.equal(
+    await page
+      .getByRole("combobox", { name: "Scene", exact: true })
+      .inputValue(),
+    "daylight"
+  );
+  await click("Configure");
+  assert.ok(await page.getByLabel("Obstacle numbers").isChecked());
+  await click("Reset");
+  assert.equal(
+    await page
+      .getByRole("combobox", { name: "Track", exact: true })
+      .inputValue(),
+    "circuit"
+  );
+  await click("Controls");
+  const scene = page.getByRole("combobox", { name: "Scene", exact: true });
+  await scene.selectOption("hall");
+  await page
+    .locator(".inspect-grid pre")
+    .filter({ hasText: /scenechange +hall/ })
+    .waitFor();
+  await action("2D").click();
+  await page.getByText("Switch to 3D to fly.").waitFor();
+  assert.ok(await action("Play").isDisabled());
+  await action("3D").click();
+  await action("Play").click();
+  await action("Pause").click();
+  assert.equal(await code(), "viewer.flight.pause()");
+  await click("Configure");
+  await click("Controls");
+  await action("Resume").waitFor();
+  assert.ok(!decodeURIComponent(page.url()).includes("progress"));
+  await page.getByText(/flightpause/).waitFor();
+  await action("Stop").click();
+  await page.getByText("Copy a play and pause button").click();
+  const custom = await page.locator("details code").innerText();
+  await click("Configure");
+  const download = page.waitForEvent("download");
+  await click("Sample JSON");
+  snapshot = await (await download).path();
+  const examples = {};
+  for (const format of ["JavaScript", "React", "HTML", "JSON"]) {
+    await click(format);
+    examples[format] = await code();
+  }
+
+  // Force the WebGL fallback for each standalone example.
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      return kind.includes("webgl") ? null : get.call(this, kind, ...args);
+    };
+  });
+  for (const [format, source] of Object.entries(examples)) {
+    if (format === "HTML") html = source;
+    else {
+      let contents = source;
+      if (format === "React")
+        contents +=
+          '\nimport { createRoot } from "react-dom/client";createRoot(document.body.appendChild(document.createElement("main"))).render(<Track/>);';
+      if (format === "JavaScript") contents += "\n" + custom;
+      if (format === "JSON")
+        contents =
+          'import {mountTrack} from "@trackdraw/viewer"; await mountTrack("#track",{source:"./track.snapshot.json",...' +
+          JSON.stringify(JSON.parse(source)) +
+          "});";
+      const result = await build({
+        stdin: { contents, loader: "jsx", resolveDir: process.cwd() },
+        jsx: "automatic",
+        bundle: true,
+        format: "esm",
+        outfile: "example.js",
+        write: false,
+        define: { "process.env.NODE_ENV": '"production"' },
+      });
+      const js = result.outputFiles.find((file) =>
+        file.path.endsWith(".js")
+      ).text;
+      const css =
+        result.outputFiles.find((file) => file.path.endsWith(".css"))?.text ??
+        "";
+      html =
+        "<style>" +
+        css +
+        '</style><div id="track" style="height:480px"></div><script type="module">' +
+        js.replaceAll("</script", "<\\/script") +
+        "</script>";
+    }
+    await page.goto(base + "/embed");
+    await page.locator("canvas:visible").first().waitFor();
+    if (format === "JavaScript") assert.ok(await button("Play").isDisabled());
+    assert.deepEqual(errors, []);
+    console.log(format, "rendered without WebGL");
+  }
+} finally {
+  await browser.close();
+}

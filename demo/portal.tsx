@@ -287,9 +287,7 @@ export function Portal({
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [page]);
   return (
-    <div
-      className={page === "/" || page === "/docs" ? "portal reading" : "portal"}
-    >
+    <div className={page !== "/cms" ? "portal reading" : "portal"}>
       <header className="portal-nav">
         <div className="portal-width">
           <a className="portal-brand" href="/">
@@ -304,7 +302,9 @@ export function Portal({
             label="Developer navigation"
             links={links.map((item) => ({
               ...item,
-              current: item.href === page,
+              current:
+                item.href === page ||
+                (page === "/explorer" && item.href === "/playground"),
             }))}
           />
         </div>

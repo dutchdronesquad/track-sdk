@@ -67,6 +67,8 @@ export function useViewer(
   revision = 0
 ) {
   const latest = useRef(options);
+  // The explorer applies scenes through update() to retain the event log.
+  const sceneKey = inspect ? undefined : options.scene3D;
   const cameraKey = JSON.stringify(options.camera3D);
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<MountedTrack | null>(null);
@@ -129,7 +131,7 @@ export function useViewer(
   }, [
     options.source,
     options.initialView,
-    options.scene3D,
+    sceneKey,
     cameraKey,
     inspect,
     revision,

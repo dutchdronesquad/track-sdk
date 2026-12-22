@@ -3,6 +3,7 @@ import { transform } from "esbuild";
 import { getViewerSnapshotId } from "@trackdraw/schema/snapshot/identity";
 import {
   cmsRecord,
+  displayOptions,
   eventSnapshot,
   layouts,
   playgroundPath,
@@ -21,7 +22,7 @@ describe("developer portal", () => {
     );
     expect(state.invalid).toBe(false);
     expect(state.layout).toBe(track);
-    expect(state.options).toEqual(options);
+    expect(state.options).toEqual(displayOptions(options));
     expect(source.design.title).toBe(track.design.title);
     expect(options.flyThrough.showControls).toBe(true);
     expect(code).toContain("trackdraw-viewer.css");
@@ -42,8 +43,29 @@ describe("developer portal", () => {
     const restored = readPlayground(url.search);
     expect(restored.invalid).toBe(false);
     expect(restored.layout).toBe(layouts[1]);
-    expect(restored.options).toEqual(options);
+    expect(restored.options).toEqual(displayOptions(options));
     expect(restored.options.flyThrough).toBeUndefined();
+  });
+  it("keeps explicit overrides and enabled flight while omitting framed defaults", () => {
+    const compact = displayOptions({
+      ...startingOptions,
+      initialView: "2d",
+      scene3D: "auto",
+      showViewControls: false,
+      flyThrough: { showControls: true, speedMps: 7, loop: false },
+    });
+    expect(compact).toEqual({
+      show3DAxes: false,
+      showCameraControls: true,
+      showViewControls: false,
+      flyThrough: {},
+    });
+    expect(
+      readPlayground(
+        "?track=technical&options=" +
+          encodeURIComponent(JSON.stringify(startingOptions))
+      ).options
+    ).toEqual(startingOptions);
   });
   it("rejects malformed, oversized and non-display options", () => {
     for (const value of [
