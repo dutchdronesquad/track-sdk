@@ -61,7 +61,9 @@ export interface TrackViewer3DHandle {
   screenshot: () => string;
 }
 
+import type { Controller } from "../controller";
 export interface TrackViewer3DProps {
+  controller?: Controller;
   design: TrackDesign;
   presentation?: boolean;
   resetRevision?: string;
@@ -93,6 +95,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       showGrid,
       showRaceLineCurtain = true,
       safetyNets,
+      controller,
       resetRevision = "0",
       theme = "light",
       showGizmo = true,
@@ -124,8 +127,9 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       shapes,
       flyThrough,
       autoRotate,
-      showCameraControls,
-      resetRevision
+      resetRevision,
+      controller,
+      active
     );
     useDesignTextureWarmup(shapes, assetResolver, design.appearances);
     const isMobile = useIsTouchDevice();
@@ -340,6 +344,9 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
             />
           )}
           <CameraPlayback
+            home={camera}
+            presentation={presentation}
+            revision={resetRevision}
             playback={playback}
             controls={orbitControlsRef}
             offset={offset}

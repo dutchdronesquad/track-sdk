@@ -1,8 +1,9 @@
 "use client";
 
+import type { Controller } from "./controller";
 import { ViewerIcon } from "./components/ViewerIcon";
 import { AppearanceProvider } from "./appearance/context";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useEffect, useState } from "react";
 import { useWebglSupport } from "./capabilities/useWebglSupport";
 import { Viewer3DBoundary } from "./capabilities/Viewer3DBoundary";
 import { TooltipProvider } from "./components/AppTooltip";
@@ -15,6 +16,7 @@ import { viewerScenes, type TrackDrawViewerOptions } from "./viewer-options";
 const TrackViewer3D = lazy(() => import("./viewer-3d/TrackViewer3D"));
 
 export function TrackViewer({
+  controller,
   design,
   presentation = "framed",
   initialView = presentation === "transparent" ? "3d" : "2d",
@@ -43,7 +45,10 @@ export function TrackViewer({
   labels,
   showObstacleNumbers,
   forceWebglUnsupported = false,
-}: TrackDrawViewerOptions & { resetRevision?: number }) {
+}: TrackDrawViewerOptions & {
+  resetRevision?: number;
+  controller?: Controller;
+}) {
   const transparent = presentation === "transparent";
   const [localReset, setLocalReset] = useState(0);
   const webglSupported = useWebglSupport(forceWebglUnsupported) === "supported";
@@ -63,6 +68,14 @@ export function TrackViewer({
   if (view === "3d" && !has3DLoaded) {
     setHas3DLoaded(true);
   }
+  useLayoutEffect(() => {
+    controller?.update({
+      view: active3D ? "3d" : "2d",
+      available3D,
+      scene: scene3D,
+    });
+    if (!available3D) controller?.clear();
+  }, [controller, active3D, available3D, scene3D]);
   useEffect(() => {
     onViewStateChange?.({ view: active3D ? "3d" : "2d", available3D });
   }, [active3D, available3D, onViewStateChange]);
@@ -182,6 +195,7 @@ export function TrackViewer({
                         }
                       >
                         <TrackViewer3D
+                          controller={controller}
                           showRaceLineCurtain={
                             showRaceLineCurtain ?? !transparent
                           }

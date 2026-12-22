@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountTrack } from "../../packages/viewer/src/mount-track";
-import { createTrackDrawViewer } from "../../packages/viewer/src/mount";
+import { createRenderer } from "../../packages/viewer/src/renderer";
 import { snapshotFixture } from "../helpers/snapshot";
 import { createViewerArchive } from "../../packages/schema/src/snapshot/archive";
 import {
@@ -10,14 +10,14 @@ import {
 } from "../../packages/schema/src/snapshot/identity";
 import * as manifest from "../../packages/schema/src/assets/manifest";
 
-vi.mock("../../packages/viewer/src/mount", () => ({
-  createTrackDrawViewer: vi.fn(() => ({
+vi.mock("../../packages/viewer/src/renderer", () => ({
+  createRenderer: vi.fn(() => ({
     update: vi.fn(),
     destroy: vi.fn(),
     resetOverview: vi.fn(),
   })),
 }));
-const mount = vi.mocked(createTrackDrawViewer);
+const mount = vi.mocked(createRenderer);
 function json(snapshot = snapshotFixture()) {
   return new Response(JSON.stringify(snapshot));
 }

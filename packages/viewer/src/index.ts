@@ -73,3 +73,9 @@ export {
 export type { ViewerDesign } from "@trackdraw/schema/snapshot/types";
 
 export { assertViewerSnapshotSupported } from "./snapshot/archive";
+export type {
+  ViewerControls,
+  ViewerState,
+  ViewerEvent,
+  CameraMode,
+} from "./controller";

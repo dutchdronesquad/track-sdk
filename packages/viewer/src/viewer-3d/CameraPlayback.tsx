@@ -13,16 +13,17 @@ import {
 import type { Shape } from "../types";
 import type { ViewerFlyThrough } from "../viewer-options";
 
-type Mode = "orbit" | "rotate" | "top" | "flight" | "paused";
+import type { CameraMode as Mode, Controller } from "../controller";
+import type { ViewerCamera3D } from "../viewer-options";
 
 export function useCameraPlayback(
   shapes: Shape[],
   options: ViewerFlyThrough | undefined,
   autoRotate: boolean,
-  showCameraControls: boolean,
-  revision: string
+  revision: string,
+  controller?: Controller,
+  active = true
 ) {
-  const [timeline] = useState(createTimeline);
   const enabled = !!options;
   const { raceLineId, loop = false, autoplay = false } = options ?? {};
   const path = useMemo(() => {
@@ -41,24 +42,46 @@ export function useCameraPlayback(
   const initial: Mode =
     path && autoplay ? "flight" : autoRotate ? "rotate" : "orbit";
   // A new route or host request supersedes local button state before the next frame.
-  const [request, setRequest] = useState({ initial, path, revision });
+  const [request, setRequest] = useState(() => ({
+    initial,
+    path,
+    revision,
+    timeline: createTimeline(),
+  }));
+  const { timeline } = request;
   const [mode, setMode] = useState<Mode>(initial);
   if (
     request.path !== path ||
     request.initial !== initial ||
     request.revision !== revision
   ) {
-    setRequest({ initial, path, revision });
+    setRequest({ initial, path, revision, timeline: createTimeline() });
     setMode(request.revision !== revision ? "orbit" : initial);
-  } else if (
-    !showCameraControls &&
-    (mode === "top" || (mode === "rotate" && !autoRotate))
-  ) {
-    setMode("orbit");
-  } else if (mode === "paused" && options?.showControls === false) {
-    setMode("flight");
   }
   const flying = !!path && (mode === "flight" || mode === "paused");
+  const settings = normalizeFpvSettings(options);
+  const durationSeconds = path ? path.playbackLength / settings.speedMps : 0;
+  useLayoutEffect(() => {
+    if (!controller) return;
+    controller.update({
+      cameraReady: active,
+      cameraMode: mode,
+      flightAvailable: !!path,
+      durationSeconds,
+      progress: flying ? timeline.position() : 0,
+    });
+    if (!active) return;
+    return controller.bind((next, position) => {
+      if (position !== undefined) timeline.seek(position);
+      setMode(next);
+    });
+  }, [active, mode, path, durationSeconds, timeline, controller, flying]);
+  useLayoutEffect(() => {
+    if (!flying) {
+      timeline.takeSeek();
+      timeline.update(0, 0);
+    }
+  }, [timeline, flying, path]);
   return {
     mode,
     timeline,
@@ -67,7 +90,8 @@ export function useCameraPlayback(
     locked: flying || mode === "top",
     path,
     loop,
-    settings: normalizeFpvSettings(options),
+    settings,
+    controller,
   };
 }
 type Playback = ReturnType<typeof useCameraPlayback>;
@@ -188,7 +212,9 @@ function createTimeline() {
   let input: HTMLInputElement | null = null;
   let label: HTMLSpanElement | null = null;
   let requested: number | undefined;
+  let position = 0;
   return {
+    position: () => requested ?? position,
     slider(node: HTMLInputElement | null) {
       input = node;
     },
@@ -204,14 +230,15 @@ function createTimeline() {
       return position;
     },
     update(progress: number, duration: number) {
+      position = progress;
       if (!input || !label) return;
       const time = clock(progress * duration);
       if (label.textContent !== time) label.textContent = time;
       if (input.getAttribute("aria-valuetext") !== time)
         input.setAttribute("aria-valuetext", time);
-      const position = progress.toFixed(3);
-      if (input.valueAsNumber !== Number(position)) input.value = position;
-      const fill = Number(position) * 100 + "%";
+      const rounded = progress.toFixed(3);
+      if (input.valueAsNumber !== Number(rounded)) input.value = rounded;
+      const fill = Number(rounded) * 100 + "%";
       if (input.style.getPropertyValue("--played") !== fill)
         input.style.setProperty("--played", fill);
     },
@@ -221,6 +248,9 @@ function createTimeline() {
 const vertical = new THREE.Vector3(0, 1, 0);
 export function CameraPlayback({
   playback,
+  home,
+  presentation,
+  revision,
   controls,
   offset,
   center,
@@ -228,6 +258,9 @@ export function CameraPlayback({
   active,
 }: {
   playback: Playback;
+  home?: ViewerCamera3D;
+  presentation?: boolean;
+  revision?: string;
   controls: { current: OrbitControls | null };
   offset: [number, number, number];
   center: [number, number];
@@ -237,13 +270,16 @@ export function CameraPlayback({
   const camera = useThree((state) => state.camera);
   const { path, mode, locked, flying, setMode, settings, loop } = playback;
   const { timeline } = playback;
+  const lastRevision = useRef(revision);
+  const lastReport = useRef(-Infinity);
   const progress = useRef(0);
   const bank = useRef(0);
   const first = useRef(true);
   useLayoutEffect(() => {
     progress.current = 0;
     bank.current = 0;
-    timeline.takeSeek();
+    lastReport.current = -Infinity;
+    timeline.update(0, 0);
   }, [path, flying, timeline]);
   useLayoutEffect(() => {
     first.current = true;
@@ -261,6 +297,16 @@ export function CameraPlayback({
       camera.updateProjectionMatrix();
     };
   }, [locked, camera]);
+  useLayoutEffect(() => {
+    if (lastRevision.current === revision) return;
+    lastRevision.current = revision;
+    const orbit = controls.current;
+    if (presentation || !orbit) return;
+    const [x, z] = center;
+    orbit.target.set(...(home?.target ?? ([x, 0, z] as const)));
+    camera.position.set(...(home?.position ?? ([x - 14, 18, z + 20] as const)));
+    orbit.update();
+  }, [revision, presentation, home, controls, center, camera]);
   useFrame(({ camera }, delta) => {
     if (!active || !(camera instanceof THREE.PerspectiveCamera)) return;
     const dt = first.current ? 0 : Math.min(delta, 0.1);
@@ -303,6 +349,17 @@ export function CameraPlayback({
       );
     }
     timeline.update(progress.current, path.playbackLength / settings.speedMps);
+    if (playback.controller) {
+      const now = performance.now();
+      if (
+        seek !== undefined ||
+        now - lastReport.current >= 100 ||
+        progress.current >= 1
+      ) {
+        lastReport.current = now;
+        playback.controller.update({ progress: progress.current });
+      }
+    }
     const pose = path.poseAt(
       progress.current,
       bank.current,
@@ -321,7 +378,10 @@ export function CameraPlayback({
       camera.near = 0.03;
       camera.updateProjectionMatrix();
     }
-    if (mode === "flight" && progress.current >= 1) setMode("orbit");
+    if (mode === "flight" && progress.current >= 1) {
+      playback.controller?.finish();
+      setMode("orbit");
+    }
   });
   return null;
 }

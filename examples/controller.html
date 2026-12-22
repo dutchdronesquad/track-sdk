@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrackDraw • Custom flight controls</title>
+    <link
+      rel="stylesheet"
+      href="../packages/viewer/dist/static/trackdraw-viewer.css"
+    />
+    <style>
+      body {
+        margin: 0;
+        background: #10151d;
+        color: #eef3f6;
+        font: 15px/1.5 system-ui;
+      }
+      main {
+        width: min(94%, 1050px);
+        margin: 4vh auto;
+      }
+      header,
+      footer,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: clamp(23px, 4vw, 36px);
+        letter-spacing: -0.04em;
+        margin: 0 0 12px;
+      }
+      #track {
+        height: clamp(320px, 57vh, 680px);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .actions {
+        margin: 16px 0;
+      }
+      .actions button {
+        font: inherit;
+        font-weight: 600;
+        min-height: 44px;
+        background: #232f3d;
+        color: inherit;
+        border: 1px solid #425165;
+        border-radius: 9px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      .actions button:hover {
+        border-color: #b9ee71;
+      }
+      .actions button[aria-pressed="true"],
+      .actions #play {
+        background: #b9ee71;
+        color: #132314;
+      }
+      .actions button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      footer input {
+        flex: 1;
+        min-width: 100px;
+        accent-color: #b9ee71;
+        height: 32px;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+        color: #c6d7e9;
+      }
+      #events {
+        color: #b9ee71;
+        font: 14px/1.6 monospace;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>TrackDraw / Flight controls</h1>
+        <output id="mode">Loading camera…</output>
+      </header>
+      <div id="track"></div>
+      <div class="actions">
+        <button id="play" disabled>Play</button>
+        <button id="stop" disabled>Stop</button>
+        <button id="top" disabled>Top view</button>
+        <button id="rotate" disabled>Rotate</button>
+        <button id="reset" disabled>Reset camera</button>
+      </div>
+      <footer>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.001"
+          value="0"
+          aria-label="Flight position"
+          id="position"
+          disabled
+        /><output id="time"></output>
+      </footer>
+      <p id="events"></p>
+    </main>
+    <script src="../packages/viewer/dist/static/trackdraw-viewer.global.js"></script>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const design = {
+        version: 2,
+        title: "Club course",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        field: { width: 46, height: 42, ppm: 20, gridStep: 1, origin: "tl" },
+        shapes: [],
+      };
+      const points = [
+        [11, 30],
+        [11, 12],
+        [23, 9],
+        [35, 14],
+        [35, 30],
+        [23, 32],
+      ].map(([x, y]) => ({ x, y, z: 1.5 }));
+      design.shapes = points.map(({ x, y }, i) => ({
+        id: "gate-" + i,
+        kind: "gate",
+        x,
+        y,
+        width: 3,
+        height: 3,
+        rotation: [0, 40, 90, 135, 210, 270][i],
+      }));
+      design.shapes.push({
+        id: "line",
+        kind: "polyline",
+        rotation: 0,
+        x: 0,
+        y: 0,
+        points,
+        closed: true,
+        smooth: true,
+        strokeWidth: 0.15,
+        color: "#68c3ff",
+      });
+      const viewer = TrackDrawViewer.createTrackDrawViewer(byId("track"), {
+        design,
+        initialView: "3d",
+        theme: "dark",
+        scene3D: "alkmaar",
+        showViewControls: false,
+        show3DAxes: false,
+        camera3D: {
+          position: innerWidth < 600 ? [15, 50, 73] : [12, 29, 47],
+          target: [23, 0, 21],
+        },
+        flyThrough: { showControls: false, speedMps: 6 },
+      });
+      const { camera, flight } = viewer;
+      byId("play").onclick = () => {
+        const mode = viewer.getState().cameraMode;
+        if (mode === "flight") flight.pause();
+        else if (mode === "paused") flight.resume();
+        else flight.play();
+      };
+      byId("stop").onclick = flight.stop;
+      byId("top").onclick = () =>
+        camera.setView(
+          viewer.getState().cameraMode === "top" ? "orbit" : "top"
+        );
+      byId("rotate").onclick = () =>
+        viewer.getState().cameraMode === "rotate"
+          ? camera.stopRotation()
+          : camera.startRotation();
+      byId("reset").onclick = camera.reset;
+      byId("position").oninput = (event) =>
+        flight.seek(event.target.valueAsNumber);
+      function render({
+        cameraMode: mode,
+        cameraReady,
+        flightAvailable,
+        progress,
+        durationSeconds,
+      }) {
+        byId("mode").textContent = cameraReady
+          ? "3D / " + mode
+          : "3D camera unavailable or loading";
+        byId("play").textContent =
+          mode === "flight" ? "Pause" : mode === "paused" ? "Resume" : "Play";
+        byId("play").disabled = byId("position").disabled =
+          !cameraReady || !flightAvailable;
+        byId("stop").disabled =
+          !cameraReady || !(mode === "flight" || mode === "paused");
+        byId("top").disabled =
+          byId("rotate").disabled =
+          byId("reset").disabled =
+            !cameraReady;
+        byId("top").setAttribute("aria-pressed", mode === "top");
+        byId("rotate").setAttribute("aria-pressed", mode === "rotate");
+        byId("position").value = progress;
+        byId("time").textContent =
+          (progress * durationSeconds).toFixed(1) +
+          " / " +
+          durationSeconds.toFixed(1) +
+          " s";
+      }
+      render(viewer.getState());
+      viewer.on("statechange", render);
+      const recent = [];
+      for (const name of [
+        "flightstart",
+        "flightpause",
+        "flightresume",
+        "flightend",
+        "flightstop",
+        "camerachange",
+      ]) {
+        viewer.on(name, () => {
+          recent.unshift(name);
+          recent.length = Math.min(5, recent.length);
+          byId("events").textContent = recent.join("  ·  ");
+        });
+      }
+    </script>
+  </body>
+</html>

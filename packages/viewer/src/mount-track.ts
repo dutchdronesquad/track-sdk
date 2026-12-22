@@ -1,4 +1,5 @@
-import { createTrackDrawViewer, type TrackDrawViewerHandle } from "./mount";
+import { createRenderer, type Renderer } from "./renderer";
+import { createController, type ViewerControls } from "./controller";
 import type { TrackDrawViewerOptions } from "./viewer-options";
 import type { ViewerDesignSnapshot } from "@trackdraw/schema/snapshot/types";
 import {
@@ -22,7 +23,7 @@ export type MountTrackOptions = Omit<
   /** Cancel initial loading when the host removes its container. */
   signal?: AbortSignal;
 };
-export interface MountedTrack {
+export interface MountedTrack extends ViewerControls {
   /** Merge display options, preserving the track and existing callbacks. */
   update(options: Partial<Omit<MountTrackOptions, "source" | "signal">>): void;
   /** Load a new track. Failed loads preserve the current track; latest request wins.
@@ -160,9 +161,10 @@ export async function mountTrack(
       display.onSceneChange?.(scene3D);
     },
   });
+  const controller = createController(() => viewer.resetOverview());
   const mount = (track: LoadedTrack) =>
-    createTrackDrawViewer(element, viewerOptions(track));
-  let viewer: TrackDrawViewerHandle;
+    createRenderer(element, viewerOptions(track), controller);
+  let viewer: Renderer;
   try {
     viewer = mount(current);
   } catch (error) {
@@ -170,6 +172,7 @@ export async function mountTrack(
     throw error;
   }
   return {
+    ...controller.api,
     update(next) {
       if (destroyed) return;
       display = { ...display, ...next };
@@ -200,6 +203,7 @@ export async function mountTrack(
       } catch (error) {
         current.assets?.dispose();
         destroyed = true;
+        controller.destroy();
         throw error;
       }
       return true;
@@ -210,6 +214,7 @@ export async function mountTrack(
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      controller.destroy();
       pending.abort();
       viewer.destroy();
       current.assets?.dispose();
