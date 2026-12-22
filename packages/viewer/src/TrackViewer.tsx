@@ -9,7 +9,7 @@ import { ViewerContainerContext } from "./components/viewer-container";
 import TrackViewer2D from "./viewer-2d/TrackViewer2D";
 import { RaceLabels } from "./i18n/race-labels";
 import { mergeViewerLabels, DEFAULT_VIEWER_LABELS } from "./i18n/labels";
-import type { TrackDrawViewerOptions } from "./viewer-options";
+import { viewerScenes, type TrackDrawViewerOptions } from "./viewer-options";
 
 const TrackViewer3D = lazy(() => import("./viewer-3d/TrackViewer3D"));
 
@@ -25,7 +25,9 @@ export function TrackViewer({
   onViewChange,
   assetsBaseUrl,
   assetResolver,
-  scene3D,
+  scene3D = "auto",
+  showScenePicker = false,
+  onSceneChange,
   showGrid3D,
   showSafetyNets,
   showRaceLineCurtain,
@@ -48,6 +50,8 @@ export function TrackViewer({
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const available3D = webglSupported && !failed3D;
   const active3D = available3D && view === "3d";
+  const picker = showScenePicker && active3D && !transparent;
+  const scene = scene3D === "auto" ? (design.field.venue ?? "grid") : scene3D;
   const handle3DFailure = () => setFailed3D(true);
   if (view === "3d" && !has3DLoaded) {
     setHas3DLoaded(true);
@@ -78,28 +82,52 @@ export function TrackViewer({
             value={mergeViewerLabels({ canvasOverlay: labels }).canvasOverlay}
           >
             <TooltipProvider>
-              {showViewControls && available3D ? (
+              {(showViewControls && available3D) || picker ? (
                 <div
                   data-viewer-toolbar
                   role="group"
                   aria-label="View"
-                  className="border-border bg-card flex shrink-0 gap-1 border-b p-2"
+                  className="border-border bg-card flex shrink-0 flex-wrap items-center gap-1 border-b p-2"
                 >
-                  {(["2d", "3d"] as const).map((next) => (
-                    <button
-                      key={next}
-                      type="button"
-                      aria-pressed={(active3D ? "3d" : "2d") === next}
-                      onClick={() => {
-                        setView(next);
-                        onViewChange?.(next);
-                        if (next === "3d") setHas3DLoaded(true);
+                  {showViewControls &&
+                    (["2d", "3d"] as const).map((next) => (
+                      <button
+                        key={next}
+                        type="button"
+                        aria-pressed={(active3D ? "3d" : "2d") === next}
+                        onClick={() => {
+                          setView(next);
+                          onViewChange?.(next);
+                          if (next === "3d") setHas3DLoaded(true);
+                        }}
+                        className="border-border text-foreground hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-primary min-h-11 min-w-12 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        {next.toUpperCase()}
+                      </button>
+                    ))}
+                  {picker && (
+                    <select
+                      aria-label={
+                        labels?.scenePicker ??
+                        DEFAULT_VIEWER_LABELS.canvasOverlay.scenePicker
+                      }
+                      value={scene3D}
+                      className="border-border bg-card text-foreground focus-visible:outline-primary ml-auto min-h-11 max-w-full min-w-0 rounded-md border px-2 text-sm font-medium focus-visible:outline-2"
+                      onChange={(event) => {
+                        const next = viewerScenes.find(
+                          (value) => value === event.currentTarget.value
+                        );
+                        if (next) onSceneChange?.(next);
                       }}
-                      className="border-border text-foreground hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-primary min-h-11 min-w-12 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
-                      {next.toUpperCase()}
-                    </button>
-                  ))}
+                      {viewerScenes.map((value) => (
+                        <option key={value} value={value}>
+                          {labels?.scenes?.[value] ??
+                            DEFAULT_VIEWER_LABELS.canvasOverlay.scenes?.[value]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               ) : null}
               <div
@@ -137,7 +165,7 @@ export function TrackViewer({
                             showRaceLineCurtain ?? !transparent
                           }
                           unitSystem={unitSystem}
-                          environment={scene3D}
+                          environment={scene}
                           showGrid={showGrid3D}
                           safetyNets={showSafetyNets}
                           presentation={transparent}

@@ -127,7 +127,26 @@ This repository contains two npm workspaces: `packages/schema` publishes `@track
 
 ## Course and environment
 
-Framed viewers use the saved venue or the grid by default. Set `scene3D` to `"grid"`, `"daylight"`, `"hall"` or `"alkmaar"` to override it. Use `showGrid3D` to overlay the planning grid on scenery and `showSafetyNets` to control the Alkmaar nets. Transparent presentation keeps its bounded field. The Alkmaar model approximates the banking and building envelope.
+Framed viewers default to `scene3D: "auto"`, which uses the saved venue or falls back to the grid. Set `scene3D` to `"grid"`, `"daylight"`, `"hall"` or `"alkmaar"` to choose a starting scene.
+
+```js
+const viewer = await mountTrack("#track", {
+  source: snapshot,
+  initialView: "3d",
+  scene3D: "alkmaar",
+  showScenePicker: true,
+  onSceneChange: (scene) => console.log(scene),
+});
+
+// Return to the project's venue from a host control.
+viewer.update({ scene3D: "auto" });
+```
+
+The optional picker appears only in framed 3D, independently of `showViewControls`. Visitor choices trigger `onSceneChange` and persist across partial updates and source changes within the same mount. Customize the text with `labels.scenePicker` and `labels.scenes`.
+
+Choosing Alkmaar for a different venue centers the course on the 46 × 42 m infield in 3D only. The original coordinates and scale stay intact, so oversized courses may extend beyond the floor. Courses saved for Alkmaar keep their intended placement, including routes over the banking.
+
+Use `showGrid3D` to overlay the planning grid on scenery and `showSafetyNets` to control the Alkmaar nets. Transparent presentation keeps its bounded field. The Alkmaar model approximates the banking and building envelope.
 
 Both views render gym benches and vaulting boxes at their stored dimensions. Race Lines use a blue–purple–orange height scale and a separate dashed approach from the pads. Framed 3D shows the translucent curtain by default. Transparent presentation hides it. Override either default with `showRaceLineCurtain`. The Race Line and its ground trace stay visible. Hosts can override `labels.raceLineStart` and `labels.raceLineStartFinish`. In 3D, the ceiling outline follows the field height setting and the height label respects `unitSystem`.
 

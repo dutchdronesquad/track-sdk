@@ -52,7 +52,8 @@ import {
   fitPresentationCamera,
   getPresentationBounds,
 } from "./presentation-camera";
-import type { ViewerCamera3D } from "../viewer-options";
+import { getScenePlacement } from "./scene-placement";
+import type { ViewerCamera3D, ViewerScene } from "../viewer-options";
 
 export interface TrackViewer3DHandle {
   screenshot: () => string;
@@ -63,7 +64,7 @@ export interface TrackViewer3DProps {
   presentation?: boolean;
   resetRevision?: string;
   unitSystem?: import("../types").MeasurementUnitSystem;
-  environment?: import("../viewer-options").TrackDrawViewerOptions["scene3D"];
+  environment?: Exclude<ViewerScene, "auto">;
   showGrid?: boolean;
   showRaceLineCurtain?: boolean;
   safetyNets?: boolean;
@@ -104,8 +105,12 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       [assetsBaseUrl, resolveAsset]
     );
     const sceneRef = useRef<THREE.Group>(null);
-    const field = design.field;
+
     const scene = presentation ? "grid" : environment;
+    const { field, offset } = useMemo(
+      () => getScenePlacement(design, scene),
+      [design, scene]
+    );
     const shapes = useMemo(() => getViewerDesignShapes(design), [design]);
     useDesignTextureWarmup(shapes, assetResolver, design.appearances);
     const isMobile = useIsTouchDevice();
@@ -241,7 +246,9 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
                 />
               )}
             <RaceLineCurtainVisible.Provider value={showRaceLineCurtain}>
-              <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
+              <group position={offset}>
+                <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
+              </group>
             </RaceLineCurtainVisible.Provider>
 
             {scene === "grid" && (

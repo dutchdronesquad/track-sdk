@@ -2,8 +2,11 @@
  * Replaces next-intl in the extracted viewer: a plain, overridable string
  * table instead of a framework-coupled translation hook.
  */
+import type { ViewerScene } from "../viewer-options";
 export interface TrackViewerLabels {
   canvasOverlay: {
+    scenePicker?: string;
+    scenes?: Partial<Record<ViewerScene, string>>;
     raceLineStart?: string;
     raceLineStartFinish?: string;
     grid: (gridLabel: string) => string;
@@ -17,6 +20,14 @@ export interface TrackViewerLabels {
 
 export const DEFAULT_VIEWER_LABELS: TrackViewerLabels = {
   canvasOverlay: {
+    scenePicker: "3D scene",
+    scenes: {
+      auto: "Auto",
+      grid: "Grid",
+      daylight: "Daylight",
+      hall: "Sports hall",
+      alkmaar: "Sportpaleis Alkmaar",
+    },
     raceLineStart: "Start",
     raceLineStartFinish: "Start/finish",
     grid: (gridLabel) => `Grid ${gridLabel}`,

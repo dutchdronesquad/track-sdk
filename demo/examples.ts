@@ -97,9 +97,15 @@ export const recipes: Recipe[] = [
     title: "A first embed",
     use: "Event pages & club websites",
     explanation:
-      "Mount a read-only track in a sized element. The viewer supplies its own 2D/3D buttons, pan, orbit and zoom.",
+      "Mount a read-only track in a sized element. Switch between 2D and 3D and choose a scene. Auto follows the saved venue or uses the grid.",
     design: flow,
-    options: { initialView: "3d", theme: "light", showViewControls: true },
+    options: {
+      initialView: "3d",
+      theme: "light",
+      showViewControls: true,
+      showScenePicker: true,
+      scene3D: "auto",
+    },
   },
   {
     id: "hero",

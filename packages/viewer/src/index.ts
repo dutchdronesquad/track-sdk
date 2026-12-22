@@ -6,6 +6,7 @@ export {
 } from "./mount-track";
 export type {
   TrackDrawViewerOptions,
+  ViewerScene,
   ViewerView,
   ViewerViewState,
   ViewerCamera3D,
