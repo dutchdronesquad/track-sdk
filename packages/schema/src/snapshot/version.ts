@@ -1,6 +1,7 @@
 import {
   VIEWER_SNAPSHOT_SCHEMA,
   type RequiredViewer,
+  type ViewerFieldSpec,
   type ViewerShape,
 } from "./types.js";
 
@@ -9,10 +10,15 @@ export const MIN_RENDERER_VERSION = "0.1.0";
 
 /** Report actual requirements, including capabilities an installed renderer may not support. */
 export function getRequiredViewer(
-  shapes: readonly ViewerShape[]
+  shapes: readonly ViewerShape[],
+  field?: ViewerFieldSpec
 ): RequiredViewer {
   const capabilities = new Set<string>();
+  if (field?.venue) capabilities.add("venue:" + field.venue);
+  if (field?.ceilingHeight) capabilities.add("field:ceiling");
   for (const shape of shapes) {
+    if (shape.kind === "polyline" && shape.leadIn)
+      capabilities.add("shape:polyline:lead-in");
     capabilities.add(`shape:${shape.kind}`);
     if (shape.kind === "gate" && shape.frameProfile)
       capabilities.add("shape:gate:closed-frame");

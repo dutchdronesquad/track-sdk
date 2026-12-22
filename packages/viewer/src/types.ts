@@ -9,6 +9,7 @@ export type {
   DiveGateShape,
   FieldSpec,
   FlagShape,
+  GymShape,
   GateShape,
   LabelShape,
   LadderShape,

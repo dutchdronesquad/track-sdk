@@ -125,6 +125,12 @@ Report bugs or request features in [GitHub Issues](https://github.com/dutchdrone
 
 This repository contains two npm workspaces: `packages/schema` publishes `@trackdraw/schema` for portable snapshot types, validation, identity, archives and asset helpers; `packages/viewer` publishes `@trackdraw/viewer` for rendering. Data producers can use schema without installing a renderer. Existing viewer data subpaths remain available through viewer 1.x; see [Shared schema migration](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/schema-migration.md). Both packages share a release version, with schema published first.
 
+## Course and environment
+
+Framed viewers use the saved venue or the grid by default. Set `scene3D` to `"grid"`, `"daylight"`, `"hall"` or `"alkmaar"` to override it. Use `showGrid3D` to overlay the planning grid on scenery and `showSafetyNets` to control the Alkmaar nets. Transparent presentation keeps its bounded field. The Alkmaar model approximates the banking and building envelope.
+
+Both views render gym benches and vaulting boxes at their stored dimensions. Race Lines use a blue–purple–orange height scale and a separate dashed approach from the pads. Hosts can override `labels.raceLineStart` and `labels.raceLineStartFinish`. In 3D, the ceiling outline follows the field height setting and the height label respects `unitSystem`.
+
 ## Transparent 3D presentation
 
 Mount a floating, interactive course directly on a light or dark host background:

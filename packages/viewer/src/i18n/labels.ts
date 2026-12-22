@@ -4,6 +4,8 @@
  */
 export interface TrackViewerLabels {
   canvasOverlay: {
+    raceLineStart?: string;
+    raceLineStartFinish?: string;
     grid: (gridLabel: string) => string;
     viewerPanZoom: string;
     fitToWindow: string;
@@ -15,6 +17,8 @@ export interface TrackViewerLabels {
 
 export const DEFAULT_VIEWER_LABELS: TrackViewerLabels = {
   canvasOverlay: {
+    raceLineStart: "Start",
+    raceLineStartFinish: "Start/finish",
     grid: (gridLabel) => `Grid ${gridLabel}`,
     viewerPanZoom: "Drag to pan, wheel to zoom",
     fitToWindow: "Fit to window",

@@ -26,7 +26,6 @@ it("updates a back colour without replacing the geometry or resolver", async () 
   const props = {
     shape,
     assetResolver: (path: string) => path,
-    isPrimaryPolyline: false,
     isSelected: false,
     onSelect: () => {},
     theme: SCENE_3D_THEME.light,

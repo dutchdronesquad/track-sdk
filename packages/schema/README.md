@@ -11,7 +11,10 @@ import {
 } from "@trackdraw/schema";
 
 const snapshot = viewerSnapshotFromApi(apiResponse.data);
-const requirements = getRequiredViewer(snapshot.design.shapes);
+const requirements = getRequiredViewer(
+  snapshot.design.shapes,
+  snapshot.design.field
+);
 const bytes = await createViewerArchiveWithCurrentAssets(
   snapshot,
   readApprovedAsset
@@ -20,6 +23,8 @@ const archive = readViewerArchive(bytes);
 ```
 
 `readApprovedAsset` supplies the bytes for each manifest entry. Archive helpers validate format, catalog asset completeness, identity, sizes, paths and SHA-256 integrity. A renderer must separately check `requiredViewer` before rendering. The package contains asset metadata and references, never third-party artwork bytes.
+
+Gym benches and vaulting boxes use native `gymbench` and `vaultingbox` shapes with length, depth and height in metres. A polyline can carry a separate sampled `leadIn` of 2–10,000 XYZ points. Keep the approach out of lap distances. Set `smooth: false` for pre-sampled bends. The optional field properties `ceilingHeight` (metres) and `venue` (`"alkmaar"`) describe the course. Pass the field to `getRequiredViewer` to include its requirements.
 
 Root exports and `snapshot/{types,schema,version,api,identity,archive}`, `assets/{manifest,texture-paths,asset-url}`, and `shape-types` subpaths are available. `getRequiredViewer` reports each shape kind and catalog organization actually used; it does not intersect requirements with one renderer's support list. The schema version and original renderer floor remain unchanged, independently of npm package versions.
 

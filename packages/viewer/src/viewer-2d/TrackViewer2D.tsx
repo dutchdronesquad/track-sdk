@@ -31,11 +31,7 @@ import {
 } from "../lib/track/units";
 import { mergeViewerLabels, type TrackViewerLabels } from "../i18n/labels";
 import type { MeasurementUnitSystem, TrackDesign } from "../types";
-import {
-  getViewerDesignShapes,
-  getViewerPolylineZRange,
-  getViewerPrimaryPolylineId,
-} from "../design-derived";
+import { getViewerDesignShapes } from "../design-derived";
 import { ShapeNode } from "./ShapeNode";
 
 export interface TrackViewer2DHandle {
@@ -68,14 +64,6 @@ const TrackViewer2D = memo(
       canvasOverlay: labelOverrides,
     }).canvasOverlay;
     const designShapes = useMemo(() => getViewerDesignShapes(design), [design]);
-    const [zmin, zmax] = useMemo(
-      () => getViewerPolylineZRange(design),
-      [design]
-    );
-    const primaryPolylineId = useMemo(
-      () => getViewerPrimaryPolylineId(designShapes),
-      [designShapes]
-    );
     const fieldLabel = formatCompactFieldSize(
       design.field.width,
       design.field.height,
@@ -391,22 +379,12 @@ const TrackViewer2D = memo(
             key={shape.id}
             designPpm={design.field.ppm}
             isDark={isDark}
-            isPrimaryPolyline={primaryPolylineId === shape.id}
+            viewportScale={shape.kind === "polyline" ? stageTransform.scale : 1}
             shape={shape}
             unitSystem={unitSystem}
-            zmax={zmax}
-            zmin={zmin}
           />
         )),
-      [
-        design.field.ppm,
-        designShapes,
-        isDark,
-        primaryPolylineId,
-        unitSystem,
-        zmax,
-        zmin,
-      ]
+      [design.field.ppm, designShapes, isDark, stageTransform.scale, unitSystem]
     );
 
     return (

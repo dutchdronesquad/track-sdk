@@ -24,6 +24,7 @@ import { renderLabel } from "./label";
 import { renderLadder } from "./ladder";
 import { renderStartFinish } from "./startfinish";
 import { renderTower } from "./tower";
+import { renderGymEquipment } from "./gym-equipment";
 import { renderTunnel } from "./tunnel";
 
 type Renderable2DShape = Exclude<Shape, { kind: "polyline" }>;
@@ -172,6 +173,8 @@ export const shape2DRenderers: Shape2DRendererMap = {
   ladder: renderLadder,
   startfinish: renderStartFinish,
   tower: renderTower,
+  gymbench: renderGymEquipment,
+  vaultingbox: renderGymEquipment,
   tunnel: renderTunnel,
 };
 

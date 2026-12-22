@@ -33,8 +33,16 @@ const base = {
   meta: z.object({ catalog: catalogIdentitySchema.optional() }).optional(),
 };
 
+const point = z.object({
+  x: coordinate,
+  y: coordinate,
+  z: coordinate.optional(),
+});
+const gym = { ...base, length: dimension, depth: dimension, height: dimension };
 // z.object strips unknown fields at every level, including imported shapes.
 export const viewerShapeSchema = z.discriminatedUnion("kind", [
+  z.object({ ...gym, kind: z.literal("gymbench") }),
+  z.object({ ...gym, kind: z.literal("vaultingbox") }),
   z.object({
     ...base,
     kind: z.literal("gate"),
@@ -105,11 +113,8 @@ export const viewerShapeSchema = z.discriminatedUnion("kind", [
   z.object({
     ...base,
     kind: z.literal("polyline"),
-    points: z
-      .array(
-        z.object({ x: coordinate, y: coordinate, z: coordinate.optional() })
-      )
-      .max(10_000),
+    leadIn: z.array(point).min(2).max(10000).optional(),
+    points: z.array(point).max(10000),
     closed: z.boolean().optional(),
     strokeWidth: dimension.optional(),
     showArrows: z.boolean().optional(),
@@ -145,6 +150,8 @@ export const viewerDesignSnapshotSchema = z.object({
     appearances: z.array(resolvedAppearanceSchema).max(200).optional(),
     title: z.string(),
     field: z.object({
+      ceilingHeight: dimension.optional(),
+      venue: z.literal("alkmaar").optional(),
       width: dimension,
       height: dimension,
       origin: z.enum(["tl", "bl"]),

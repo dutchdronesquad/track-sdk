@@ -9,6 +9,8 @@
 "use client";
 
 import { OrbitControls } from "@react-three/drei";
+import { CeilingOutline } from "../components/canvas/preview3d/CeilingOutline";
+import { Scenery } from "./Scenery";
 import { FlagMotion } from "./flag-motion";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -28,10 +30,7 @@ import {
   createAssetResolver,
   type AssetResolver,
 } from "@trackdraw/schema/assets/asset-url";
-import {
-  getViewerDesignShapes,
-  getViewerPrimaryPolylineId,
-} from "../design-derived";
+import { getViewerDesignShapes } from "../design-derived";
 import { SCENE_3D_THEME } from "../theme";
 import type { TrackDesign } from "../types";
 import {
@@ -62,6 +61,10 @@ export interface TrackViewer3DProps {
   design: TrackDesign;
   presentation?: boolean;
   resetRevision?: string;
+  unitSystem?: import("../types").MeasurementUnitSystem;
+  environment?: import("../viewer-options").TrackDrawViewerOptions["scene3D"];
+  showGrid?: boolean;
+  safetyNets?: boolean;
   theme?: "light" | "dark";
   showGizmo?: boolean;
   assetsBaseUrl?: string;
@@ -76,7 +79,11 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
   function TrackViewer3D(
     {
       design,
+      unitSystem,
       presentation = false,
+      environment = design.field.venue ?? "grid",
+      showGrid,
+      safetyNets,
       resetRevision = "0",
       theme = "light",
       showGizmo = true,
@@ -95,11 +102,8 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
     );
     const sceneRef = useRef<THREE.Group>(null);
     const field = design.field;
+    const scene = presentation ? "grid" : environment;
     const shapes = useMemo(() => getViewerDesignShapes(design), [design]);
-    const primaryPolylineId = useMemo(
-      () => getViewerPrimaryPolylineId(shapes),
-      [shapes]
-    );
     useDesignTextureWarmup(shapes, assetResolver, design.appearances);
     const isMobile = useIsTouchDevice();
     const t = SCENE_3D_THEME[theme];
@@ -130,7 +134,6 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
             <MemoShape3D
               assetResolver={assetResolver}
               gateBackColor={gateBackColors?.[shape.id]}
-              isPrimaryPolyline={primaryPolylineId === shape.id}
               isSelected={false}
               onSelect={handleShapeSelect}
               shape={shape}
@@ -138,14 +141,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
             />
           </Suspense>
         )),
-      [
-        assetResolver,
-        gateBackColors,
-        handleShapeSelect,
-        primaryPolylineId,
-        shapes,
-        t,
-      ]
+      [assetResolver, gateBackColors, handleShapeSelect, shapes, t]
     );
 
     return (
@@ -173,55 +169,83 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
           }}
         >
           <ContextLossGuard onUnavailable={onUnavailable} />
-          {!presentation && (
+          {scene === "grid" ? (
             <>
-              <color attach="background" args={[t.skyHorizon]} />
-              <fog attach="fog" args={[t.fog, 80, 260]} />
-              <GradientSky topColor={t.skyTop} horizonColor={t.skyHorizon} />
+              {!presentation && (
+                <>
+                  <color attach="background" args={[t.skyHorizon]} />
+                  <fog attach="fog" args={[t.fog, 80, 260]} />
+                  <GradientSky
+                    topColor={t.skyTop}
+                    horizonColor={t.skyHorizon}
+                  />
+                </>
+              )}
+              <hemisphereLight
+                color={t.hemisphereSky}
+                groundColor={t.hemisphereGround}
+                intensity={t.hemisphereIntensity}
+              />
+              <ambientLight intensity={t.ambientIntensity} />
+              <directionalLight
+                position={[cx + 12, 28, cz + 8]}
+                color={t.dirColor}
+                intensity={t.dirIntensity}
+                castShadow
+                shadow-mapSize-width={2048}
+                shadow-mapSize-height={2048}
+                shadow-bias={-0.0005}
+                shadow-camera-left={-longest * 0.7}
+                shadow-camera-right={longest * 0.7}
+                shadow-camera-top={longest * 0.7}
+                shadow-camera-bottom={-longest * 0.7}
+                shadow-camera-near={1}
+                shadow-camera-far={longest * 2 + 60}
+              />
+              <pointLight
+                position={[cx - 10, 8, cz - 5]}
+                intensity={0.18}
+                color="#2dd4bf"
+              />
+              <pointLight
+                position={[cx + 15, 6, cz + 12]}
+                intensity={0.15}
+                color="#60a5fa"
+              />
             </>
+          ) : (
+            <Scenery
+              field={field}
+              mode={scene}
+              quality={isMobile ? "low" : "full"}
+              showGrid={showGrid}
+              safetyNets={safetyNets}
+            />
           )}
-          <hemisphereLight
-            color={t.hemisphereSky}
-            groundColor={t.hemisphereGround}
-            intensity={t.hemisphereIntensity}
-          />
-          <ambientLight intensity={t.ambientIntensity} />
-          <directionalLight
-            position={[cx + 12, 28, cz + 8]}
-            color={t.dirColor}
-            intensity={t.dirIntensity}
-            castShadow
-            shadow-mapSize-width={2048}
-            shadow-mapSize-height={2048}
-            shadow-bias={-0.0005}
-            shadow-camera-left={-longest * 0.7}
-            shadow-camera-right={longest * 0.7}
-            shadow-camera-top={longest * 0.7}
-            shadow-camera-bottom={-longest * 0.7}
-            shadow-camera-near={1}
-            shadow-camera-far={longest * 2 + 60}
-          />
-          <pointLight
-            position={[cx - 10, 8, cz - 5]}
-            intensity={0.18}
-            color="#2dd4bf"
-          />
-          <pointLight
-            position={[cx + 15, 6, cz + 12]}
-            intensity={0.15}
-            color="#60a5fa"
-          />
-
           <group ref={sceneRef}>
-            <TrackSurface3D field={field} theme={t} bounded={presentation} />
-
+            {scene === "grid" && (
+              <TrackSurface3D field={field} theme={t} bounded={presentation} />
+            )}
+            {!presentation &&
+              scene !== "alkmaar" &&
+              field.ceilingHeight !== undefined && (
+                <CeilingOutline
+                  width={field.width}
+                  depth={field.height}
+                  dark={theme === "dark"}
+                  height={field.ceilingHeight}
+                  unitSystem={unitSystem}
+                />
+              )}
             <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
 
-            <FieldWatermark
-              fw={field.width}
-              fh={field.height}
-              isDark={theme === "dark"}
-            />
+            {scene === "grid" && (
+              <FieldWatermark
+                fw={field.width}
+                fh={field.height}
+                isDark={theme === "dark"}
+              />
+            )}
           </group>
           {presentation && (
             <PresentationOverview

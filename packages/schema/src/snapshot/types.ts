@@ -39,13 +39,7 @@ export interface ViewerDesign {
   updatedAt: string;
 }
 
-export interface ViewerFieldSpec {
-  width: number;
-  height: number;
-  origin: "tl" | "bl";
-  gridStep: number;
-  ppm: number;
-}
+export type ViewerFieldSpec = import("../shape-types.js").FieldSpec;
 
 export interface ViewerAssetManifestEntry {
   /** Root-relative asset path, e.g. "/assets/models/textures/multigp-obstacles/....webp". */

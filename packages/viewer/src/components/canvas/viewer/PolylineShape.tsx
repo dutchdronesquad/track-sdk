@@ -1,141 +1,166 @@
-"use client";
-
-import { memo, useMemo } from "react";
-import { Arrow, Group, Line } from "react-konva";
-import {
-  getPolyline2DDerived,
-  getPolylineRouteWarningSegmentVisuals,
-  getPolylineSmoothPointsPx,
-  getPolylineSmoothSegmentPointsPx,
-  getRouteWarningSegmentColor,
-} from "../../../lib/track/polyline-derived";
-import { zToColor } from "../../../lib/track/alt";
+import { RaceLabels } from "../../../i18n/race-labels";
 import { DEFAULT_POLYLINE_STROKE_WIDTH } from "../../../lib/track/constants";
-import { m2px } from "../../../lib/track/units";
+import { memo, useMemo, useContext } from "react";
+import { Group, Line, Shape, Text, Rect, Circle } from "react-konva";
+
+import { raceLineStrokes } from "../../../lib/track/race-line-color";
+import { getPolyline2DDerived } from "../../../lib/track/polyline-derived";
 import type { PolylineShape as TrackPolylineShape } from "../../../lib/types";
 
-interface SharePolylineShapeProps {
-  designPpm: number;
-  isPrimaryPolyline: boolean;
-  path: TrackPolylineShape;
-  zmax: number;
-  zmin: number;
-}
-
-function SharePolylineShapeComponent({
-  designPpm,
-  isPrimaryPolyline,
+export const PolylineShape = memo(function HeightRaceLine({
   path,
-  zmax,
-  zmin,
-}: SharePolylineShapeProps) {
-  const strokePx = m2px(
-    path.strokeWidth ?? DEFAULT_POLYLINE_STROKE_WIDTH,
-    designPpm
-  );
-  const polylineMetrics = useMemo(() => getPolyline2DDerived(path), [path]);
-  const warningSegments = useMemo(
-    () => getPolylineRouteWarningSegmentVisuals(path),
-    [path]
-  );
-  const warningKindBySegment = useMemo(
-    () =>
-      new Map(
-        warningSegments.map((segment) => [segment.segmentIndex, segment.kind])
-      ),
-    [warningSegments]
-  );
-  const smoothSegmentPx = useMemo(
-    () => getPolylineSmoothSegmentPointsPx(path, designPpm),
-    [designPpm, path]
-  );
-  const pointsPx = useMemo(() => {
-    const basePoints =
-      path.closed && path.points.length > 1
-        ? [...path.points, path.points[0]]
-        : path.points;
+  ppm,
+  dark,
+  viewportScale,
+}: {
+  path: TrackPolylineShape;
+  ppm: number;
+  dark: boolean;
+  viewportScale: number;
+}) {
+  const labels = useContext(RaceLabels);
 
-    return basePoints.flatMap((point) => [
-      m2px(point.x, designPpm),
-      m2px(point.y, designPpm),
-    ]);
-  }, [designPpm, path.closed, path.points]);
-  const smoothPx = useMemo(
-    () => getPolylineSmoothPointsPx(path, designPpm),
-    [designPpm, path]
-  );
-  const color = path.color ?? "#3b82f6";
-  const shouldRenderPerSegment =
-    isPrimaryPolyline && warningSegments.length > 0;
-
-  if (!pointsPx.length) return null;
-
+  const foreground = dark ? "#ffffff" : "#0f172a";
+  const strokes = useMemo(() => raceLineStrokes(path, ppm), [path, ppm]);
+  const first = getPolyline2DDerived(path).smoothPoints[0];
+  const width = ppm * (path.strokeWidth ?? DEFAULT_POLYLINE_STROKE_WIDTH);
+  const size = Math.max(6, width * 1.6);
+  const branch = path.leadIn;
+  const start = branch
+    ? "⚑ " + labels.raceLineStartFinish!
+    : labels.raceLineStart!;
+  const leadLabel = labels.raceLineStart!;
+  const pad = branch?.[0];
+  const labelWidthForStart = 20 + leadLabel.length * 7;
+  const labelWidth = 20 + start.length * 7;
+  const scale = 1 / Math.max(0.1, viewportScale);
+  const left = (first?.x ?? 0) * ppm - (labelWidth + 10) * scale;
+  const finishX = left >= 0 ? left : (first?.x ?? 0) * ppm + 10 * scale;
+  const finishY = (first?.y ?? 0) * ppm - (branch ? 30 : 10) * scale;
+  const padY = (pad?.y ?? 0) * ppm - 1.6 * ppm - 26 * scale;
+  const overlap =
+    pad &&
+    first &&
+    Math.abs(padY - finishY) < 24 * scale &&
+    Math.abs(pad.x * ppm - (finishX + (labelWidth * scale) / 2)) <
+      ((labelWidth + labelWidthForStart) * scale) / 2;
   return (
     <Group listening={false}>
-      {shouldRenderPerSegment ? (
-        smoothSegmentPx.map((points, segmentIndex) => {
-          if (!points || points.length < 4) return null;
-          const warningKind = warningKindBySegment.get(segmentIndex);
-          const baseStroke = path.color
-            ? color
-            : zToColor(path.points.at(0)?.z ?? 0, zmin, zmax);
-          const stroke = getRouteWarningSegmentColor(warningKind, baseStroke);
-
-          return (
-            <Line
-              key={`${path.id}-segment-${segmentIndex}`}
-              points={points}
-              stroke={stroke}
-              strokeWidth={strokePx}
-              lineCap="round"
-              lineJoin="round"
-              opacity={0.92}
-            />
-          );
-        })
-      ) : (
-        <Line
-          points={smoothPx.length >= 4 ? smoothPx : pointsPx}
-          stroke={
-            path.color ? color : zToColor(path.points.at(0)?.z ?? 0, zmin, zmax)
+      <Shape
+        sceneFunc={(ctx) => {
+          ctx.setAttr("lineWidth", width);
+          ctx.setAttr("lineCap", "round");
+          ctx.setAttr("lineJoin", "round");
+          for (let i = 0; i < strokes.length; i++) {
+            const { x, y, x2, y2, from, mid, to } = strokes[i];
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x2, y2);
+            if (from === mid && mid === to) {
+              // One solid path for consecutive samples at the same colour.
+              ctx.setAttr("strokeStyle", from);
+              while (i + 1 < strokes.length) {
+                const next = strokes[i + 1];
+                if (
+                  next.from !== from ||
+                  next.mid !== from ||
+                  next.to !== from ||
+                  next.x !== strokes[i].x2 ||
+                  next.y !== strokes[i].y2
+                )
+                  break;
+                ctx.lineTo(next.x2, next.y2);
+                i++;
+              }
+            } else {
+              const gradient = ctx.createLinearGradient(x, y, x2, y2);
+              gradient.addColorStop(0, from);
+              gradient.addColorStop(0.5, mid);
+              gradient.addColorStop(1, to);
+              ctx.setAttr("strokeStyle", gradient);
+            }
+            ctx.stroke();
           }
-          strokeWidth={strokePx}
-          lineCap="round"
+        }}
+      />
+      {getPolyline2DDerived(path).arrowMarkers.map(({ x, y, angle }, index) => (
+        <Line
+          key={index}
+          x={x * ppm}
+          y={y * ppm}
+          rotation={(angle * 180) / Math.PI}
+          points={[-size * 0.5, -size, size * 0.5, 0, -size * 0.5, size]}
+          stroke={foreground}
+          opacity={0.35}
+          strokeWidth={Math.max(2, width * 0.6)}
           lineJoin="round"
-          opacity={0.92}
+          lineCap="round"
         />
-      )}
-      {polylineMetrics.arrowMarkers.map((marker, index) => {
-        const arrowLength = Math.max(12, strokePx * 7);
-        const tailLength = arrowLength * 0.55;
-        const x = m2px(marker.x, designPpm);
-        const y = m2px(marker.y, designPpm);
-        const dx = Math.cos(marker.angle);
-        const dy = Math.sin(marker.angle);
-
-        return (
-          <Arrow
-            key={`${path.id}-flow-${index}`}
-            points={[
-              x - dx * tailLength * 0.5,
-              y - dy * tailLength * 0.5,
-              x + dx * tailLength,
-              y + dy * tailLength,
-            ]}
-            stroke={color}
-            fill={color}
-            strokeWidth={Math.max(1.2, strokePx * 0.9)}
-            pointerLength={Math.max(8, strokePx * 2.8)}
-            pointerWidth={Math.max(7, strokePx * 2.2)}
-            opacity={0.82}
+      ))}
+      {branch && pad && (
+        <>
+          <Line
+            points={branch.flatMap((p) => [p.x * ppm, p.y * ppm])}
+            stroke={dark ? "#cbd5e1" : "#475569"}
+            strokeWidth={2.5 * scale}
+            dash={[0.5 * scale, 7.5 * scale]}
             lineCap="round"
-            lineJoin="round"
-            pointerAtEnding
           />
-        );
-      })}
+          <Circle
+            x={branch.at(-1)!.x * ppm}
+            y={branch.at(-1)!.y * ppm}
+            radius={4 * scale}
+            fill="#64748b"
+            stroke="white"
+            strokeWidth={1.5 * scale}
+          />
+          <Group
+            x={pad.x * ppm}
+            y={overlap ? finishY - 24 * scale : padY}
+            scaleX={scale}
+            scaleY={scale}
+          >
+            <Rect
+              width={labelWidthForStart}
+              x={-labelWidthForStart / 2}
+              height={20}
+              cornerRadius={10}
+              fill={foreground}
+            />
+            <Text
+              x={-labelWidthForStart / 2}
+              width={labelWidthForStart}
+              height={20}
+              text={leadLabel}
+              fontSize={12}
+              fontStyle="bold"
+              align="center"
+              verticalAlign="middle"
+              fill={dark ? "#0f172a" : "#fff"}
+            />
+          </Group>
+        </>
+      )}
+      {path.closed && first && (
+        <Group scaleX={scale} scaleY={scale} x={finishX} y={finishY}>
+          <Rect
+            width={labelWidth}
+            height={20}
+            cornerRadius={10}
+            fill={foreground}
+          />
+          <Text
+            text={start}
+            width={labelWidth}
+            height={20}
+            align="center"
+            verticalAlign="middle"
+            fontStyle="bold"
+            fontSize={12}
+            fill={dark ? "#0f172a" : "#ffffff"}
+          />
+        </Group>
+      )}
     </Group>
   );
-}
-
-export const PolylineShape = memo(SharePolylineShapeComponent);
+});

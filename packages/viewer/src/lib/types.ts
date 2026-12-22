@@ -3,6 +3,8 @@ import type { ShapeKind } from "@trackdraw/schema/shape-types";
 
 export type InventoryShapeKind = Extract<
   ShapeKind,
+  | "gymbench"
+  | "vaultingbox"
   | "gate"
   | "flag"
   | "cone"

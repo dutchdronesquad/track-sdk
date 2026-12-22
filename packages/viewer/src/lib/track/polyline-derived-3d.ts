@@ -37,6 +37,7 @@ function get3DCacheKey(
   }
 ) {
   return [
+    path.smooth ?? true,
     path.closed ? 1 : 0,
     options?.heightOffset ?? 0,
     options?.samplesPerSegment ?? 18,
@@ -66,10 +67,13 @@ export function getPolylineCurve3Derived(
   const heightOffset = options?.heightOffset ?? 0;
   const samplesPerSegment = options?.samplesPerSegment ?? 18;
   const density = options?.density ?? 12;
-  const smoothPoints = smoothPolyline3D(path.points, {
-    closed,
-    samplesPerSegment,
-  });
+  const smoothPoints =
+    path.smooth === false
+      ? path.points.map(({ x, y, z }) => ({ x, y, z: z ?? 0 }))
+      : smoothPolyline3D(path.points, {
+          closed,
+          samplesPerSegment,
+        });
   const baseVectors = smoothPoints.map(
     (point) =>
       new THREE.Vector3(point.x, Math.max(point.z, 0) + heightOffset, point.y)

@@ -39,6 +39,10 @@ export interface TrackDrawViewerOptions {
   /** Overrides assetsBaseUrl, for example with validated archive object URLs. */
   assetResolver?: AssetResolver;
   unitSystem?: MeasurementUnitSystem;
+  /** Framed 3D only. Defaults to the saved venue, otherwise the grid. */
+  scene3D?: "grid" | "daylight" | "hall" | "alkmaar";
+  showGrid3D?: boolean;
+  showSafetyNets?: boolean;
   theme?: "light" | "dark";
   labels?: Partial<TrackViewerLabels["canvasOverlay"]>;
   showObstacleNumbers?: boolean;

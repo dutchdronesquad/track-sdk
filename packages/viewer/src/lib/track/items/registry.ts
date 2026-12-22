@@ -540,6 +540,20 @@ export const trackItemAdapters = [
       complexity: "standard" as const,
     }),
   },
+  ...(["gymbench", "vaultingbox"] as const).map((kind): TrackItemAdapter => ({
+    kind,
+    label: kind === "gymbench" ? "Gym bench" : "Vaulting box",
+    inventory: true,
+    orientation: {},
+    generatedRoute: { traversal: "none" },
+    getSetupProfile: () => ({
+      priority: 4,
+      prepMinutes: 1,
+      placeMinutes: 2,
+      note: "",
+      complexity: "standard",
+    }),
+  })),
   {
     kind: "tunnel",
     label: "Tunnel",
