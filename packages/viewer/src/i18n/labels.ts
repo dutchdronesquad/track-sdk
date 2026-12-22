@@ -8,6 +8,7 @@ export interface TrackViewerLabels {
     topView?: string;
     rotate?: string;
     flyThrough?: string;
+    flightPosition?: string;
     pauseFlight?: string;
     resumeFlight?: string;
     stopFlight?: string;
@@ -29,6 +30,7 @@ export const DEFAULT_VIEWER_LABELS: TrackViewerLabels = {
     topView: "Top view",
     rotate: "Rotate",
     flyThrough: "Fly through",
+    flightPosition: "Flight position",
     pauseFlight: "Pause",
     resumeFlight: "Resume",
     stopFlight: "Stop",

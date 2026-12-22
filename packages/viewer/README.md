@@ -165,12 +165,12 @@ const viewer = await mountTrack("#track", {
 });
 ```
 
-For an interactive embed, set `flyThrough: { loop: true }` and `showCameraControls: true`. Visitors can start, pause, resume or stop a flight, toggle top view and rotate the overview. The controls only appear in framed 3D. Set `autoRotate: true` to orbit the current target once per minute, including in transparent presentations. All motion is opt-in. When both modes are requested, a playable flight takes priority.
+For an interactive embed, set `flyThrough: { loop: true }` and `showCameraControls: true`. Visitors can start, pause, resume or stop a flight, toggle top view and rotate the overview. The controls only appear in framed 3D. Drag the timeline or use the arrow keys to pause at a specific point, then press Resume. The built-in 3D toolbar floats over the course when camera or flight controls are enabled. Compact embeds show icons for top view and rotation. Set `autoRotate: true` to orbit the current target once per minute, including in transparent presentations. All motion is opt-in. When both modes are requested, a playable flight takes priority.
 
 - A single flight starts at the pads when the closed route has an approach. A looping flight skips the approach and repeats only the closed lap. Open lines always finish at the final waypoint. The camera returns to the previous orbit on stop or completion.
 - The first usable Race Line is selected unless `flyThrough.raceLineId` names a specific line. Missing or stationary routes leave the overview available. The height curtain stays hidden during flight and pause. Switching to 2D suspends playback. Call `viewer.resetOverview()` to exit playback or rotation.
 - Configure `speedMps` (1–40, default 7), vertical `fov` (40–120°, default 72°), `uptilt` (0–60°, default 0°) and `bankingEnabled` (default true) inside `flyThrough`. For manual playback, `autoplay` and `loop` default to false and `showControls` defaults to true.
-- Localize the buttons through `labels.topView`, `rotate`, `flyThrough`, `pauseFlight`, `resumeFlight` and `stopFlight` in the same labels object.
+- Localize the buttons through `labels.topView`, `rotate`, `flyThrough`, `pauseFlight`, `resumeFlight`, `flightPosition` and `stopFlight` in the same labels object.
 
 ## Transparent 3D presentation
 

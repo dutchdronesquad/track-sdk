@@ -138,3 +138,23 @@ it("keeps the orbit usable when the requested Race Line cannot fly", () => {
     expect(camera.fov).toBe(46);
   }
 });
+it("pauses at a chosen flight position, updates the time and resumes from there", () => {
+  act(() => root.render(<Viewer options={{ autoplay: true, speedMps: 1 }} />));
+  tick();
+  const slider =
+    container.querySelector<HTMLInputElement>("input[type=range]")!;
+  expect(slider.getAttribute("aria-label")).toBe("Flight position");
+  act(() => {
+    slider.value = "0.5";
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  tick(6);
+  expect(slider.valueAsNumber).toBe(0.5);
+  expect(slider.getAttribute("aria-valuetext")).toBe("0:05");
+  expect(camera.position.x).toBeCloseTo(23 + 5 - 0.28);
+  click("Resume");
+  tick(3);
+  expect(slider.valueAsNumber).toBeGreaterThan(0.5);
+  click("Stop");
+  expect(container.querySelector("input")).toBeNull();
+});

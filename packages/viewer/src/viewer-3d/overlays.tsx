@@ -79,7 +79,10 @@ export function AxisGizmoOverlay({
   if (!showGizmo) return null;
 
   return (
-    <div className="pointer-events-none absolute top-3 right-3 select-none">
+    <div
+      data-axis-overlay=""
+      className="pointer-events-none absolute top-3 right-3 select-none"
+    >
       <div
         data-viewer-gizmo
         className="rounded-full border border-white/20 bg-[#17272e] p-2 shadow-md"

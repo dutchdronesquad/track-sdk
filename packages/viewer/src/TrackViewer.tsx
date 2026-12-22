@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewerIcon } from "./components/ViewerIcon";
 import { AppearanceProvider } from "./appearance/context";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useWebglSupport } from "./capabilities/useWebglSupport";
@@ -53,6 +54,9 @@ export function TrackViewer({
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const available3D = webglSupported && !failed3D;
   const active3D = available3D && view === "3d";
+  const cameraUI =
+    !transparent &&
+    !!(showCameraControls || (flyThrough && flyThrough.showControls !== false));
   const picker = showScenePicker && active3D && !transparent;
   const scene = scene3D === "auto" ? (design.field.venue ?? "grid") : scene3D;
   const handle3DFailure = () => setFailed3D(true);
@@ -68,6 +72,11 @@ export function TrackViewer({
       ref={setContainer}
       className="trackdraw-viewer"
       data-theme={theme}
+      data-camera-ui={cameraUI || undefined}
+      data-floating={
+        (cameraUI && active3D && (showViewControls || picker)) || undefined
+      }
+      data-scene-picker={(cameraUI && picker) || undefined}
       data-presentation={presentation}
       style={{
         background: transparent ? "transparent" : undefined,
@@ -92,44 +101,53 @@ export function TrackViewer({
                   aria-label="View"
                   className="border-border bg-card flex shrink-0 flex-wrap items-center gap-1 border-b p-2"
                 >
-                  {showViewControls &&
-                    (["2d", "3d"] as const).map((next) => (
-                      <button
-                        key={next}
-                        type="button"
-                        aria-pressed={(active3D ? "3d" : "2d") === next}
-                        onClick={() => {
-                          setView(next);
-                          onViewChange?.(next);
-                          if (next === "3d") setHas3DLoaded(true);
-                        }}
-                        className="border-border text-foreground hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-primary min-h-11 min-w-12 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-                      >
-                        {next.toUpperCase()}
-                      </button>
-                    ))}
-                  {picker && (
-                    <select
-                      aria-label={
-                        labels?.scenePicker ??
-                        DEFAULT_VIEWER_LABELS.canvasOverlay.scenePicker
-                      }
-                      value={scene3D}
-                      className="border-border bg-card text-foreground focus-visible:outline-primary ml-auto min-h-11 max-w-full min-w-0 rounded-md border px-2 text-sm font-medium focus-visible:outline-2"
-                      onChange={(event) => {
-                        const next = viewerScenes.find(
-                          (value) => value === event.currentTarget.value
-                        );
-                        if (next) onSceneChange?.(next);
-                      }}
-                    >
-                      {viewerScenes.map((value) => (
-                        <option key={value} value={value}>
-                          {labels?.scenes?.[value] ??
-                            DEFAULT_VIEWER_LABELS.canvasOverlay.scenes?.[value]}
-                        </option>
+                  {showViewControls && (
+                    <div className="viewer-views">
+                      {(["2d", "3d"] as const).map((next) => (
+                        <button
+                          key={next}
+                          type="button"
+                          aria-pressed={(active3D ? "3d" : "2d") === next}
+                          onClick={() => {
+                            setView(next);
+                            onViewChange?.(next);
+                            if (next === "3d") setHas3DLoaded(true);
+                          }}
+                          className="border-border text-foreground hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-primary min-h-11 min-w-12 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                          {next.toUpperCase()}
+                        </button>
                       ))}
-                    </select>
+                    </div>
+                  )}
+                  {picker && (
+                    <div className={cameraUI ? "viewer-scene" : "contents"}>
+                      {cameraUI && <ViewerIcon name="scene" />}
+                      <select
+                        aria-label={
+                          labels?.scenePicker ??
+                          DEFAULT_VIEWER_LABELS.canvasOverlay.scenePicker
+                        }
+                        value={scene3D}
+                        className="border-border bg-card text-foreground focus-visible:outline-primary ml-auto min-h-11 max-w-full min-w-0 rounded-md border px-2 text-sm font-medium focus-visible:outline-2"
+                        onChange={(event) => {
+                          const next = viewerScenes.find(
+                            (value) => value === event.currentTarget.value
+                          );
+                          if (next) onSceneChange?.(next);
+                        }}
+                      >
+                        {viewerScenes.map((value) => (
+                          <option key={value} value={value}>
+                            {labels?.scenes?.[value] ??
+                              DEFAULT_VIEWER_LABELS.canvasOverlay.scenes?.[
+                                value
+                              ]}
+                          </option>
+                        ))}
+                      </select>
+                      {cameraUI && <ViewerIcon name="down" />}
+                    </div>
                   )}
                 </div>
               ) : null}
@@ -204,6 +222,7 @@ export function TrackViewer({
                 {showResetControl && active3D ? (
                   <button
                     type="button"
+                    data-viewer-reset=""
                     onClick={() => setLocalReset((value) => value + 1)}
                     className={`border-border bg-card text-foreground focus-visible:outline-primary absolute ${!transparent && (flyThrough || showCameraControls) ? "top-2 left-2" : "right-2 bottom-2"} min-h-11 rounded-md border px-3 py-2 focus-visible:outline-2`}
                   >
