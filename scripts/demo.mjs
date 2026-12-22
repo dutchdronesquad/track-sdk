@@ -11,7 +11,16 @@ await copyFile(
   path.join(root, "demo/index.html"),
   path.join(output, "index.html")
 );
-for (const page of ["develop", "scenarios"])
+const pages = [
+  "showcase",
+  "playground",
+  "explorer",
+  "cms",
+  "docs",
+  "develop",
+  "scenarios",
+];
+for (const page of pages)
   await copyFile(
     path.join(root, "demo/index.html"),
     path.join(output, `${page}.html`)
@@ -82,7 +91,9 @@ const server = createServer(async (req, res) => {
   try {
     let pathname = decodeURIComponent(url.pathname);
     if (
-      ["/develop", "/develop/", "/scenarios", "/scenarios/"].includes(pathname)
+      pages.some(
+        (page) => pathname === "/" + page || pathname === "/" + page + "/"
+      )
     )
       pathname = pathname.replace(/\/$/, "") + ".html";
     const file = path.resolve(

@@ -15,6 +15,7 @@ import {
 import "./app.css";
 import { Preview } from "./preview";
 import { Showcase } from "./showcase";
+import { Portal } from "./portal";
 import { Develop } from "./develop";
 import { DemoNavigation } from "./navigation";
 import {
@@ -291,8 +292,8 @@ function App() {
             label="Scenario navigation"
             badge={<span className="demo-badge">Demo</span>}
             links={[
-              { href: "/", label: "Showcase" },
-              { href: "/develop", label: "Developers" },
+              { href: "/", label: "Developers" },
+              { href: "/develop", label: "Examples" },
               { href: "/scenarios", label: "Scenario tools", current: true },
               {
                 href: "https://github.com/dutchdronesquad/track-viewer",
@@ -557,7 +558,10 @@ createRoot(document.getElementById("root")!).render(
     <App />
   ) : page === "/develop" ? (
     <Develop />
-  ) : (
+  ) : page === "/showcase" ||
+    (!page && ["#track", "#details", "#hero-title"].includes(location.hash)) ? (
     <Showcase />
+  ) : (
+    <Portal page={page} />
   )
 );

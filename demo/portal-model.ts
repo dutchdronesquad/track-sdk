@@ -1,0 +1,128 @@
+import {
+  parsePresentation,
+  type PresentationOptions,
+} from "@trackdraw/schema/presentation";
+import { getViewerSnapshotId } from "@trackdraw/schema/snapshot/identity";
+import { eventTracks, recipes, sampleSnapshot } from "./examples";
+
+export const layouts = [
+  {
+    id: "circuit",
+    name: "Flight circuit",
+    design: recipes.find((recipe) => recipe.id === "flight")!.design,
+  },
+  {
+    id: "technical",
+    name: "Technical final",
+    design: { ...eventTracks[1].design, title: "Technical final" },
+  },
+];
+export const wideCamera: PresentationOptions["camera3D"] = {
+  position: [15, 43, 61],
+  target: [25, 0, 21],
+};
+export const narrowCamera: PresentationOptions["camera3D"] = {
+  position: [16, 70, 91],
+  target: [25, 0, 21],
+};
+export const startingOptions: PresentationOptions = {
+  initialView: "3d",
+  scene3D: "alkmaar",
+  theme: "light",
+  show3DAxes: false,
+  showCameraControls: true,
+  showViewControls: true,
+  showRaceLineCurtain: true,
+  showObstacleNumbers: false,
+  flyThrough: { loop: true, showControls: true, speedMps: 7 },
+};
+
+export function readPlayground(search: string) {
+  const query = new URLSearchParams(search);
+  const layout =
+    layouts.find((track) => track.id === query.get("track")) ?? layouts[0];
+  const raw = query.get("options");
+  if (raw && raw.length <= 3000) {
+    try {
+      const { options } = parsePresentation({
+        version: 1,
+        source: { type: "project", projectId: layout.id },
+        options: JSON.parse(raw),
+      });
+      if (options.presentation === undefined)
+        return { layout, options, invalid: false };
+    } catch {
+      /* fall back to a known configuration */
+    }
+  }
+  return { layout, options: startingOptions, invalid: raw !== null };
+}
+export function playgroundPath(track: string, options: PresentationOptions) {
+  return (
+    "/playground?" +
+    new URLSearchParams({ track, options: JSON.stringify(options) })
+  );
+}
+const samples = new Map(
+  layouts.map((track) => {
+    const snapshot = sampleSnapshot(track.design);
+    return [
+      track.design,
+      { ...snapshot, snapshotId: getViewerSnapshotId(snapshot) },
+    ] as const;
+  })
+);
+export function cmsRecord(
+  track: (typeof layouts)[number],
+  options: PresentationOptions,
+  pin: boolean
+) {
+  const snapshot = samples.get(track.design)!;
+  const { snapshotId } = snapshot;
+  const record = parsePresentation({
+    version: 1,
+    source: pin
+      ? { type: "snapshot", snapshotId }
+      : { type: "project", projectId: track.id },
+    options,
+  });
+  return { record, snapshot, track };
+}
+// A sample edit replaces the obstacles without changing the saved CMS record.
+export function eventSnapshot(
+  saved: ReturnType<typeof cmsRecord>,
+  changed: boolean
+) {
+  if (!changed || saved.record.source.type === "snapshot")
+    return saved.snapshot;
+  const replacement = layouts.find((layout) => layout.id !== saved.track.id)!;
+  return samples.get(replacement.design)!;
+}
+export function snippets(options: PresentationOptions) {
+  const json = JSON.stringify(options, null, 2);
+  const imports =
+    'import { mountTrack } from "@trackdraw/viewer";\nimport "@trackdraw/viewer/static/trackdraw-viewer.css";';
+  const config = JSON.stringify(
+    { source: "./track.snapshot.json", ...options },
+    null,
+    2
+  );
+  return {
+    JavaScript:
+      imports +
+      '\n\n// <div id="track" style="height: 480px"></div>\nconst viewer = await mountTrack("#track", ' +
+      config +
+      ");\n\n// On removal, call viewer.destroy()",
+    React:
+      'import { useEffect, useRef } from "react";\n' +
+      imports +
+      "\n\nexport default function Track() {\n  const host = useRef(null);\n  useEffect(() => {\n    const abort = new AbortController();\n    const pending = mountTrack(host.current, {\n      signal: abort.signal,\n      ..." +
+      config.replaceAll("\n", "\n      ") +
+      "\n    }).catch(error => {\n      if (!abort.signal.aborted) console.error(error);\n    });\n    return () => {\n      abort.abort();\n      pending.then(viewer => viewer?.destroy());\n    };\n  }, []);\n  return <div ref={host} style={{height: 480}} />;\n}",
+    HTML:
+      '<!-- Serve the two files from @trackdraw/viewer/dist/static alongside this page. -->\n<link rel="stylesheet" href="./trackdraw-viewer.css">\n<div id="track" style="height: 480px"></div>\n<script src="./trackdraw-viewer.global.js"></script>\n<script type="module">\n  const viewer = await TrackDrawViewer.mountTrack("#track", ' +
+      config.replaceAll("<", "\\u003c").replaceAll("\n", "\n  ") +
+      ");\n</script>",
+    JSON: json,
+  };
+}

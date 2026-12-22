@@ -16,6 +16,7 @@ export function DemoNavigation({
   label,
   links,
   badge,
+  breakpoint = 768,
 }: {
   label: string;
   links: {
@@ -25,16 +26,17 @@ export function DemoNavigation({
     current?: boolean;
   }[];
   badge?: ReactNode;
+  breakpoint?: number;
 }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 768px)");
+    const mobile = window.matchMedia(`(max-width: ${breakpoint}px)`);
     const onResize = () => {
       if (!mobile.matches) setOpen(false);
     };
     mobile.addEventListener("change", onResize);
     return () => mobile.removeEventListener("change", onResize);
-  }, []);
+  }, [breakpoint]);
   const linkElements = (mobile: boolean) =>
     links.map((link) => {
       const anchor = (
