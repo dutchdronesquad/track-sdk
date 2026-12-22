@@ -126,3 +126,25 @@ export function snippets(options: PresentationOptions) {
     JSON: json,
   };
 }
+
+// Keep the npm starter independent of preview-only flight controls.
+const starterTrack = layouts[0];
+const starterOptions = {
+  initialView: "3d",
+  scene3D: "daylight",
+  show3DAxes: false,
+} as const;
+const interactiveOptions = {
+  ...starterOptions,
+  showCameraControls: true,
+  flyThrough: { showControls: true, loop: false },
+};
+export const quickStart = {
+  track: starterTrack,
+  preview: {
+    source: sampleSnapshot(starterTrack.design),
+    ...interactiveOptions,
+  },
+  playground: playgroundPath(starterTrack.id, interactiveOptions),
+  code: snippets({ ...starterOptions, camera3D: wideCamera }).JavaScript,
+};

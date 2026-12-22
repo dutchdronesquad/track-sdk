@@ -7,11 +7,27 @@ import {
   layouts,
   playgroundPath,
   readPlayground,
+  quickStart,
   snippets,
   startingOptions,
 } from "../../demo/portal-model";
 
 describe("developer portal", () => {
+  it("opens the live example in Playground and keeps preview controls out of the npm starter", () => {
+    const { preview, playground, track, code } = quickStart;
+    const { source, ...options } = preview;
+    const state = readPlayground(
+      new URL(playground, "https://example.org").search
+    );
+    expect(state.invalid).toBe(false);
+    expect(state.layout).toBe(track);
+    expect(state.options).toEqual(options);
+    expect(source.design.title).toBe(track.design.title);
+    expect(options.flyThrough.showControls).toBe(true);
+    expect(code).toContain("trackdraw-viewer.css");
+    expect(code).toContain("./track.snapshot.json");
+    expect(code).not.toMatch(/flyThrough|showCameraControls/);
+  });
   it("round-trips the chosen layout and settings without reviving disabled playback", () => {
     const options = {
       ...startingOptions,

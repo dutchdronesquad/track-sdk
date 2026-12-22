@@ -57,9 +57,9 @@ export function Develop() {
             links={[
               { href: "/", label: "Developers" },
               { href: "/playground", label: "Playground" },
-              { href: "/explorer", label: "API explorer" },
-              { href: "/cms", label: "CMS demo" },
-              { href: "/scenarios", label: "Scenario tools ↗" },
+
+              { href: "/cms", label: "Integrations" },
+              { href: "/docs", label: "Docs" },
               {
                 href: "https://github.com/dutchdronesquad/track-sdk",
                 label: "GitHub ↗",
@@ -298,9 +298,9 @@ try {
             <div className="recipe-next">
               <h3>Bring your own track</h3>
               <p>
-                Export a viewer snapshot or .tdviewer.zip from TrackDraw. Use
-                the <a href="/scenarios">scenario tools</a> to check it locally
-                before integrating. Keep API credentials on your server.
+                Export a viewer snapshot or .tdviewer.zip from TrackDraw. Test
+                it locally before integrating. Keep API credentials on your
+                server.
               </p>
               <details>
                 <summary>Load an offline archive</summary>

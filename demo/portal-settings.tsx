@@ -38,7 +38,9 @@ export function LayoutPicker({
 }
 export function useNarrow() {
   const [narrow, set] = useState(
-    () => matchMedia("(max-width: 800px)").matches
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 800px)").matches
   );
   useEffect(() => {
     const query = matchMedia("(max-width: 800px)");
