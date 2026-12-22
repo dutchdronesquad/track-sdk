@@ -11,6 +11,11 @@ import { useTexture } from "@react-three/drei";
 import { getBarrierVisualSpec } from "../../lib/track/elements/visual";
 import type { AssetResolver } from "@trackdraw/schema/assets/asset-url";
 import type { BarrierShape } from "../../types";
+import { ObstacleModel3D } from "./ObstacleModel3D";
+import {
+  createBannerModel,
+  getFootedPostProfile,
+} from "../../lib/track/obstacle-models";
 
 function parseColor(hex: string): THREE.Color {
   return new THREE.Color(hex);
@@ -171,37 +176,17 @@ function BannerBarrier3DPlain({
   shape: BarrierShape;
   selected: boolean;
 }) {
-  const color = useMemo(
-    () => parseColor(shape.color ?? "#ec4899"),
-    [shape.color]
+  const { width, height, color = "#ec4899" } = shape;
+  const model = useMemo(
+    () => createBannerModel({ width, height, color }),
+    [width, height, color]
   );
-  const w = shape.width;
-  const h = shape.height;
-  const thick = 0.04;
-
   return (
     <group
       position={[shape.x, 0, shape.y]}
       rotation={[0, (-shape.rotation * Math.PI) / 180, 0]}
     >
-      <mesh position={[0, h / 2, 0]}>
-        <boxGeometry args={[w, h, thick]} />
-        {barrierMaterial({ color, selected, opacity: 0.82, transparent: true })}
-      </mesh>
-      <mesh position={[-w / 2, h / 2, 0]}>
-        <cylinderGeometry args={[0.04, 0.04, h, 8]} />
-        {barrierMaterial({
-          color: new THREE.Color("#94a3b8"),
-          selected: false,
-        })}
-      </mesh>
-      <mesh position={[w / 2, h / 2, 0]}>
-        <cylinderGeometry args={[0.04, 0.04, h, 8]} />
-        {barrierMaterial({
-          color: new THREE.Color("#94a3b8"),
-          selected: false,
-        })}
-      </mesh>
+      <ObstacleModel3D model={model} selected={selected} />
     </group>
   );
 }
@@ -363,6 +348,7 @@ function NetBarrier3D({
   );
   const w = shape.width;
   const h = shape.height;
+  const postProfile = useMemo(() => getFootedPostProfile(h + 0.05), [h]);
 
   const { hWires, vWires } = useMemo(() => {
     const cols = Math.max(2, Math.round(w / NET_CELL_H));
@@ -422,13 +408,13 @@ function NetBarrier3D({
         </mesh>
       ))}
       {/* Left post */}
-      <mesh position={[-w / 2, h / 2, 0]}>
-        <cylinderGeometry args={[0.05, 0.05, h + 0.1, 8]} />
+      <mesh position={[-w / 2, 0, 0]}>
+        <latheGeometry args={[postProfile, 20]} />
         {postMat}
       </mesh>
       {/* Right post */}
-      <mesh position={[w / 2, h / 2, 0]}>
-        <cylinderGeometry args={[0.05, 0.05, h + 0.1, 8]} />
+      <mesh position={[w / 2, 0, 0]}>
+        <latheGeometry args={[postProfile, 20]} />
         {postMat}
       </mesh>
       {/* Top rail */}
