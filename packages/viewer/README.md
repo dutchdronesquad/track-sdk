@@ -225,3 +225,7 @@ button.onclick = () => {
 - Each listener receives a read-only `ViewerState` snapshot with effective `view`, `available3D`, selected `scene` (including auto), `cameraReady`, `cameraMode`, `flightAvailable`, normalized `progress` and `durationSeconds`. Camera modes are orbit, rotate, top, flight and paused. Progress resets when leaving flight. Continuous playback reports about ten times per second at most.
 - Subscribe to `statechange`, `viewchange`, `scenechange`, `camerachange`, `flightstart`, `flightpause`, `flightresume`, `flightprogress`, `flightstop` or `flightend`. Camera events report mode changes. Natural completion emits `flightend` and interruption emits `flightstop`. Both built-in and custom controls feed the same events.
 - Call `unsubscribe()` to remove a listener. Subscriptions belong to one viewer, survive `setSource()` and are released by `destroy()`.
+
+## Event CMS
+
+Validate a versioned CMS record with `@trackdraw/schema/presentation`. The [CMS guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/cms.md) shows how to use `@trackdraw/viewer/server` to browse projects and serve live or pinned tracks without exposing credentials.

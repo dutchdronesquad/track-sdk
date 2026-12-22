@@ -75,9 +75,9 @@ test("standalone entries bundle their runtime, including lazy 3D imports", () =>
   }
 });
 
-test("snapshot and asset subpaths do not pull in the renderer", () => {
+test("server, snapshot and asset subpaths do not pull in the renderer", () => {
   for (const [name, entry] of Object.entries(pkg.exports)) {
-    if (!/^\.\/(snapshot|assets)\//.test(name)) continue;
+    if (name !== "./server" && !/^\.\/(snapshot|assets)\//.test(name)) continue;
     const result = graph(entry.import);
     assert.ok(
       [...result.external].every((name) =>
@@ -155,6 +155,11 @@ test("packed package installs and typechecks in a host without React", () => {
       declare const design: ViewerDesign;
       const options: TrackDrawViewerOptions = { design, theme: "dark", camera3D: { position: [1, 2, 3], target: [0, 1, 0] }, gateBackColors: { gate: "#112233" } };
       const viewer = createTrackDrawViewer(document.createElement("div"), options);
+      import {createTrackDrawClient,resolvePresentation} from "@trackdraw/viewer/server";
+      import {parsePresentation} from "@trackdraw/schema/presentation";
+      const client=createTrackDrawClient({apiKey:"example"});
+      const presentation=parsePresentation({version:1,source:{type:"project",projectId:"abc"}});
+      await mountTrack("#cms",await resolvePresentation(presentation,{project:client.projects.viewerSnapshot}));
       const mountOptions: Parameters<typeof mount>[1] = options;
       viewer.update(mountOptions);
       viewer.camera.setView("top"); viewer.flight.seek(0.4); viewer.on("flightprogress", state => state.progress)();
@@ -189,6 +194,8 @@ test("packed package installs and typechecks in a host without React", () => {
         "-e",
         `
       import { createTrackDrawViewer } from '@trackdraw/viewer';
+      import {createTrackDrawClient} from '@trackdraw/viewer/server';
+      if(typeof createTrackDrawClient({apiKey:"test"}).projects.list!=="function") throw Error("Missing client");
       import { CURRENT_REQUIRED_VIEWER } from '@trackdraw/viewer/snapshot/version';
       if (typeof createTrackDrawViewer !== 'function' || !CURRENT_REQUIRED_VIEWER.schema) throw Error('Invalid exports');
     `,

@@ -29,3 +29,7 @@ Gym benches and vaulting boxes use native `gymbench` and `vaultingbox` shapes wi
 Root exports and `snapshot/{types,schema,version,api,identity,archive}`, `assets/{manifest,texture-paths,asset-url}`, and `shape-types` subpaths are available. `getRequiredViewer` reports each shape kind and catalog organization actually used; it does not intersect requirements with one renderer's support list. The schema version and original renderer floor remain unchanged, independently of npm package versions.
 
 See the repository's [integration guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/integration.md), [migration guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/schema-migration.md), and [publishing guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/publishing.md). This package and `@trackdraw/viewer` share a release version; schema publishes first.
+
+## Presentation settings
+
+Use `parsePresentation` or `presentationSchema.safeParse` from `@trackdraw/schema/presentation` to validate version 1 CMS records independently of the track design. See the [event CMS guide](https://github.com/dutchdronesquad/track-viewer/blob/main/docs/cms.md) for live project and pinned snapshot examples.
