@@ -3,10 +3,8 @@ import { useHydrated } from "@tanstack/react-router";
 import { Snippet } from "./guide-code";
 import { HeaderIcon } from "./header-icon";
 import { ReferenceTable } from "./reference-table";
-import { FileDown, Check } from "lucide-react";
-import { github } from "./portal-shell";
-import { Code } from "./portal-viewer";
-import { Comparison, Next } from "./viewer-guides";
+import { Check } from "lucide-react";
+import { LocalTrack } from "./track-guides";
 import { downloadFile } from "./examples";
 import { harbourArchive } from "./archive-sample";
 import { checkFile, checkJson } from "./track-check";
@@ -30,7 +28,7 @@ function Downloads({ onOpen }: { onOpen?: () => void }) {
     }
   }
   return (
-    <div className={both ? "snapshot-actions" : "lab-actions"}>
+    <div className="snapshot-actions">
       {both && (
         <button
           disabled={!ready}
@@ -47,12 +45,8 @@ function Downloads({ onOpen }: { onOpen?: () => void }) {
           Download sample .json
         </button>
       )}
-      <button
-        className={both ? undefined : "lab-button"}
-        disabled={!ready}
-        onClick={archive}
-      >
-        {both ? <HeaderIcon name="file" size={16} /> : <FileDown size={16} />}
+      <button disabled={!ready} onClick={archive}>
+        <HeaderIcon name="file" size={16} />
         {both ? "Download sample .zip" : "Download sample .tdviewer.zip"}
       </button>
       {both && (
@@ -253,61 +247,14 @@ for (const shape of design.shapes) console.log(shape.kind, shape.id);`}
     </>
   );
 }
-export function Archives() {
-  return (
-    <>
-      <Downloads />
-      <p>
-        The fictional Harbour Loop ZIP adds a hurdle with a striped texture to
-        the <a href="/docs/snapshots">JSON sample</a>.
-      </p>
-      <h2 id="show">Show an archive</h2>
-      <p>
-        Use the <a href="/docs/quick-start">Quick start</a> container and
-        stylesheet. Pass a file from a file picker instead of the URL to avoid
-        even a local download.
-      </p>
-      <Code
-        value={`import { mountTrack } from "@trackdraw/viewer";
+const archiveModule = `import { mountTrack } from "@trackdraw/viewer";
 
 export async function showTrack(source = "./harbour.tdviewer.zip") {
   const viewer = await mountTrack("#track", { source });
   return () => viewer.destroy();
-}`}
-      />
-      <p>
-        Call the returned cleanup function when removing the page. The viewer
-        frees its temporary texture URLs.
-      </p>
-      <h2 id="offline">What works without internet</h2>
-      <Comparison
-        headers={["Part", "Where it is", "What to do"]}
-        rows={[
-          ["Track", "snapshot.json in the ZIP", "Keep the archive intact"],
-          ["Textures", "assets/ in the ZIP", "No artwork server needed"],
-          ["Viewer and CSS", "npm package", "Bundle and serve locally"],
-          [
-            "Page and scripts",
-            "Your host",
-            "Serve locally or cache for offline use",
-          ],
-        ]}
-      />
-      <p>
-        Test from a cold start with internet disabled. Include all JS chunks,
-        fonts and other page assets. A CDN, a remote track URL and live project
-        requests still need a connection. Local files work without a TrackDraw
-        login.
-      </p>
-      <h2 id="make">Make or read one</h2>
-      <p>
-        With the same 1.3.0 packages, pass an exported snapshot and a function
-        that returns approved texture bytes as a Uint8Array. Schema never
-        fetches them for you. It updates hashes and the snapshot ID when
-        capturing current artwork.
-      </p>
-      <Code
-        value={`import {
+}
+
+import {
   createViewerArchiveWithCurrentAssets,
   readViewerArchive,
   createViewerArchiveAssets
@@ -338,33 +285,75 @@ export function preview(container, bytes) {
     assets.dispose();
     throw error;
   }
-}`}
+}`;
+const inArchive = (
+  <span className="in-archive">
+    <HeaderIcon name="check" size={16} />
+    In the archive
+  </span>
+);
+export function Archives() {
+  return (
+    <>
+      <Downloads />
+      <h2 id="show">Show an archive</h2>
+      <Snippet
+        code={`await mountTrack("#track", { source: "/final.tdviewer.zip" });
+
+// Or a file the visitor picked
+input.onchange = () => viewer.setSource(input.files[0]);`}
       />
-      <p>
-        Use <code>preview</code> for manual control. Keep the object URLs alive
-        until the viewer is destroyed. For permanent hosting, serve verified
-        files under a local <code>assetsBaseUrl</code>. See the{" "}
-        <a
-          href={
-            github + "/blob/main/docs/integration.md#offline-track-archives"
-          }
-        >
-          integration guide
-        </a>
-        .
-      </p>
-      <h2 id="missing">When a texture is missing</h2>
-      <p>
-        A missing or corrupt texture invalidates the archive. Keep the previous
-        track and export a complete ZIP again. A plain snapshot normally loads
-        catalog artwork from assets.trackdraw.app. If it cannot load, the
-        obstacle can appear without the texture.
-      </p>
-      <Next
-        hint="Check your archive before the event."
-        href="/docs/snapshots#check"
-        label="Check a file"
-      />
+      <p>The viewer frees the textures when you call destroy().</p>
+      <section>
+        <h2 id="offline">What works without internet</h2>
+        <ReferenceTable
+          id="offline-table"
+          headers={["Part", "Where it is", "What to do"]}
+          rows={[
+            [<strong key="track">Track</strong>, inArchive, "Nothing"],
+            [<strong key="textures">Textures</strong>, inArchive, "Nothing"],
+            [
+              <strong key="script">Viewer script and stylesheet</strong>,
+              "In the npm package",
+              "Serve them from your own site",
+            ],
+            [
+              <strong key="page">Your page</strong>,
+              "On your server or laptop",
+              "Open it once before you leave",
+            ],
+          ]}
+        />
+      </section>
+      <section>
+        <h2 id="make">Make or read one</h2>
+        <p>The schema package does this in Node.js and in the browser.</p>
+        <Snippet
+          heading="archive.ts"
+          code={archiveModule}
+          display={`import {
+  createViewerArchiveWithCurrentAssets,
+  readViewerArchive,
+} from "@trackdraw/schema";
+
+// You decide where the textures come from. Nothing is fetched for you.
+const bytes = await createViewerArchiveWithCurrentAssets(
+  snapshot,
+  async (asset) => new Uint8Array(await readFile(\`./textures\${asset.path}\`))
+);
+
+const { snapshot: copy, assets } = readViewerArchive(bytes);`}
+        />
+      </section>
+      <section>
+        <h2 id="missing">When a texture is missing</h2>
+        <p>
+          An incomplete archive is refused as a whole. The error names the
+          missing file. With a plain snapshot the obstacle is still drawn, in
+          one colour.
+        </p>
+      </section>
+      <LocalTrack hint="Check your archive before the event. It stays in your browser." />
     </>
   );
 }

@@ -39,8 +39,6 @@ export async function checkDataGuides(browser, base) {
     });
   });
   const button = (name) => page.getByRole("button", { name, exact: true });
-  const examples = () =>
-    page.locator("article .lab-code code").allTextContents();
   async function download(ext) {
     const event = page.waitForEvent("download");
     await button("Download sample ." + ext).click();
@@ -95,7 +93,37 @@ export async function checkDataGuides(browser, base) {
     delete files[asset];
     await upload("missing.zip", Buffer.from(zipSync(files)), "listed textures");
     await page.goto(base + "/docs/archives");
-    const [mount, archive] = await examples();
+    const sample = await download("tdviewer.zip");
+    const picker = page.waitForEvent("filechooser");
+    await button("Open your own file").click();
+    await (
+      await picker
+    ).setFiles({
+      name: "harbour.tdviewer.zip",
+      buffer: sample,
+      mimeType: "application/zip",
+    });
+    await page.locator(".local-track canvas:visible").first().waitFor();
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      )
+    );
+    await page
+      .locator(".local-track")
+      .getByRole("button", { name: "Close" })
+      .click();
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.archiveSource = text;
+          },
+        },
+      })
+    );
+    await button("Copy").click();
+    const archive = await page.evaluate(() => window.archiveSource);
     // Bundle the exact examples against the published pair. Only our local host is reachable.
     const result = await build({
       stdin: {
@@ -106,7 +134,6 @@ export async function checkDataGuides(browser, base) {
  ${read.slice(read.indexOf("\n"))}
  return design;
  }
- ${mount}
  ${archive}
  window.demo={readTrack,showTrack,pack,preview,readViewerArchive,assertViewerSnapshotSupported};`,
         resolveDir: resolve("node_modules/.starter-test"),

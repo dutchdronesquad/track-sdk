@@ -101,13 +101,17 @@ function LoadStates() {
     </div>
   );
 }
-function LocalTrack() {
+export function LocalTrack({
+  hint = "Test with a track of your own. It stays in your browser.",
+}: {
+  hint?: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   return (
     <>
       <div className="track-action">
-        Test with a track of your own. It stays in your browser.
+        {hint}
         <input
           ref={input}
           hidden

@@ -1,4 +1,3 @@
-.backend-flow,
 .revision-lines > div {
   display: grid;
   align-items: center;
@@ -7,22 +6,6 @@
   font-size: 14px;
   margin: 26px 0;
 }
-.backend-flow {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5%;
-  background: linear-gradient(var(--td-link), var(--td-link)) center/100% 2px
-    no-repeat;
-}
-.backend-flow > div {
-  padding: 20px 4px;
-  background: var(--td-surface);
-  border: 1px solid var(--td-border);
-  border-radius: 12px;
-}
-.backend-flow > div:nth-child(2) {
-  border-color: var(--td-link);
-}
-.backend-flow strong,
 .revision-lines strong {
   display: block;
   color: var(--td-text);
@@ -79,14 +62,6 @@
   margin-right: 8px;
 }
 @media (max-width: 600px) {
-  .backend-flow {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    background-size: 2px 100%;
-  }
-  .backend-flow > div {
-    padding: 9px;
-  }
   .revision-lines > div {
     font-size: 12px;
   }
@@ -100,4 +75,77 @@
 }
 .backend-code {
   margin-block: 18px;
+}
+.backend-flow {
+  display: flex;
+}
+.backend-flow > div {
+  flex: 1;
+  padding: 18px;
+  border: 1px solid var(--td-border);
+  border-radius: 12px;
+  background: var(--td-surface);
+}
+.backend-flow > div:nth-child(3) {
+  border-color: var(--td-link);
+}
+.backend-flow > span {
+  align-self: center;
+  width: 34px;
+  height: 2px;
+  background: var(--td-link);
+  opacity: 0.6;
+}
+.backend-flow h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+.backend-flow p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--td-text-muted);
+}
+.backend-guide section {
+  margin-top: 42px;
+}
+.backend-guide h2 {
+  margin: 0;
+}
+.backend-guide section p {
+  margin: 6px 0 14px;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--td-text-muted);
+}
+.backend-guide section p code {
+  font-size: 15px;
+}
+.backend-guide .backend-code {
+  margin: 14px 0 12px;
+}
+#backend-errors [role="row"] {
+  grid-template-columns: 90px 1fr 1fr;
+}
+.backend-guide .track-action {
+  margin-top: 34px;
+  gap: 0;
+}
+@media (max-width: 720px) {
+  .backend-flow {
+    flex-direction: column;
+  }
+  .backend-flow > span {
+    width: 2px;
+    height: 18px;
+  }
+  .backend-guide .track-action {
+    gap: 16px;
+  }
+  .backend-guide .example-code > div {
+    flex-wrap: wrap;
+  }
 }
