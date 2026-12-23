@@ -186,7 +186,7 @@ export function Portal({
   }, [page]);
   return (
     <SearchProvider>
-      <div className="portal">
+      <div className={page === "/" ? "portal portal-home" : "portal"}>
         <Header
           page={
             page === "/cms" || page.startsWith("/integrations/")

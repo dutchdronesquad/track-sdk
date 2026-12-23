@@ -3,6 +3,7 @@ import {
   type PresentationOptions,
 } from "@trackdraw/schema/presentation";
 import { getViewerSnapshotId } from "@trackdraw/schema/snapshot/identity";
+import { projects } from "./race-event/model";
 import { eventTracks, recipes, sampleSnapshot } from "./examples";
 
 export const layouts = [
@@ -16,6 +17,11 @@ export const layouts = [
     name: "Technical final",
     design: { ...eventTracks[1].design, title: "Technical final" },
   },
+  ...projects.slice(0, 2).map(({ id, title, snapshot }) => ({
+    id,
+    name: title,
+    design: snapshot.design,
+  })),
 ];
 export const wideCamera: PresentationOptions["camera3D"] = {
   position: [15, 43, 61],

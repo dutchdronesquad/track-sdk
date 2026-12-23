@@ -1,3 +1,4 @@
+import { checkHomeLayout } from "./home-layout.browser.mjs";
 import { checkDataGuides } from "./data-guides.browser.mjs";
 import { controlExamples, checkToolbar } from "./control-guides.browser.mjs";
 import { guideExamples } from "./viewer-guides.browser.mjs";
@@ -124,8 +125,15 @@ try {
   assert.equal(await page.locator("h2:target").textContent(), "getState()");
   await page.goto(base + "/docs?from=old#snapshot");
   await page.waitForURL(base + "/docs/quick-start?from=old#snapshot");
+  assert.equal(
+    await page
+      .locator(".portal-nav")
+      .evaluate((el) => getComputedStyle(el).borderBottomWidth),
+    "1px"
+  );
   await page.goto(base + "/");
   await page.locator(".live-demo canvas:visible").first().waitFor();
+  await checkHomeLayout(page);
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth),
     390
@@ -156,9 +164,9 @@ try {
     }
   } else if (process.env.CI)
     assert.fail("Install the published Quick start viewer first");
-  await click("Sports hall");
+  await click("Hall");
   await page.locator(".live-demo code").filter({ hasText: "hall" }).waitFor();
-  await click("Fly the lap");
+  await click("Fly the lap (preview)");
   await click("Stop flight");
   const eventExample = await checkRace(page, base);
   await page.goto(base + "/explorer");

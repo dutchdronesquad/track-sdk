@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Play, Square } from "lucide-react";
+import { projects } from "./race-event/model";
 import { playgroundPath, quickStart, wideCamera } from "./portal-model";
 import { useNarrow } from "./portal-settings";
 import { CopyButton, Screen, useViewer } from "./portal-viewer";
 import "./home.css";
 
-const { preview, starter, playground, track } = quickStart;
+const { preview, starter, playground } = quickStart;
 const routes = [
   [playground, "Show a track", "Pick a scene and copy the code for your site."],
   [
@@ -29,7 +30,7 @@ const examples = [
     "race",
     "/integrations/race-event",
     "Race event website",
-    "Switch between qualifying and the final on a race page.",
+    "Schedule, qualifying and final, with the track the organiser published.",
   ],
   [
     "article",
@@ -41,7 +42,7 @@ const examples = [
     "screen",
     "/develop?recipe=flight",
     "Event screen",
-    "Fly laps between heats.",
+    "Flies laps by itself between heats.",
   ],
 ];
 
@@ -49,7 +50,13 @@ function Starter() {
   const [format, setFormat] = useState<"JavaScript" | "React" | "HTML">(
     "JavaScript"
   );
-  const code = starter[format];
+  const code =
+    format === "JavaScript"
+      ? starter.JavaScript.replace(/"(source|initialView)":/g, "$1:").replace(
+          '"3d"\n',
+          '"3d",\n'
+        )
+      : starter[format];
   return (
     <div className="starter">
       <div>
@@ -67,14 +74,35 @@ function Starter() {
       <pre>
         <code>
           {code
-            .split(/("[^"]*"|\b(?:import|from|const|await|function|return)\b)/g)
+            .split(
+              /("[^"]*"|\b(?:import|from|const|await|function|return|source|initialView)\b)/g
+            )
             .map((token, i) =>
               i % 2 ? (
                 <span
                   key={i}
-                  className={token.startsWith('"') ? "literal" : "keyword"}
+                  className={
+                    token.startsWith('"')
+                      ? "literal"
+                      : token === "source" || token === "initialView"
+                        ? "property"
+                        : token === "from" && format === "JavaScript"
+                          ? "keyword wrap-import"
+                          : "keyword"
+                  }
                 >
-                  {token}
+                  {token ===
+                    '"@trackdraw/viewer/static/trackdraw-viewer.css"' &&
+                  format === "JavaScript" ? (
+                    <>
+                      {token.slice(0, token.lastIndexOf("/") + 1)}
+                      <span className="wrap-import">
+                        {token.slice(token.lastIndexOf("/") + 1)}
+                      </span>
+                    </>
+                  ) : (
+                    token
+                  )}
                 </span>
               ) : (
                 token
@@ -86,8 +114,8 @@ function Starter() {
   );
 }
 const phoneCamera: typeof wideCamera = {
-  position: [17, 53, 72],
-  target: [25, 0, 21],
+  position: [23, 41, 54],
+  target: [23, 0, 16],
 };
 const choices = [
   ["daylight", "Daylight"],
@@ -95,26 +123,55 @@ const choices = [
   ["alkmaar", "Alkmaar"],
   ["grid", "Grid"],
 ] as const;
+function subscribeTheme(notify: () => void) {
+  const media = matchMedia("(prefers-color-scheme: dark)");
+  const observer = new MutationObserver(notify);
+  observer.observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  });
+  media.addEventListener("change", notify);
+  return () => {
+    observer.disconnect();
+    media.removeEventListener("change", notify);
+  };
+}
 function LiveDemo() {
+  const dark = useSyncExternalStore(
+    subscribeTheme,
+    () => getComputedStyle(document.documentElement).colorScheme === "dark",
+    () => false
+  );
+  const [selected, select] = useState<(typeof choices)[number][0]>();
+  const scene = selected ?? (dark ? "hall" : "daylight");
   const narrow = useNarrow();
+  const track = projects[narrow ? 0 : 1];
   const options = useMemo(
     () => ({
       ...preview,
-      camera3D: narrow ? phoneCamera : wideCamera,
+      source: track.snapshot,
+      scene3D: scene,
+
+      camera3D: narrow
+        ? phoneCamera
+        : ({
+            position: [23, 29, 45],
+            target: [23, 0, 16],
+          } as typeof wideCamera),
       showViewControls: false,
       showCameraControls: false,
       flyThrough: { ...preview.flyThrough, showControls: false },
     }),
-    [narrow]
+    [narrow, track, scene]
   );
   const { state, host, error, handle } = useViewer(options);
-  const scene = state?.scene ?? preview.scene3D;
+
   const view = state?.view ?? preview.initialView;
   const flying =
     state?.cameraMode === "flight" || state?.cameraMode === "paused";
   const { source: _source, ...settings } = preview;
   const href = playgroundPath(track.id, {
     ...settings,
+    camera3D: options.camera3D,
     scene3D: scene,
     initialView: view,
   });
@@ -132,13 +189,20 @@ function LiveDemo() {
               key={value}
               aria-pressed={value === scene}
               disabled={!state?.cameraReady || view === "2d" || flying}
-              onClick={() => handle.current?.update({ scene3D: value })}
+              onClick={() => select(value)}
             >
-              {name}
+              {name === "Sports hall" ? (
+                <>
+                  <span className="scene-prefix">Sports hall</span>
+                  <span className="mobile-preview">Hall</span>
+                </>
+              ) : (
+                name
+              )}
             </button>
           ))}
         </div>
-        <div className="lab-tabs">
+        <div className="lab-tabs view-tabs" data-view={view}>
           {(["3d", "2d"] as const).map((value) => (
             <button
               key={value}
@@ -171,8 +235,8 @@ function LiveDemo() {
             </>
           ) : (
             <>
-              <Play size={14} />
-              Fly the lap
+              <Play size={15} fill="currentColor" />
+              Fly the lap<span className="mobile-preview"> (preview)</span>
             </>
           )}
         </button>
@@ -180,7 +244,8 @@ function LiveDemo() {
           Preview
         </a>
         <code>
-          {view === "2d" ? 'initialView: "2d"' : `scene3D: "${scene}"`}
+          <span>{view === "2d" ? "initialView" : "scene3D"}</span>
+          {`: "${view === "2d" ? "2d" : scene}",`}
         </code>
       </div>
     </section>
@@ -236,6 +301,9 @@ export function Home() {
             </a>
           ))}
         </div>
+        <a className="lab-button all-examples" href="/develop">
+          All examples
+        </a>
       </section>
     </>
   );
