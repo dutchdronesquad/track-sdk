@@ -70,11 +70,11 @@ function Theme() {
   return (
     <button className="theme-toggle" onClick={toggle}>
       <span>
-        <Moon size={18} aria-hidden />
+        <Moon size={21} aria-hidden />
         <span>Dark theme</span>
       </span>
       <span>
-        <Sun size={18} aria-hidden />
+        <Sun size={21} aria-hidden />
         <span>Light theme</span>
       </span>
     </button>
@@ -121,7 +121,7 @@ function Header({ page }: { page: string }) {
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button className="menu-toggle" aria-label="Open navigation">
-              <Menu size={21} />
+              <Menu size={25} />
             </button>
           </SheetTrigger>
           <SheetContent
