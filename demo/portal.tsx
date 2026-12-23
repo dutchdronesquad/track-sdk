@@ -5,7 +5,6 @@ import { Backend, LivePinned, RestApi } from "./backend-guides";
 import { CustomControls, Methods, Events } from "./control-guides";
 import {
   Configuration,
-  Frameworks,
   Scenes,
   LoadingTracks,
   Transparent,
@@ -13,84 +12,13 @@ import {
 import { useEffect, useState } from "react";
 import { guides, pages, guideUrl, type Guide } from "./guides";
 import { Portal } from "./portal-shell";
-import { ChevronDown, ChevronRight, Download } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { quickStart } from "./portal-model";
-import { downloadSample } from "./examples";
-import { Code } from "./portal-viewer";
-const { track, playground, code } = quickStart;
-function Sample() {
-  return (
-    <button className="lab-button" onClick={() => downloadSample(track.design)}>
-      <Download size={16} />
-      Download sample JSON
-    </button>
-  );
-}
-function Heading({ page, index }: { page: Guide; index: number }) {
-  const [id, label] = guides[page].sections[index];
-  return (
-    <h2 id={id}>
-      {page === "quick-start" && <span>{index + 1}</span>}
-      {label}
-    </h2>
-  );
-}
-function QuickStart() {
-  return (
-    <div className="quick-start">
-      <section className="steps">
-        <Heading page="quick-start" index={0} />
-        <p>
-          In an empty folder with Node.js 24 and npm, install the viewer and a
-          local development server.
-        </p>
-        <Code
-          value={
-            "npm init -y\nnpm install @trackdraw/viewer@1.3.0\nnpm install -D vite@8"
-          }
-        />
-        <Heading page="quick-start" index={1} />
-        <p>
-          Save <code>track.snapshot.json</code> in the project folder. Next to
-          it, create <code>index.html</code> with a height for the viewer.
-        </p>
-        <Sample />
-        <Code
-          value={
-            '<!doctype html>\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>My track</title>\n<div id="track" style="height: 480px"></div>\n<script type="module" src="./main.js"></script>'
-          }
-        />
-        <Heading page="quick-start" index={2} />
-        <p>
-          Create <code>main.js</code> in the same folder. Import the viewer
-          stylesheet so the controls render correctly.
-        </p>
-        <Code value={code} />
-        <Heading page="quick-start" index={3} />
-        <Code value="npx vite" />
-        <p>
-          Open the local URL printed by Vite. You should see the flight circuit.
-          Try the 2D switch, or{" "}
-          <a href={playground}>customise the scene in the playground</a>.
-        </p>
-      </section>
-      <div className="quick-result">
-        <h3>Example viewer</h3>
-        <div className="quick-picture">
-          <img src={sampleTrack} alt="Sample track in the 3D viewer" />
-        </div>
-        <p>
-          Nothing there? Check that the file opens in your browser and that the
-          element has a height.
-        </p>
-        <a href="/docs/troubleshooting">More causes</a>
-        <h3>Next</h3>
-        <a href={playground}>Change it in the Playground</a>
-        <a href="/docs/frameworks">Use it in React, Vue or Svelte</a>
-        <a href="/docs/loading-tracks">Fetch tracks from your server</a>
-      </div>
-    </div>
-  );
+import { QuickStart, Frameworks } from "./start-guides";
+const { playground } = quickStart;
+function Heading({ index }: { index: number }) {
+  const [id, label] = guides.overview.sections[index];
+  return <h2 id={id}>{label}</h2>;
 }
 const legacy: Record<string, Guide> = {
   install: "quick-start",
@@ -136,7 +64,7 @@ function Overview() {
           <img src={sampleTrack} alt="" />
         </div>
       </div>
-      <Heading page="overview" index={2} />
+      <Heading index={2} />
       <div className="lab-actions">
         {["javascript", "react", "vue", "svelte", "html"].map((id) => (
           <a key={id} className="lab-button" href={"/docs/frameworks#" + id}>
@@ -144,7 +72,7 @@ function Overview() {
           </a>
         ))}
       </div>
-      <Heading page="overview" index={0} />
+      <Heading index={0} />
       <div className="docs-tasks">
         {[
           [
@@ -187,7 +115,7 @@ function Overview() {
           </a>
         ))}
       </div>
-      <Heading page="overview" index={1} />
+      <Heading index={1} />
       <div className="docs-lookup">
         {[
           ["/docs/configuration", "Configuration", "Every setting and default"],
@@ -225,7 +153,7 @@ const articles = {
 };
 export function Docs({ page }: { page: Guide }) {
   const [expanded, setExpanded] = useState(false);
-  const { title, description, sections } = guides[page];
+  const { title, description, sections, group } = guides[page];
   const Article = articles[page];
   const showContents =
     sections.length >= 3 &&
@@ -243,7 +171,9 @@ export function Docs({ page }: { page: Guide }) {
             onClick={() => setExpanded(!expanded)}
           >
             <span>
-              <span>{guides[page].group === "Help" ? "Help" : "Docs"}</span>
+              <span>
+                {group === "Start" || group === "Help" ? group : "Docs"}
+              </span>
               &nbsp; <strong>{title}</strong>
             </span>
             <ChevronDown size={18} aria-hidden />
@@ -274,9 +204,11 @@ export function Docs({ page }: { page: Guide }) {
               ? "overview"
               : page === "configuration"
                 ? "lab-docs settings-page"
-                : guides[page].group === "Help"
+                : group === "Help"
                   ? "help-guide"
-                  : "lab-docs"
+                  : group === "Start"
+                    ? "start-guide"
+                    : "lab-docs"
           }
         >
           <h1>
@@ -292,11 +224,19 @@ export function Docs({ page }: { page: Guide }) {
         {showContents && (
           <nav aria-label="On this page">
             <strong>On this page</strong>
-            {sections.map(([id, label]) => (
-              <a key={id} href={"#" + id}>
-                {label}
-              </a>
-            ))}
+            {sections
+              .filter(
+                ([id]) =>
+                  page !== "frameworks" ||
+                  !["react", "vue", "svelte", "javascript"].includes(id)
+              )
+              .map(([id, label]) => (
+                <a key={id} href={"#" + id}>
+                  {id === "html" && page === "frameworks"
+                    ? "Without a bundler"
+                    : label}
+                </a>
+              ))}
           </nav>
         )}
       </main>

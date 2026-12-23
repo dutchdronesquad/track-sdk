@@ -1,4 +1,5 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useDarkTheme } from "./use-dark-theme";
+import { useMemo, useState } from "react";
 import { Play, Square } from "lucide-react";
 import { projects } from "./race-event/model";
 import { playgroundPath, quickStart, wideCamera } from "./portal-model";
@@ -123,24 +124,8 @@ const choices = [
   ["alkmaar", "Alkmaar"],
   ["grid", "Grid"],
 ] as const;
-function subscribeTheme(notify: () => void) {
-  const media = matchMedia("(prefers-color-scheme: dark)");
-  const observer = new MutationObserver(notify);
-  observer.observe(document.documentElement, {
-    attributeFilter: ["data-theme"],
-  });
-  media.addEventListener("change", notify);
-  return () => {
-    observer.disconnect();
-    media.removeEventListener("change", notify);
-  };
-}
 function LiveDemo() {
-  const dark = useSyncExternalStore(
-    subscribeTheme,
-    () => getComputedStyle(document.documentElement).colorScheme === "dark",
-    () => false
-  );
+  const dark = useDarkTheme();
   const [selected, select] = useState<(typeof choices)[number][0]>();
   const scene = selected ?? (dark ? "hall" : "daylight");
   const narrow = useNarrow();

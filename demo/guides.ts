@@ -30,7 +30,7 @@ export const guides = {
     group: "Start",
     title: "Quick start",
     description:
-      "Run a 3D track on your own page with @trackdraw/viewer 1.3.0. The sample works without a TrackDraw account or API key.",
+      "A real track on your own page in four steps. You need Node.js 22 or newer. You do not need an account.",
     sections: [
       [
         "install",
@@ -40,35 +40,36 @@ export const guides = {
       ],
       [
         "snapshot",
-        "Add the track and page",
-        "Download sample JSON and create index.html.",
+        "Add a track",
+        "Download harbour.snapshot.json into the public folder.",
       ],
       [
         "mount",
-        "Mount the viewer",
-        "Call mountTrack() in main.js.",
+        "Show it",
+        "Call mountTrack() in src/main.ts.",
         "mountTrack css stylesheet",
       ],
-      ["run", "Run locally", "Start Vite and open the track."],
+      ["run", "Run it", "Start Vite and open the track."],
     ],
   },
   frameworks: {
     group: "Start",
     title: "Frameworks",
     description:
-      "Mount the viewer when the element exists and destroy it when the component goes away. The same npm package works in every framework.",
+      "One viewer for every framework. Mount it when the element exists and destroy it when the component goes away. There is no separate React package.",
     sections: [
+      ["component", "Component", "Choose a framework for your viewer."],
       ["react", "React", "Mount and clean up a React component."],
       ["vue", "Vue", "Use a Vue 3 template ref with onMounted."],
       ["svelte", "Svelte", "Mount a viewer in Svelte 5."],
       ["javascript", "JavaScript", "Mount a viewer from an ES module."],
+      ["server", "Server rendering", "Load the viewer in the browser.", "SSR"],
       [
         "html",
         "HTML without a build",
         "Use the static script and stylesheet.",
         "global CDN bundler",
       ],
-      ["server", "Server rendering", "Load the viewer in the browser.", "SSR"],
       ["browsers", "Browsers", "Check WebGL 2 support."],
     ],
   },
