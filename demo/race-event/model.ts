@@ -1,0 +1,201 @@
+import { validateViewerDesignSnapshot } from "@trackdraw/schema";
+import { getViewerSnapshotId } from "@trackdraw/schema/snapshot/identity";
+import harbour from "./harbour.snapshot.json";
+import breakwater from "./breakwater.snapshot.json";
+import club from "./club.snapshot.json";
+
+function project(id: string, revision: number, data: unknown) {
+  const snapshot = validateViewerDesignSnapshot(data);
+  return { id, revision, title: snapshot.design.title!, snapshot };
+}
+export const projects = [
+  project("harbour", 8, harbour),
+  project("breakwater", 12, breakwater),
+  project("club", 4, club),
+];
+export type Project = (typeof projects)[number];
+export const rounds = ["Qualifying", "Final"] as const;
+export type Round = (typeof rounds)[number];
+export const scenes = {
+  daylight: "Daylight",
+  hall: "Hall",
+  alkmaar: "Alkmaar",
+  grid: "Grid",
+};
+export type Scene = keyof typeof scenes;
+export type Copy = Project & { scene: Scene };
+export const steps = [
+  "Choose a track",
+  "Publish it",
+  "The track is edited",
+  "A refresh fails",
+  "Try again",
+] as const;
+type Stage = "choose" | "published" | "edited" | "failed" | "retried";
+export const stages: Stage[] = [
+  "choose",
+  "published",
+  "edited",
+  "failed",
+  "retried",
+];
+type Entry = { id: string; scene: Scene; stage: Stage; saved?: Copy };
+type Request = { from: string; path: string; result: string; detail: string };
+export type Race = {
+  projects: Project[];
+  entries: Record<Round, Entry>;
+  requests: Request[];
+};
+export const initialRace: Race = {
+  projects,
+  entries: {
+    Qualifying: {
+      id: "harbour",
+      scene: "daylight",
+      stage: "published",
+      saved: { ...projects[0], scene: "daylight" },
+    },
+    Final: { id: "breakwater", scene: "daylight", stage: "choose" },
+  },
+  requests: [
+    {
+      from: "Laravel to TrackDraw",
+      path: "GET /api/v1/projects",
+      result: "200 OK",
+      detail: "Three sample projects",
+    },
+  ],
+};
+export function draft(race: Race, round: Round) {
+  return race.projects.find((p) => p.id === race.entries[round].id)!;
+}
+function edit(p: Project) {
+  // Move the first gate and the corresponding Race Line point together.
+  const snapshot = structuredClone(p.snapshot);
+  const gate = snapshot.design.shapes.find((shape) => shape.kind === "gate")!;
+  const original = projects.find((project) => project.id === p.id)!;
+  // Alternate the two layouts on repeat runs so a gate never leaves the field.
+  gate.x += (p.revision - original.revision) % 2 === 0 ? 2 : -2;
+  for (const shape of snapshot.design.shapes)
+    if (shape.kind === "polyline") shape.points[0].x = gate.x;
+  snapshot.snapshotId = getViewerSnapshotId(snapshot);
+  return {
+    ...p,
+    revision: p.revision + 1,
+    snapshot: validateViewerDesignSnapshot(snapshot),
+  };
+}
+export function eventProps(race: Race) {
+  return {
+    event: { name: "Lowland Open 2027" },
+    tracks: rounds.flatMap((round) => {
+      const copy = race.entries[round].saved;
+      return copy
+        ? [
+            {
+              round: round.toLowerCase(),
+              title: copy.title,
+              revision: copy.revision,
+              url: "/events/lowland-open/tracks/" + round.toLowerCase(),
+              options: { initialView: "3d", scene3D: copy.scene },
+            },
+          ]
+        : [];
+    }),
+  };
+}
+type Action =
+  | { type: "choose"; id: string }
+  | { type: "scene"; scene: Scene }
+  | { type: "publish" | "edit" | "fail" | "retry" | "read" };
+export function transition(race: Race, round: Round, action: Action): Race {
+  const entry = race.entries[round];
+  const current = draft(race, round);
+  const path = "/api/v1/projects/" + current.id;
+  const api = "Laravel to TrackDraw";
+  const log = (...requests: Request[]) =>
+    [...requests, ...race.requests].slice(0, 8);
+  function update(patch: Partial<Entry>) {
+    return {
+      ...race,
+      entries: { ...race.entries, [round]: { ...entry, ...patch } },
+    };
+  }
+  switch (action.type) {
+    case "choose":
+      return update({ id: action.id, stage: "choose" });
+    case "scene":
+      return update({ scene: action.scene, stage: "choose" });
+    case "edit": {
+      if (
+        !entry.saved ||
+        (entry.stage !== "published" && entry.stage !== "retried")
+      )
+        return race;
+      const revised = edit(current);
+      return {
+        ...update({ stage: "edited" }),
+        projects: race.projects.map((p) => (p === current ? revised : p)),
+      };
+    }
+    case "read": {
+      const props = eventProps(race).tracks.find(
+        (t) => t.round === round.toLowerCase()
+      );
+      return props
+        ? {
+            ...race,
+            requests: log({
+              from: "Browser to Laravel",
+              path: "GET " + props.url,
+              result: "200 OK",
+              detail: "Revision " + props.revision + " from storage",
+            }),
+          }
+        : race;
+    }
+    case "fail":
+      if (entry.stage !== "edited") return race;
+      return {
+        ...update({ stage: "failed" }),
+        requests: log({
+          from: api,
+          path: "GET " + path + "/viewer-snapshot",
+          result: "Timed out after 10 s",
+          detail: "Nothing was changed",
+        }),
+      };
+    case "retry":
+    case "publish": {
+      if (entry.stage !== (action.type === "retry" ? "failed" : "choose"))
+        return race;
+      const revision = "Revision " + current.revision;
+      return {
+        ...update({
+          stage: action.type === "retry" ? "retried" : "published",
+          saved: { ...current, scene: entry.scene },
+        }),
+        requests: log(
+          {
+            from: "Laravel to storage",
+            path:
+              "PUT event-tracks/lowland-open/" +
+              round.toLowerCase() +
+              "/" +
+              current.snapshot.snapshotId +
+              ".json",
+            result: "Stored",
+            detail: revision + " on the private disk",
+          },
+          {
+            from: api,
+            path: "GET " + path + "/viewer-snapshot",
+            result: "200 OK",
+            detail: current.snapshot.schema,
+          },
+          { from: api, path: "GET " + path, result: "200 OK", detail: revision }
+        ),
+      };
+    }
+  }
+}

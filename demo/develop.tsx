@@ -67,6 +67,9 @@ export function Develop() {
         </div>
         <div className="developer-layout">
           <nav className="recipe-nav" aria-label="Integration examples">
+            <a className="lab-button" href="/integrations/race-event">
+              Race event website
+            </a>
             {recipes.map((recipe, i) => (
               <button
                 key={recipe.id}

@@ -15,9 +15,11 @@ import { Route as CmsRouteImport } from './routes/cms'
 import { Route as DevelopRouteImport } from './routes/develop'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ExplorerRouteImport } from './routes/explorer'
+import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
+import { Route as IntegrationsRaceEventRouteImport } from './routes/integrations_.race-event'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -49,6 +51,11 @@ const ExplorerRoute = ExplorerRouteImport.update({
   path: '/explorer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IntegrationsRoute = IntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlaygroundRoute = PlaygroundRouteImport.update({
   id: '/playground',
   path: '/playground',
@@ -64,6 +71,11 @@ const ShowcaseRoute = ShowcaseRouteImport.update({
   path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IntegrationsRaceEventRoute = IntegrationsRaceEventRouteImport.update({
+  id: '/integrations_/race-event',
+  path: '/integrations/race-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -72,9 +84,11 @@ export interface FileRoutesByFullPath {
   '/develop': typeof DevelopRoute
   '/docs': typeof DocsRoute
   '/explorer': typeof ExplorerRoute
+  '/integrations': typeof IntegrationsRoute
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,9 +97,11 @@ export interface FileRoutesByTo {
   '/develop': typeof DevelopRoute
   '/docs': typeof DocsRoute
   '/explorer': typeof ExplorerRoute
+  '/integrations': typeof IntegrationsRoute
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,9 +111,11 @@ export interface FileRoutesById {
   '/develop': typeof DevelopRoute
   '/docs': typeof DocsRoute
   '/explorer': typeof ExplorerRoute
+  '/integrations': typeof IntegrationsRoute
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/integrations_/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -108,9 +126,11 @@ export interface FileRouteTypes {
     | '/develop'
     | '/docs'
     | '/explorer'
+    | '/integrations'
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/integrations/race-event'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -119,9 +139,11 @@ export interface FileRouteTypes {
     | '/develop'
     | '/docs'
     | '/explorer'
+    | '/integrations'
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/integrations/race-event'
   id:
     | '__root__'
     | '/'
@@ -130,9 +152,11 @@ export interface FileRouteTypes {
     | '/develop'
     | '/docs'
     | '/explorer'
+    | '/integrations'
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/integrations_/race-event'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -142,9 +166,11 @@ export interface RootRouteChildren {
   DevelopRoute: typeof DevelopRoute
   DocsRoute: typeof DocsRoute
   ExplorerRoute: typeof ExplorerRoute
+  IntegrationsRoute: typeof IntegrationsRoute
   PlaygroundRoute: typeof PlaygroundRoute
   ScenariosRoute: typeof ScenariosRoute
   ShowcaseRoute: typeof ShowcaseRoute
+  IntegrationsRaceEventRoute: typeof IntegrationsRaceEventRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -191,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExplorerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/integrations': {
+      id: '/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof IntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/playground': {
       id: '/playground'
       path: '/playground'
@@ -212,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/integrations_/race-event': {
+      id: '/integrations_/race-event'
+      path: '/integrations/race-event'
+      fullPath: '/integrations/race-event'
+      preLoaderRoute: typeof IntegrationsRaceEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -222,9 +262,11 @@ const rootRouteChildren: RootRouteChildren = {
   DevelopRoute: DevelopRoute,
   DocsRoute: DocsRoute,
   ExplorerRoute: ExplorerRoute,
+  IntegrationsRoute: IntegrationsRoute,
   PlaygroundRoute: PlaygroundRoute,
   ScenariosRoute: ScenariosRoute,
   ShowcaseRoute: ShowcaseRoute,
+  IntegrationsRaceEventRoute: IntegrationsRaceEventRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

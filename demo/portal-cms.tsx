@@ -37,7 +37,10 @@ export function Cms() {
   return (
     <main className="portal-width lab-main">
       <header>
-        <h1>CMS demo</h1>
+        <div>
+          <h1>CMS demo</h1>
+          <a href="/integrations/race-event">Race event website</a>
+        </div>
         <div className="lab-tabs">
           <button aria-pressed={!event} onClick={() => visit(false)}>
             Manage event

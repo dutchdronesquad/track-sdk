@@ -1,0 +1,262 @@
+{
+  "schema": "trackdraw.viewer-snapshot.v1",
+  "snapshotId": "sha256:ed8184d866ace5ce7dae42428faabc954c2b798a9cc8e46271da881cf20a1f01",
+  "requiredViewer": {
+    "schema": "trackdraw.viewer-snapshot.v1",
+    "minRendererVersion": "0.1.0",
+    "capabilities": [
+      "shape:barrier",
+      "shape:cone",
+      "shape:divegate",
+      "shape:flag",
+      "shape:gate",
+      "shape:ladder",
+      "shape:polyline",
+      "shape:startfinish",
+      "shape:tower"
+    ]
+  },
+  "design": {
+    "version": 2,
+    "title": "Breakwater Final",
+    "field": {
+      "width": 46,
+      "height": 32,
+      "origin": "tl",
+      "gridStep": 1,
+      "ppm": 20
+    },
+    "shapes": [
+      {
+        "id": "gate-1",
+        "x": 9,
+        "y": 26,
+        "rotation": -48,
+        "kind": "gate",
+        "width": 2.6,
+        "height": 2
+      },
+      {
+        "id": "flag-2",
+        "x": 7.392307634089969,
+        "y": 16.146558698325258,
+        "rotation": 6,
+        "kind": "flag",
+        "radius": 0.5,
+        "poleHeight": 3.6
+      },
+      {
+        "id": "gate-3",
+        "x": 11,
+        "y": 7,
+        "rotation": 63,
+        "kind": "gate",
+        "width": 2.6,
+        "height": 2
+      },
+      {
+        "id": "ladder-4",
+        "x": 20,
+        "y": 9,
+        "rotation": 114,
+        "kind": "ladder",
+        "width": 2.2,
+        "height": 6,
+        "rungs": 3
+      },
+      {
+        "id": "gate-5",
+        "x": 27,
+        "y": 14,
+        "rotation": 90,
+        "kind": "gate",
+        "width": 2.6,
+        "height": 2
+      },
+      {
+        "id": "tower-7",
+        "x": 40,
+        "y": 13,
+        "rotation": 171,
+        "kind": "tower",
+        "width": 2.4,
+        "height": 1.8,
+        "levels": 2,
+        "elevation": 1.3000000000000003
+      },
+      {
+        "id": "gate-8",
+        "x": 37,
+        "y": 22,
+        "rotation": 220,
+        "kind": "gate",
+        "width": 2.6,
+        "height": 2
+      },
+      {
+        "id": "dive-9",
+        "x": 30,
+        "y": 25,
+        "rotation": -82,
+        "kind": "divegate",
+        "width": 2.6,
+        "height": 2.6,
+        "tilt": 68,
+        "elevation": 5.2
+      },
+      {
+        "id": "gate-10",
+        "x": 23,
+        "y": 20,
+        "rotation": -62,
+        "kind": "gate",
+        "width": 2.6,
+        "height": 2
+      },
+      {
+        "id": "tower-11",
+        "x": 15,
+        "y": 17,
+        "rotation": 253,
+        "kind": "tower",
+        "width": 2.4,
+        "height": 1.8,
+        "levels": 2,
+        "elevation": 0
+      },
+      {
+        "id": "flag-12",
+        "x": 11.716101921245471,
+        "y": 23.55821655598023,
+        "rotation": 157,
+        "kind": "flag",
+        "radius": 0.5,
+        "poleHeight": 3.6
+      },
+      {
+        "id": "gate-13",
+        "x": 20,
+        "y": 28.5,
+        "rotation": 233,
+        "kind": "gate",
+        "width": 2.6,
+        "height": 2
+      },
+      {
+        "id": "breakwater-race-line",
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "color": "#2465f5",
+        "kind": "polyline",
+        "points": [
+          {
+            "x": 9,
+            "y": 26,
+            "z": 1
+          },
+          {
+            "x": 6,
+            "y": 16,
+            "z": 1.2
+          },
+          {
+            "x": 11,
+            "y": 7,
+            "z": 1.2
+          },
+          {
+            "x": 20,
+            "y": 9,
+            "z": 5
+          },
+          {
+            "x": 27,
+            "y": 14,
+            "z": 1.4
+          },
+          {
+            "x": 35,
+            "y": 9,
+            "z": 1.8
+          },
+          {
+            "x": 40,
+            "y": 13,
+            "z": 4.2
+          },
+          {
+            "x": 37,
+            "y": 22,
+            "z": 1.6
+          },
+          {
+            "x": 30,
+            "y": 25,
+            "z": 5.2
+          },
+          {
+            "x": 23,
+            "y": 20,
+            "z": 1.2
+          },
+          {
+            "x": 15,
+            "y": 17,
+            "z": 2.8
+          },
+          {
+            "x": 13,
+            "y": 23,
+            "z": 1.4
+          },
+          {
+            "x": 20,
+            "y": 28.5,
+            "z": 1.1
+          }
+        ],
+        "closed": true,
+        "strokeWidth": 0.16,
+        "showArrows": true,
+        "smooth": true
+      },
+      {
+        "id": "pads",
+        "x": 25,
+        "y": 28.6,
+        "rotation": 90,
+        "kind": "startfinish",
+        "width": 4
+      },
+      {
+        "id": "net-1",
+        "x": 32,
+        "y": 17.5,
+        "rotation": 90,
+        "kind": "barrier",
+        "variant": "fence",
+        "width": 5,
+        "height": 1.4
+      },
+      {
+        "id": "cone-1",
+        "x": 40.5,
+        "y": 25,
+        "rotation": 0,
+        "kind": "cone",
+        "radius": 0.4
+      },
+      {
+        "id": "cone-2",
+        "x": 24,
+        "y": 5,
+        "rotation": 0,
+        "kind": "cone",
+        "radius": 0.4
+      }
+    ],
+    "updatedAt": "2027-02-14T16:05:00.000Z"
+  },
+  "assets": []
+}

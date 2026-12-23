@@ -1,0 +1,211 @@
+{
+  "schema": "trackdraw.viewer-snapshot.v1",
+  "snapshotId": "sha256:6758ac08f0657ebcf0ad0ce3f491658fd33cdeb5ed841856008e295f7385fe2e",
+  "requiredViewer": {
+    "schema": "trackdraw.viewer-snapshot.v1",
+    "minRendererVersion": "0.1.0",
+    "capabilities": [
+      "field:ceiling",
+      "shape:gate",
+      "shape:gate:closed-frame",
+      "shape:gymbench",
+      "shape:polyline",
+      "shape:tunnel",
+      "shape:vaultingbox"
+    ]
+  },
+  "design": {
+    "version": 2,
+    "title": "Tuesday Whoop Night",
+    "field": {
+      "ceilingHeight": 7,
+      "width": 24,
+      "height": 14,
+      "origin": "tl",
+      "gridStep": 1,
+      "ppm": 20
+    },
+    "shapes": [
+      {
+        "id": "hoop-1",
+        "x": 4,
+        "y": 10,
+        "rotation": -30,
+        "kind": "gate",
+        "frameProfile": "hoop",
+        "elevation": 0.6,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "hexagon-2",
+        "x": 4,
+        "y": 5,
+        "rotation": 30,
+        "kind": "gate",
+        "frameProfile": "hexagon",
+        "elevation": 0.7999999999999999,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "hoop-3",
+        "x": 8,
+        "y": 3,
+        "rotation": 90,
+        "kind": "gate",
+        "frameProfile": "hoop",
+        "elevation": 1.4,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "hexagon-4",
+        "x": 12,
+        "y": 5,
+        "rotation": 90,
+        "kind": "gate",
+        "frameProfile": "hexagon",
+        "elevation": 2.2,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "hoop-5",
+        "x": 17,
+        "y": 3,
+        "rotation": 97,
+        "kind": "gate",
+        "frameProfile": "hoop",
+        "elevation": 0.9999999999999999,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "hexagon-6",
+        "x": 20.5,
+        "y": 6,
+        "rotation": 172,
+        "kind": "gate",
+        "frameProfile": "hexagon",
+        "elevation": 0.6,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "hoop-7",
+        "x": 18,
+        "y": 10.5,
+        "rotation": 248,
+        "kind": "gate",
+        "frameProfile": "hoop",
+        "elevation": 1.4,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "hexagon-8",
+        "x": 12,
+        "y": 9.5,
+        "rotation": 263,
+        "kind": "gate",
+        "frameProfile": "hexagon",
+        "elevation": 0.5,
+        "width": 0.8,
+        "height": 0.8
+      },
+      {
+        "id": "club-race-line",
+        "x": 0,
+        "y": 0,
+        "rotation": 0,
+        "color": "#2465f5",
+        "kind": "polyline",
+        "points": [
+          {
+            "x": 4,
+            "y": 10,
+            "z": 1
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "z": 1.2
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "z": 1.8
+          },
+          {
+            "x": 12,
+            "y": 5,
+            "z": 2.6
+          },
+          {
+            "x": 17,
+            "y": 3,
+            "z": 1.4
+          },
+          {
+            "x": 20.5,
+            "y": 6,
+            "z": 1
+          },
+          {
+            "x": 18,
+            "y": 10.5,
+            "z": 1.8
+          },
+          {
+            "x": 12,
+            "y": 9.5,
+            "z": 0.9
+          },
+          {
+            "x": 8,
+            "y": 11.8,
+            "z": 1.2
+          }
+        ],
+        "closed": true,
+        "strokeWidth": 0.16,
+        "showArrows": true,
+        "smooth": true
+      },
+      {
+        "id": "bench-1",
+        "x": 12,
+        "y": 12.6,
+        "rotation": 0,
+        "length": 3.6,
+        "depth": 0.3,
+        "height": 0.35,
+        "kind": "gymbench"
+      },
+      {
+        "id": "box-1",
+        "x": 15,
+        "y": 7,
+        "rotation": 20,
+        "length": 1.5,
+        "depth": 0.7,
+        "height": 1.1,
+        "kind": "vaultingbox"
+      },
+      {
+        "id": "tunnel-1",
+        "x": 21.2,
+        "y": 9,
+        "rotation": 0,
+        "kind": "tunnel",
+        "profile": "round",
+        "width": 0.9,
+        "height": 0.9,
+        "length": 1.6
+      }
+    ],
+    "updatedAt": "2027-01-19T20:15:00.000Z"
+  },
+  "assets": []
+}

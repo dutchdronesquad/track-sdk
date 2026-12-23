@@ -1,3 +1,4 @@
+import { checkRace } from "./race-event.browser.mjs";
 // Run after the static build. Serve only the built files and generated examples.
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -38,6 +39,16 @@ try {
       return route.fulfill({ status: 404, path: "demo/dist/client/404.html" });
     if (path === "/embed")
       return route.fulfill({ contentType: "text/html", body: html });
+    if (
+      path === "/events/lowland-open/tracks/qualifying" ||
+      path === "/events/lowland-open/tracks/final"
+    )
+      return route.fulfill({
+        path:
+          "demo/race-event/" +
+          (path.endsWith("final") ? "breakwater" : "harbour") +
+          ".snapshot.json",
+      });
     if (path === "/track.snapshot.json")
       return route.fulfill({ path: snapshot });
     if (path.startsWith("/trackdraw-viewer."))
@@ -90,6 +101,7 @@ try {
   await page.locator(".live-demo code").filter({ hasText: "hall" }).waitFor();
   await click("Fly the lap");
   await click("Stop flight");
+  const eventExample = await checkRace(page, base);
   await page.goto(base + "/explorer");
   await page.getByRole("heading", { name: "Viewer state" }).waitFor();
   for (const width of [390, 1440]) {
@@ -176,6 +188,7 @@ try {
   });
   for (const [label, group] of [
     ["Playground", examples],
+    ["Race event", { Inertia: eventExample }],
     ["Home", home],
   ]) {
     const isHome = label === "Home";
@@ -225,6 +238,13 @@ try {
       await page.locator("canvas:visible").first().waitFor();
       if (!isHome && format === "JavaScript")
         assert.ok(await button("Play").isDisabled());
+      if (format === "Inertia") {
+        await click("final");
+        await page
+          .getByRole("heading", { name: "Breakwater Final · Revision 12" })
+          .waitFor();
+        await page.locator("canvas:visible").first().waitFor();
+      }
       assert.deepEqual(errors, []);
       console.log(label, format, "rendered without WebGL");
     }
