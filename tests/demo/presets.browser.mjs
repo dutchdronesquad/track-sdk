@@ -7,12 +7,12 @@ export async function checkPresets(page, base) {
   const options = () => new URL(page.url()).searchParams;
   const track = page.getByRole("combobox", { name: "Track", exact: true });
   const code = async () =>
-    JSON.parse(await page.locator(".lab-code code").first().innerText());
+    JSON.parse(await page.locator(".pg-code code").first().innerText());
   await press("Event screen");
   await press("Controls");
   await page
-    .locator(".inspect-grid pre")
-    .filter({ hasText: /"cameraMode": "flight"/ })
+    .locator(".pg-state")
+    .filter({ hasText: /cameraMode\s*"flight"/ })
     .waitFor();
   await press("Configure");
   await press("JSON");
@@ -34,10 +34,9 @@ export async function checkPresets(page, base) {
     showResetControl: false,
   });
   assert.equal(await track.inputValue(), "technical");
-  await page
-    .getByRole("combobox", { name: "Theme", exact: true })
-    .selectOption("dark");
-  await page.getByText("Customised · 1 setting changed.").waitFor();
+  await page.getByText("Buttons", { exact: true }).click();
+  await press("Dark");
+  await page.getByText(/You changed 1 setting\./).waitFor();
   const saved = await code();
   await press("Controls");
   await page.reload();
@@ -51,7 +50,7 @@ export async function checkPresets(page, base) {
     await button("Transparent").getAttribute("aria-pressed"),
     "true"
   );
-  await page.getByText("Customised · 1 setting changed.").waitFor();
+  await page.getByText(/You changed 1 setting\./).waitFor();
   await press("Overview");
   assert.equal((await code()).showObstacleNumbers, true);
   await press("Clean");
@@ -62,6 +61,6 @@ export async function checkPresets(page, base) {
   assert.equal((await code()).scene3D, "alkmaar");
   assert.equal(await track.inputValue(), "technical");
   await press("Reset");
-  assert.equal(await track.inputValue(), "circuit");
+  assert.equal(await track.inputValue(), "harbour");
   assert.equal(await button("JavaScript").getAttribute("aria-pressed"), "true");
 }

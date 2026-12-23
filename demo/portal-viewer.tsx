@@ -6,14 +6,17 @@ import {
   type ViewerEvent,
   type MountTrackOptions,
 } from "@trackdraw/viewer";
+import { HeaderIcon } from "./header-icon";
 import { Copy, Check } from "lucide-react";
 
 export function CopyButton({
   text,
   label = "Copy code",
+  share = false,
 }: {
   text: string;
   label?: string;
+  share?: boolean;
 }) {
   const [result, set] = useState("");
   useEffect(() => {
@@ -25,17 +28,30 @@ export function CopyButton({
   return (
     <button
       className="lab-button"
+      aria-label={share ? result || label : undefined}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
           set("Copied");
         } catch {
-          set("Select text to copy");
+          set(share ? "Copy the address bar URL" : "Select text to copy");
         }
       }}
     >
-      {result === "Copied" ? <Check size={15} /> : <Copy size={15} />}
-      {result || label}
+      {result === "Copied" ? (
+        <Check size={15} />
+      ) : share ? (
+        <HeaderIcon name="share" size={16} />
+      ) : (
+        <Copy size={15} />
+      )}
+      {share ? (
+        <span className={result ? "pg-feedback" : undefined} aria-live="polite">
+          {result || label}
+        </span>
+      ) : (
+        result || label
+      )}
     </button>
   );
 }
@@ -77,7 +93,20 @@ export function useViewer(
   const handle = useRef<MountedTrack | null>(null);
   const [state, setState] = useState<ViewerState>();
   const [error, setError] = useState("");
-  const [log, setLog] = useState<string[]>([]);
+  const [log, setLog] = useState<
+    { time: number; name: string; value: string }[]
+  >([]);
+  function record(name: string, value: string, snapshot?: ViewerState) {
+    const time = (snapshot?.progress ?? 0) * (snapshot?.durationSeconds ?? 0);
+    setLog((prev) =>
+      [
+        { time, name, value },
+        ...(name === "flightprogress" && prev[0]?.name === name
+          ? prev.slice(1)
+          : prev),
+      ].slice(0, 20)
+    );
+  }
   useEffect(() => {
     latest.current = options;
     const { source: _source, signal: _signal, ...display } = options;
@@ -102,23 +131,16 @@ export function useViewer(
         if (inspect)
           for (const event of events)
             viewer.on(event, (next) => {
-              const entry =
-                event +
-                "  " +
-                (event === "flightprogress"
+              record(
+                event,
+                event === "flightprogress"
                   ? Math.round(next.progress * 100) + "%"
                   : event === "viewchange"
                     ? next.view
                     : event === "scenechange"
                       ? next.scene
-                      : next.cameraMode);
-              setLog((prev) =>
-                [
-                  entry,
-                  ...(event === "flightprogress" && prev[0]?.startsWith(event)
-                    ? prev.slice(1)
-                    : prev),
-                ].slice(0, 7)
+                      : next.cameraMode,
+                next
               );
             });
       })
@@ -132,7 +154,16 @@ export function useViewer(
       if (last) queueMicrotask(() => last.destroy());
     };
   }, [options.source, initialViewKey, sceneKey, cameraKey, inspect, revision]);
-  return { host, handle, state, error, log, clear: () => setLog([]) };
+  return {
+    host,
+    handle,
+    state,
+    error,
+    log,
+    command: (value: string) =>
+      record("command", value, handle.current?.getState()),
+    clear: () => setLog([]),
+  };
 }
 
 export function Screen({

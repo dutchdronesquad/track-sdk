@@ -1,4 +1,4 @@
-import { Play, Pause, Square } from "lucide-react";
+import { Play, Pause, ChevronDown } from "lucide-react";
 import {
   viewerScenes,
   type PresentationOptions,
@@ -25,177 +25,245 @@ export function playbackHint(
     : "No playable race line. Explore the overview or choose Flight circuit.";
 }
 
-export function Explorer({
-  viewer,
-  options,
-  change,
-  record,
-}: {
-  viewer: Viewer;
-  options: PresentationOptions;
-  change: (patch: PresentationOptions) => void;
-  record: (command: string) => void;
-}) {
-  const { state, handle } = viewer;
-  const transparent = options.presentation === "transparent";
-  const curtain = options.showRaceLineCurtain ?? !transparent;
-  const ready = !!state?.cameraReady;
-  const mode = state?.cameraMode;
-  const reason = playbackHint(viewer, options);
-  const flight = !reason;
-  const running = mode === "flight",
-    paused = mode === "paused";
-  function run(code: string, action: () => unknown) {
-    action();
-    record("viewer." + code);
-  }
+type Props = { viewer: Viewer; options: PresentationOptions };
+function clock(seconds: number) {
+  return (
+    Math.floor(seconds / 60) +
+    ":" +
+    String(Math.floor(seconds % 60)).padStart(2, "0")
+  );
+}
+function invoke(viewer: Viewer, code: string, action: () => unknown) {
+  if (!viewer.handle.current) return;
+  action();
+  viewer.command("viewer." + code);
+}
+function play(viewer: Viewer) {
+  invoke(viewer, "flight.play()", () => viewer.handle.current?.flight.play());
+}
+function pause(viewer: Viewer) {
+  invoke(viewer, "flight.pause()", () => viewer.handle.current?.flight.pause());
+}
+export function Playback({ viewer, options }: Props) {
+  const { state } = viewer;
+  const duration = state?.durationSeconds ?? 0,
+    progress = state?.progress ?? 0;
+  const running = state?.cameraMode === "flight";
+  const hint = playbackHint(viewer, options);
   return (
     <>
-      <h3>View</h3>
-      <div className="lab-tabs">
-        {(["2d", "3d"] as const).map((view) => (
-          <button
-            key={view}
-            aria-pressed={state?.view === view}
-            disabled={view === "3d" && !state?.available3D}
-            onClick={() =>
-              run('update({ view: "' + view + '" })', () =>
-                change({ initialView: view })
-              )
-            }
-          >
-            {view.toUpperCase()}
-          </button>
-        ))}
-      </div>
-      <label>
-        Scene
-        <select
-          disabled={!ready || transparent}
-          value={state?.scene ?? options.scene3D ?? "auto"}
-          onChange={(e) => {
-            const scene3D = viewerScenes.find((s) => s === e.target.value);
-            run('update({ scene3D: "' + scene3D + '" })', () =>
-              change({ scene3D })
-            );
-          }}
+      <div className="pg-playback">
+        <button
+          disabled={!!hint}
+          onClick={() => (running ? pause(viewer) : play(viewer))}
         >
-          {viewerScenes.map((s) => (
-            <option key={s} value={s}>
-              {scenes[s]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Race line curtain
+          {running ? (
+            <Pause size={15} />
+          ) : (
+            <Play size={15} fill="currentColor" />
+          )}
+          {running ? "Pause" : "Play"}
+        </button>
         <input
-          type="checkbox"
-          checked={curtain}
-          disabled={!ready || running || paused}
-          onChange={() => {
-            run("update({ showRaceLineCurtain: " + !curtain + " })", () =>
-              change({ showRaceLineCurtain: !curtain })
-            );
-          }}
-        />
-      </label>
-      <h3>Camera</h3>
-      <button
-        className="lab-button"
-        disabled={!ready}
-        onClick={() => {
-          const pose = mode === "top" ? "orbit" : "top";
-          run('camera.setView("' + pose + '")', () =>
-            handle.current?.camera.setView(pose)
-          );
-        }}
-      >
-        {mode === "top" ? "Orbit view" : "Top view"}
-      </button>
-      <button
-        className="lab-button"
-        disabled={!ready}
-        onClick={() => {
-          const method = mode === "rotate" ? "stopRotation" : "startRotation";
-          run("camera." + method + "()", () =>
-            handle.current?.camera[method]()
-          );
-        }}
-      >
-        {mode === "rotate" ? "Stop rotation" : "Start rotation"}
-      </button>
-      <button
-        className="lab-button"
-        disabled={!ready}
-        onClick={() =>
-          run("camera.reset()", () => handle.current?.camera.reset())
-        }
-      >
-        Reset camera
-      </button>
-      <h3>Flight</h3>
-      {reason && <p role="status">{reason}</p>}
-      <button
-        className="lab-button hot"
-        disabled={!flight}
-        onClick={() => {
-          const method = running ? "pause" : paused ? "resume" : "play";
-          run("flight." + method + "()", () =>
-            handle.current?.flight[method]()
-          );
-        }}
-      >
-        {running ? <Pause size={15} /> : <Play size={15} />}
-        {running ? "Pause" : paused ? "Resume" : "Play"}
-      </button>
-      <button
-        className="lab-button"
-        disabled={!flight || !(running || paused)}
-        onClick={() =>
-          run("flight.stop()", () => handle.current?.flight.stop())
-        }
-      >
-        <Square size={14} />
-        Stop
-      </button>
-      <label>
-        Seek {Math.round((state?.progress ?? 0) * 100)}%
-        <input
+          aria-label="Seek"
           type="range"
           min="0"
           max="1"
           step=".001"
-          disabled={!flight}
-          value={state?.progress ?? 0}
-          onChange={(e) => {
-            const p = e.target.valueAsNumber;
-            run("flight.seek(" + p + ")", () => handle.current?.flight.seek(p));
+          value={progress}
+          disabled={!!hint}
+          onChange={(event) => {
+            const p = event.target.valueAsNumber;
+            invoke(viewer, "flight.seek(" + p + ")", () =>
+              viewer.handle.current?.flight.seek(p)
+            );
           }}
         />
-      </label>
-      <a href="/docs/events">Event reference →</a>
+        <code>
+          {clock(progress * duration)} / {clock(duration)}
+        </code>
+      </div>
+      {hint && (
+        <p className="playback-hint" role="status">
+          {hint}
+        </p>
+      )}
     </>
   );
 }
-
-export function Inspector({ viewer }: { viewer: Viewer }) {
-  const { state, log } = viewer;
+export function Explorer({
+  viewer,
+  options,
+  change,
+}: Props & { change: (patch: PresentationOptions) => void }) {
+  const { state, handle } = viewer;
+  const mode = state?.cameraMode,
+    ready = !!state?.cameraReady;
+  const running = mode === "flight",
+    paused = mode === "paused";
+  const transparent = options.presentation === "transparent";
+  const flight = !playbackHint(viewer, options);
+  const pose = mode === "top" ? "orbit" : "top";
+  const rotate = mode === "rotate" ? "stopRotation" : "startRotation";
+  function command(
+    label: string,
+    code: string,
+    enabled: boolean,
+    action: () => unknown
+  ) {
+    return (
+      <button
+        key={label}
+        aria-label={label}
+        disabled={!enabled}
+        onClick={action}
+      >
+        {label === "Reset camera" ? "Reset" : label}
+        <code aria-hidden>{code}</code>
+      </button>
+    );
+  }
+  const rows = {
+    view: state?.view,
+    available3D: state?.available3D,
+    scene: state?.scene,
+    cameraReady: state?.cameraReady,
+    cameraMode: mode,
+    flightAvailable: state?.flightAvailable,
+    progress: state?.progress?.toFixed(2),
+    durationSeconds: state?.durationSeconds?.toFixed(1),
+  };
   return (
-    <div className="inspect-grid">
-      <section>
-        <h2>Viewer state</h2>
-        <pre>{JSON.stringify(state, null, 2)}</pre>
+    <>
+      <div className="pg-title">
+        <h3>Commands</h3>
+        <small>Preview build</small>
+      </div>
+      <div className="pg-commands">
+        Flight
+        {command("Play", "flight.play()", flight && !running, () =>
+          play(viewer)
+        )}
+        {command("Pause", "flight.pause()", flight && running, () =>
+          pause(viewer)
+        )}
+        {command("Stop", "flight.stop()", flight && (paused || running), () =>
+          invoke(viewer, "flight.stop()", () => handle.current?.flight.stop())
+        )}
+      </div>
+      <div className="pg-commands">
+        Camera
+        {command(
+          mode === "top" ? "Orbit view" : "Top view",
+          'camera.setView("' + pose + '")',
+          ready,
+          () =>
+            invoke(viewer, 'camera.setView("' + pose + '")', () =>
+              handle.current?.camera.setView(pose)
+            )
+        )}
+        {command("Reset camera", "camera.reset()", ready, () =>
+          invoke(viewer, "camera.reset()", () => handle.current?.camera.reset())
+        )}
+        {command(
+          mode === "rotate" ? "Stop rotation" : "Rotate",
+          "camera." + rotate + "()",
+          ready,
+          () =>
+            invoke(viewer, "camera." + rotate + "()", () =>
+              handle.current?.camera[rotate]()
+            )
+        )}
+      </div>
+      <div className="pg-commands">
+        View
+        {(["2d", "3d"] as const).map((view) => {
+          const code = 'update({ view: "' + view + '" })';
+          return command(
+            view.toUpperCase(),
+            code,
+            view === "2d" || !!state?.available3D,
+            () => invoke(viewer, code, () => change({ initialView: view }))
+          );
+        })}
+      </div>
+      <section className="pg-state">
+        <h3>State now</h3>
+        {Object.entries(rows).map(([name, value]) => (
+          <div key={name}>
+            <span>{name}</span>
+            <code>
+              {value === undefined
+                ? "—"
+                : name === "progress" || name === "durationSeconds"
+                  ? value
+                  : JSON.stringify(value)}
+            </code>
+          </div>
+        ))}
       </section>
-      <section>
-        <div className="lab-between">
-          <h2>Events</h2>
-          <button className="lab-button" onClick={viewer.clear}>
-            Clear
-          </button>
+      <details>
+        <summary>
+          Scene and layers
+          <ChevronDown size={18} />
+        </summary>
+        <label>
+          Scene
+          <select
+            disabled={!ready || transparent}
+            value={state?.scene ?? options.scene3D ?? "auto"}
+            onChange={(e) => {
+              const scene3D = viewerScenes.find((s) => s === e.target.value);
+              invoke(viewer, 'update({ scene3D: "' + scene3D + '" })', () =>
+                change({ scene3D })
+              );
+            }}
+          >
+            {viewerScenes.map((s) => (
+              <option key={s} value={s}>
+                {scenes[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="pg-toggle">
+          Race line curtain
+          <input
+            type="checkbox"
+            checked={options.showRaceLineCurtain ?? !transparent}
+            disabled={!ready || running || paused}
+            onChange={(e) => {
+              const showRaceLineCurtain = e.target.checked;
+              invoke(
+                viewer,
+                "update({ showRaceLineCurtain: " + showRaceLineCurtain + " })",
+                () => change({ showRaceLineCurtain })
+              );
+            }}
+          />
+        </label>
+        <a href="/docs/events">Event reference →</a>
+      </details>
+    </>
+  );
+}
+export function Events({ viewer }: { viewer: Viewer }) {
+  return (
+    <section className="pg-events">
+      <div>
+        <strong>Events</strong>
+        <button onClick={viewer.clear}>Clear</button>
+      </div>
+      {viewer.log.map(({ time, name, value }, i) => (
+        <div key={i}>
+          <time>
+            {clock(time)}.{Math.floor(time * 10) % 10}
+          </time>
+          <span className={name === "command" ? "command" : ""}>{name}</span>
+          <code>{value}</code>
         </div>
-        <pre>{log.join("\n") || "Waiting for an action…"}</pre>
-      </section>
-    </div>
+      ))}
+      {!viewer.log.length && <p>Waiting for an action…</p>}
+    </section>
   );
 }

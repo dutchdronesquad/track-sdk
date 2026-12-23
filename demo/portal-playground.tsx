@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { RotateCcw, Download } from "lucide-react";
+import { HeaderIcon } from "./header-icon";
+import { Download, ChevronDown } from "lucide-react";
 import { downloadSample, sampleSnapshot } from "./examples";
 import {
   layouts,
+  startingOptions,
   narrowCamera,
   wideCamera,
   readPlayground,
@@ -10,29 +12,43 @@ import {
   snippets,
   displayOptions,
 } from "./portal-model";
-import { Code, Screen, CopyButton, useViewer } from "./portal-viewer";
-import { LayoutPicker, Settings, useNarrow } from "./portal-settings";
-import {
-  presets,
-  selectedPreset,
-  changedSettings,
-  type Preset,
-} from "./playground-presets";
-import { Explorer, Inspector, playbackHint } from "./portal-explorer";
+import { Screen, CopyButton, useViewer } from "./portal-viewer";
+import { LayoutPicker, useNarrow } from "./portal-settings";
+import { presets, selectedPreset, type Preset } from "./playground-presets";
+import { Explorer, Events, Playback, playbackHint } from "./portal-explorer";
 import "./playground.css";
 
-import { buttonExample } from "./control-examples";
+import { PlaygroundOptions } from "./playground-options";
+import { PlaygroundCode, PreviewNotice } from "./playground-code";
+function defaults() {
+  const dark =
+    getComputedStyle(document.documentElement).colorScheme === "dark";
+  return {
+    layout: layouts.find((l) => l.id === "harbour")!,
+    options: {
+      ...startingOptions,
+      scene3D: dark ? ("hall" as const) : ("daylight" as const),
+      theme: dark ? ("dark" as const) : ("light" as const),
+    },
+    invalid: false,
+  };
+}
 export function Playground({
   startWithControls = false,
 }: {
   startWithControls?: boolean;
 }) {
-  const [initial] = useState(() => readPlayground(location.search));
+  const [initial] = useState(() => {
+    const query = new URLSearchParams(location.search);
+    return query.has("options") || query.has("track")
+      ? readPlayground(location.search)
+      : defaults();
+  });
   const [controls, showControls] = useState(
     startWithControls ||
       new URLSearchParams(location.search).get("tab") === "controls"
   );
-  const [last, record] = useState("viewer.getState()");
+
   const [layout, choose] = useState(initial.layout);
   const [options, set] = useState(initial.options);
   const [preset, pick] = useState(() =>
@@ -40,13 +56,15 @@ export function Playground({
       ? presets[0]
       : selectedPreset(location.search, initial.options)
   );
-  const edits = changedSettings(options, preset.options);
+
   const transparent = options.presentation === "transparent";
   const [format, select] =
     useState<keyof ReturnType<typeof snippets>>("JavaScript");
-  const [phone, resize] = useState(
-    () => new URLSearchParams(location.search).get("width") === "mobile"
-  );
+  const [width, resize] = useState(() => {
+    const value = new URLSearchParams(location.search).get("width");
+    return value === "mobile" || value === "desktop" ? value : "fit";
+  });
+  const phone = width === "mobile";
   const [invalid, warn] = useState(initial.invalid);
   const [revision, reset] = useState(0);
   const narrow = useNarrow();
@@ -57,15 +75,23 @@ export function Playground({
         : {
             ...options,
             camera3D:
-              options.camera3D ?? (phone || narrow ? narrowCamera : wideCamera),
+              options.camera3D ??
+              (layout.id === "harbour"
+                ? ({
+                    position: phone || narrow ? [23, 41, 54] : [23, 32, 48],
+                    target: [23, 0, 16.5],
+                  } as typeof wideCamera)
+                : phone || narrow
+                  ? narrowCamera
+                  : wideCamera),
           },
-    [options, phone, narrow, transparent]
+    [options, phone, narrow, transparent, layout.id]
   );
   const path =
     playgroundPath(layout.id, options) +
     "&preset=" +
     preset.id +
-    (phone ? "&width=mobile" : "") +
+    (width === "fit" ? "" : "&width=" + width) +
     (controls ? "&tab=controls" : "");
   useEffect(() => {
     history.replaceState(history.state, "", path);
@@ -74,6 +100,18 @@ export function Playground({
   const settings = useMemo(
     () => ({
       ...display,
+      // Controls supplies its own transport and view buttons for the same session.
+      ...(controls && !transparent
+        ? {
+            showViewControls: false,
+            showCameraControls: false,
+            showScenePicker: false,
+            flyThrough: display.flyThrough && {
+              ...display.flyThrough,
+              showControls: false,
+            },
+          }
+        : {}),
       source,
       view:
         display.initialView ??
@@ -85,33 +123,35 @@ export function Playground({
       onSceneChange: (scene3D: typeof options.scene3D) =>
         set((prev) => ({ ...prev, scene3D })),
     }),
-    [source, display]
+    [source, display, controls, transparent]
   );
   const viewer = useViewer(settings, true, revision);
-  const code = useMemo(() => snippets(displayOptions(display)), [display]);
-  function apply(next: Preset) {
+
+  function apply(next: Preset, settings = next.options) {
     pick(next);
-    set(next.options);
+    set(settings);
     reset((n) => n + 1);
     warn(false);
-    record("viewer.getState()");
   }
   const hint = options.flyThrough ? playbackHint(viewer, options) : "";
   const change = (patch: typeof options) => set({ ...options, ...patch });
   const trackPicker = (
-    <LayoutPicker
-      layout={layout}
-      choose={(next) => {
-        choose(next);
-        record("viewer.getState()");
-      }}
-    />
+    <div className="pg-track">
+      <LayoutPicker layout={layout} choose={choose} />
+      <ChevronDown size={narrow ? 16 : 15} aria-hidden />
+    </div>
   );
+  const visibleOptions = useMemo(() => displayOptions(display), [display]);
+  const inspector = { viewer, options, change };
   return (
-    <main className="portal-width lab-main playground">
+    <main className={controls ? "playground pg-controls" : "playground"}>
+      <h1 className="visually-hidden">Playground</h1>
       <header>
-        <h1>Playground</h1>
-        <div className="lab-tabs" role="group" aria-label="Playground mode">
+        <div
+          className="pg-segments pg-mode"
+          role="group"
+          aria-label="Playground mode"
+        >
           <button aria-pressed={!controls} onClick={() => showControls(false)}>
             Configure
           </button>
@@ -120,148 +160,115 @@ export function Playground({
           </button>
         </div>
         {!narrow && trackPicker}
-        <div className="lab-actions">
-          <button
-            className="lab-button"
-            onClick={() => {
-              choose(layouts[0]);
-              apply(presets[0]);
-              resize(false);
-              select("JavaScript");
-            }}
-          >
-            <RotateCcw size={15} /> Reset
-          </button>
-          <CopyButton label="Copy link" text={location.origin + path} />
-        </div>
+        {!narrow && (
+          <div className="pg-segments" role="group" aria-label="Preview width">
+            {(["fit", "desktop", "mobile"] as const).map((size, i) => (
+              <button
+                key={size}
+                aria-pressed={width === size}
+                onClick={() => resize(size)}
+              >
+                {["Fit", "Desktop", "Phone"][i]}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          className="pg-reset"
+          aria-label="Reset"
+          title="Restore Harbour Loop, Interactive settings and JavaScript at full width"
+          onClick={() => {
+            const fresh = defaults();
+            choose(fresh.layout);
+            apply(presets[0], fresh.options);
+            resize("fit");
+            select("JavaScript");
+          }}
+        >
+          <HeaderIcon name="reset" size={16} />
+          <span>Reset</span>
+        </button>
+        <CopyButton share label="Share" text={location.origin + path} />
       </header>
       {invalid && (
         <p role="alert">
           This link had invalid options. Showing the default settings.
         </p>
       )}
-      <div className={controls ? "lab-layout with-controls" : "lab-layout"}>
-        <aside className="lab-form">
-          {narrow && trackPicker}
-          {controls ? (
-            <Explorer
-              viewer={viewer}
-              options={options}
-              change={change}
-              record={record}
-            />
-          ) : (
-            <>
-              <div className="preset-picker">
-                <h3 id="presets">Start from a preset</h3>
-                <div role="group" aria-labelledby="presets">
-                  {presets.map((item) => (
-                    <button
-                      type="button"
-                      className="lab-button"
-                      key={item.id}
-                      aria-pressed={preset === item}
-                      onClick={() => apply(item)}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-                </div>
-                <p role="status">
-                  {preset.description}{" "}
-                  <strong>
-                    {edits ? "Customised · " : ""}
-                    {edits} {edits === 1 ? "setting" : "settings"} changed.
-                  </strong>
-                </p>
-                <p>
-                  Reset restores Interactive on Flight circuit at full width
-                  with JavaScript selected.
-                </p>
-              </div>
-              <Settings options={options} change={change} />
-            </>
-          )}
-        </aside>
-        <div className="lab-output">
-          <div className="lab-between">
-            <strong>{controls ? "API explorer" : "Live preview"}</strong>
-            <div className="lab-tabs">
-              {["Full width", "Mobile"].map((item, i) => (
-                <button
-                  key={item}
-                  aria-pressed={phone === !!i}
-                  onClick={() => resize(!!i)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
+      <div className="pg-layout">
+        <div className="pg-output">
           <div
             className={
-              phone ? "playground-stage phone-preview" : "playground-stage"
+              "pg-stage " +
+              (narrow ? "fit" : width) +
+              (transparent ? " checkerboard" : "")
             }
           >
-            <div
-              className={
-                transparent ? "course-gate checkerboard" : "course-gate"
-              }
-            >
-              <Screen
-                host={viewer.host}
-                error={viewer.error}
-                state={viewer.state}
-              />
-            </div>
+            <Screen
+              host={viewer.host}
+              error={viewer.error}
+              state={viewer.state}
+            />
           </div>
-          {!controls && hint && (
-            <p role="status" className="playback-hint">
-              {hint}
-            </p>
+          {controls ? (
+            <Playback {...inspector} />
+          ) : (
+            hint && (
+              <p role="status" className="playback-hint">
+                {hint}
+              </p>
+            )
+          )}
+          <div className="pg-bottom">
+            <PlaygroundCode
+              controls={controls}
+              narrow={narrow}
+              options={visibleOptions}
+              format={format}
+              select={select}
+              change={change}
+            />
+            {controls && !narrow && <Events viewer={viewer} />}
+          </div>
+        </div>
+        <aside className={controls ? "pg-inspector" : "pg-settings"}>
+          {narrow && !controls && (
+            <section>
+              <h3>Track</h3>
+              {trackPicker}
+            </section>
           )}
           {controls ? (
-            <>
-              <Code value={last} />
-              <Inspector viewer={viewer} />
-              <details>
-                <summary>Copy a play and pause button</summary>
-                <Code value={buttonExample} />
-              </details>
-            </>
+            <Explorer {...inspector} />
           ) : (
+            <PlaygroundOptions
+              options={options}
+              preset={preset}
+              apply={apply}
+              change={change}
+              narrow={narrow}
+            />
+          )}
+          {narrow && controls && (
             <>
-              <div className="lab-between">
-                <h2>Integration code</h2>
-                <button
-                  className="lab-button"
-                  onClick={() => downloadSample(layout.design)}
-                >
-                  <Download size={15} />
-                  Sample JSON
-                </button>
-              </div>
-              <div className="lab-tabs">
-                {(Object.keys(code) as (keyof typeof code)[]).map((k) => (
-                  <button
-                    key={k}
-                    aria-pressed={format === k}
-                    onClick={() => select(k)}
-                  >
-                    {k}
-                  </button>
-                ))}
-              </div>
-              <p>
-                {format === "JSON"
-                  ? "Save these display options with your track."
-                  : "Serve track.snapshot.json next to your page."}{" "}
-                <a href="/docs/events#events">SDK preview setup</a>
-              </p>
-              <Code value={code[format]} />
+              <Events viewer={viewer} />
+              {trackPicker}
             </>
           )}
-        </div>
+          {narrow && !controls && (
+            <PreviewNotice options={visibleOptions} change={change} />
+          )}
+          <div className="pg-tools">
+            <button onClick={() => downloadSample(layout.design)}>
+              <Download size={15} /> Sample JSON
+            </button>
+            <a href="/docs/events#events">SDK preview setup</a>
+            <p>
+              Serve track.snapshot.json next to your page. Reset restores
+              Harbour Loop and the starting settings.
+            </p>
+          </div>
+        </aside>
       </div>
     </main>
   );

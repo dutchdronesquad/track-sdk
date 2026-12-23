@@ -12,7 +12,7 @@ export const presets: Preset[] = [
   {
     id: "interactive",
     name: "Interactive",
-    description: "Visitors explore with built-in camera and flight controls.",
+    description: "Built-in buttons, visitors explore.",
     options: startingOptions,
   },
   {

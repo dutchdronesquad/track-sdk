@@ -32,7 +32,7 @@ try {
     page.locator("aside").getByRole("button", { name, exact: true });
   const button = (name) => page.getByRole("button", { name, exact: true });
   const click = (name) => button(name).click();
-  const code = () => page.locator(".lab-code code").first().innerText();
+  const code = () => page.locator(".pg-code code").first().innerText();
   let viewerDir = "packages/viewer";
   const published = resolve(
     "node_modules/.starter-test/node_modules/@trackdraw/viewer"
@@ -174,19 +174,30 @@ try {
   const eventExample = await checkRace(page, base);
   await checkPresets(page, base);
   await page.goto(base + "/explorer");
-  await page.getByRole("heading", { name: "Viewer state" }).waitFor();
+  await page.getByRole("heading", { name: "State now" }).waitFor();
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     const logo = await page.locator(".portal-nav .portal-brand").boundingBox();
     assert.equal(logo?.x, width === 390 ? 20 : 24);
     for (const mode of ["Configure", "Controls"]) {
       await click(mode);
+      const mobile = width === 390;
+      const controls = mode === "Controls";
       const screen = await page.locator(".viewer-mount").boundingBox();
-      assert.ok(
-        screen &&
-          screen.width >= (width === 390 ? 300 : 700) &&
-          screen.height >= 300,
-        `${mode} viewer collapsed at ${width}px`
+      assert.deepEqual(screen, {
+        x: 0,
+        y: 132,
+        width: mobile ? 390 : 1068,
+        height: mobile ? 286 : controls ? 440 : 468,
+      });
+      const codeBox = await page.locator(".pg-code pre").boundingBox();
+      assert.equal(
+        codeBox?.y,
+        mobile ? (controls ? 532 : 463) : controls ? 686 : 697
+      );
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        width
       );
     }
   }
@@ -194,17 +205,18 @@ try {
   await page
     .getByRole("combobox", { name: "Track", exact: true })
     .selectOption("technical");
-  await page.getByLabel("3D scene").selectOption("daylight");
+  await action("Daylight").click();
   await page.getByLabel("Obstacle numbers").check();
   await click("Controls");
   await page.reload();
-  await page.getByRole("heading", { name: "Viewer state" }).waitFor();
+  await page.getByRole("heading", { name: "State now" }).waitFor();
   assert.equal(
     await page
       .getByRole("combobox", { name: "Track", exact: true })
       .inputValue(),
     "technical"
   );
+  await page.getByText("Scene and layers").click();
   assert.equal(
     await page
       .getByRole("combobox", { name: "Scene", exact: true })
@@ -218,14 +230,15 @@ try {
     await page
       .getByRole("combobox", { name: "Track", exact: true })
       .inputValue(),
-    "circuit"
+    "harbour"
   );
   await click("Controls");
+  await page.getByText("Scene and layers").click();
   const scene = page.getByRole("combobox", { name: "Scene", exact: true });
   await scene.selectOption("hall");
   await page
-    .locator(".inspect-grid pre")
-    .filter({ hasText: /scenechange +hall/ })
+    .locator(".pg-events")
+    .filter({ hasText: /scenechange\s*hall/ })
     .waitFor();
   await action("2D").click();
   await page.getByText("Switch to 3D to fly.").waitFor();
@@ -233,16 +246,44 @@ try {
   await action("3D").click();
   await action("Play").click();
   await action("Pause").click();
-  assert.equal(await code(), "viewer.flight.pause()");
+  await page
+    .locator(".pg-events")
+    .getByText("viewer.flight.pause()", { exact: true })
+    .waitFor();
   await click("Configure");
   await click("Controls");
-  await action("Resume").waitFor();
+  await page
+    .locator(".pg-state")
+    .filter({ hasText: /cameraMode\s*"paused"/ })
+    .waitFor();
+  await action("Play").click();
+  await page
+    .locator(".pg-state")
+    .filter({ hasText: /cameraMode\s*"flight"/ })
+    .waitFor();
   assert.ok(!decodeURIComponent(page.url()).includes("progress"));
   await page.getByText(/flightpause/).waitFor();
   await action("Stop").click();
-  await page.getByText("Copy a play and pause button").click();
-  const custom = await page.locator("details code").innerText();
+  const custom = await code();
+  assert.match(custom, /flight.pause/);
+  await click("React");
+  assert.match(await code(), /useSyncExternalStore/);
+  await click("Clear");
+  await page.getByText("Waiting for an action…").waitFor();
   await click("Configure");
+  await click("Phone");
+  assert.equal((await page.locator(".viewer-mount").boundingBox())?.width, 390);
+  await click("Desktop");
+  assert.equal(
+    (await page.locator(".viewer-mount").boundingBox())?.width,
+    1068
+  );
+  await click("Fit");
+  await click("Use npm 1.3.0 only");
+  await button("Use npm 1.3.0 only").waitFor({ state: "detached" });
+  await click("JSON");
+  assert.doesNotMatch(await code(), /flyThrough|autoRotate|showCameraControls/);
+  await click("Interactive");
   const download = page.waitForEvent("download");
   await click("Sample JSON");
   snapshot = await (await download).path();
