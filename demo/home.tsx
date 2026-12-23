@@ -13,7 +13,11 @@ const routes = [
     "Build your own controls",
     "Connect your own buttons to the viewer.",
   ],
-  ["/cms", "Connect your backend", "Read tracks from your TrackDraw projects."],
+  [
+    "/integrations",
+    "Connect your backend",
+    "Read tracks from your TrackDraw projects.",
+  ],
   [
     "/docs#snapshot",
     "Use the track data",
@@ -23,7 +27,7 @@ const routes = [
 const examples = [
   [
     "race",
-    "/showcase#track",
+    "/integrations/race-event",
     "Race event website",
     "Switch between qualifying and the final on a race page.",
   ],

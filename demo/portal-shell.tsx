@@ -14,7 +14,7 @@ import "./developers.css";
 export const github = "https://github.com/dutchdronesquad/track-sdk";
 const links = [
   ["/playground", "Playground", "Configure a viewer and copy the code"],
-  ["/cms", "Integrations", "From your backend to your visitors"],
+  ["/integrations", "Integrations", "From your backend to your visitors"],
   ["/develop", "Examples", "Finished pages to start from"],
   ["/docs", "Docs", "Guides, settings, controls and help"],
 ];
@@ -179,12 +179,22 @@ export function Portal({
   }, [page]);
   return (
     <div className="portal">
-      <Header page={page} />
+      <Header
+        page={
+          page === "/cms" || page.startsWith("/integrations/")
+            ? "/integrations"
+            : page
+        }
+      />
       {children}
       <Footer
-        short={["/playground", "/explorer", "/docs", "/showcase"].includes(
-          page
-        )}
+        short={[
+          "/playground",
+          "/explorer",
+          "/docs",
+          "/showcase",
+          "/integrations/race-event",
+        ].includes(page)}
       />
     </div>
   );
