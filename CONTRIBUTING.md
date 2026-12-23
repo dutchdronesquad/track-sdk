@@ -60,6 +60,8 @@ See [Shared schema migration](docs/schema-migration.md) for ownership, compatibi
 
 ## Demo
 
+Run `npm run build:demo` followed by `npm run test:playground` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser test serves the static portal from disk, switches between Configure and Controls, and runs its generated examples against the built packages with WebGL disabled.
+
 Run `npm run dev:demo` and open `http://localhost:5180`. Set `DEMO_PORT` to use another port. TanStack Start serves the routes in `demo/src/routes`. Vite reloads demo changes. Restart `dev:demo` after changing package code or viewer styles to rebuild the local packages. Commit the generated route tree alongside route changes.
 
 The developer portal starts at `/`. In `/playground`, change the track, view, scene, layers and flight settings. Share the URL or copy JavaScript, HTML, React and JSON examples. Check `/explorer` with the host buttons and timeline, then inspect state and events. Use `/cms` to save a simulated event, change its source and compare linked and pinned results. CMS data lives in memory until reload. No keys or private data are needed. The quick start lives at `/docs`.

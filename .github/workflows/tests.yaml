@@ -50,6 +50,8 @@ jobs:
           for page in index playground explorer cms docs showcase develop scenarios; do
             test -s "demo/dist/client/$page.html"
           done
+      - name: Run generated playground examples in Chrome
+        run: npm run test:playground
       - name: Verify demo deployment bundle
         run: npx wrangler deploy --config wrangler.demo.jsonc --dry-run
       - name: Verify standalone package

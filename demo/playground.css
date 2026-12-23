@@ -1,0 +1,121 @@
+.playground .lab-layout {
+  grid-template-columns: minmax(230px, 25%) minmax(0, 1fr);
+}
+.playground .course-gate {
+  --edge: 12px;
+  border-radius: 26px 26px 0 0;
+  margin: 12px 0 42px;
+}
+.playground .course-gate .lab-screen {
+  height: clamp(340px, 31vw, 510px);
+  border-radius: 16px 16px 0 0;
+}
+.playground .course-gate:before,
+.playground .course-gate:after {
+  height: 28px;
+}
+.playground .phone-preview .lab-screen {
+  height: 355px;
+}
+.playground .lab-form h3 {
+  font:
+    700 19px Archivo,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-transform: none;
+  padding-bottom: 7px;
+  border-bottom: 2px solid currentColor;
+}
+.playground .lab-form select {
+  background: var(--paper);
+  border-color: var(--line);
+  font-size: 15px;
+}
+.playground .lab-form input {
+  accent-color: #2165da;
+}
+.playground .lab-tabs button {
+  font-family: inherit;
+}
+.playground .lab-tabs button[aria-pressed="true"] {
+  color: var(--paper);
+}
+.playground .lab-button:disabled {
+  cursor: not-allowed;
+}
+.playground a:not(.lab-button) {
+  color: var(--link);
+}
+.playground .lab-form p,
+.playground .lab-output p {
+  color: var(--mute);
+}
+.playground .inspect-grid pre {
+  background: #0b1b36;
+  font-family: "JetBrains Mono", monospace;
+}
+.playground summary {
+  font-weight: 650;
+  margin-top: 22px;
+}
+.playground .lab-code pre {
+  overflow: auto;
+  max-height: 380px;
+  min-height: 80px;
+}
+@media (max-width: 800px) {
+  .playground .lab-layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .playground .lab-output {
+    order: -1;
+    width: 100%;
+  }
+  .playground .with-controls .lab-output {
+    display: contents;
+  }
+  .playground .with-controls .lab-output > * {
+    width: 100%;
+    min-width: 0;
+  }
+  .playground
+    .with-controls
+    .lab-output
+    > :is(.lab-between, .playground-stage, .lab-code) {
+    order: -1;
+  }
+  .playground .lab-output h2 {
+    font-size: 19px;
+  }
+  .playground .lab-between .lab-button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .playground .lab-form {
+    width: 100%;
+    margin: 12px 0;
+    gap: 14px;
+  }
+  .playground .lab-code pre {
+    max-height: 245px;
+  }
+  .playground .lab-tabs {
+    flex-wrap: wrap;
+  }
+  .playground .lab-tabs button {
+    padding-inline: 7px;
+  }
+  .playground .lab-form h3,
+  .playground .lab-form p {
+    grid-column: 1/-1;
+  }
+  .playground .lab-screen {
+    max-height: 350px;
+  }
+  .playground .inspect-grid pre {
+    min-height: 120px;
+    max-height: 190px;
+  }
+}
