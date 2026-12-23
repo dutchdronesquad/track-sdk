@@ -175,6 +175,8 @@ try {
   await page.getByRole("heading", { name: "Viewer state" }).waitFor();
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
+    const logo = await page.locator(".portal-nav .portal-brand").boundingBox();
+    assert.equal(logo?.x, width === 390 ? 20 : 24);
     for (const mode of ["Configure", "Controls"]) {
       await click(mode);
       const screen = await page.locator(".viewer-mount").boundingBox();

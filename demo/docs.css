@@ -156,7 +156,7 @@
   display: block;
   padding: 5px 12px;
 }
-.guide aside strong {
+.guide aside nav strong {
   margin-top: 22px;
   font-size: 14px;
   font-weight: 640;
@@ -232,12 +232,12 @@
   grid-template-columns: minmax(0, 1fr) 370px;
   gap: 48px;
 }
-.steps {
+.guide .steps {
   padding-left: 35px;
   border-left: 2px solid color-mix(in srgb, var(--td-link) 40%, transparent);
   margin-left: 15px;
 }
-.steps h2 {
+.guide .steps h2 {
   position: relative;
   font-size: 20px;
   font-weight: 640;
@@ -249,10 +249,10 @@
   align-items: center;
   margin: 34px 0 12px;
 }
-.steps h2:first-child {
+.guide .steps h2:first-child {
   margin-top: 0;
 }
-.steps h2 span {
+.guide .steps h2 span {
   position: absolute;
   left: -52px;
   border: 2px solid var(--td-link);
@@ -388,7 +388,7 @@
   gap: 28px;
 }
 .docs-lookup a,
-.task-link strong {
+.docs-tasks a strong {
   font-size: 17px;
   font-weight: 620;
 }
@@ -400,25 +400,46 @@
   font-size: 15.5px;
   line-height: 1.55;
 }
-.task-link {
+.docs-tasks a {
   border-top: 1px solid var(--td-border);
   padding: 15px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.task-link strong {
+.docs-tasks a strong {
   display: block;
 }
-.task-link span span {
+.docs-tasks a span span {
   color: var(--td-text-muted);
   font-size: 15.5px;
 }
-.task-link svg {
+.docs-tasks a svg {
   color: var(--td-text-muted);
   flex: none;
 }
+.task-link {
+  border-top: 1px solid var(--td-border);
+  padding: 16px 25px 16px 0;
+  position: relative;
+  display: block;
+}
+.task-link span {
+  display: block;
+  color: var(--td-text-muted);
+  font-size: 15px;
+}
+.task-link:after {
+  content: "›";
+  position: absolute;
+  right: 6px;
+  top: calc(50% - 15px);
+  font-size: 20px;
+}
 @media (min-width: 901px) {
+  .portal-nav .portal-width:has(nav a[href="/playground"][aria-current]) {
+    width: calc(100% - 48px);
+  }
   .portal:not(.portal-home) .portal-nav .portal-width {
     min-height: 63px;
   }
@@ -574,11 +595,11 @@
   .search-panel > div:last-child {
     font-size: 12px;
   }
-  .steps {
+  .guide .steps {
     padding-left: 22px;
     margin-left: 12px;
   }
-  .steps h2 span {
+  .guide .steps h2 span {
     left: -36px;
     width: 26px;
     line-height: 22px;

@@ -202,7 +202,7 @@ function Overview() {
             "Start from what you see on the page",
           ],
         ].map(([href, title, hint]) => (
-          <a className="task-link" href={href} key={href}>
+          <a href={href} key={href}>
             <span>
               <strong>{title}</strong>
               <span>{hint}</span>

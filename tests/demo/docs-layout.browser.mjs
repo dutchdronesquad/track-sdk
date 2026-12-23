@@ -35,7 +35,14 @@ export async function checkDocsLayout(page, base) {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width
     );
-    if (!phone) {
+    if (phone) {
+      assert.equal(
+        await page
+          .locator(".guide aside button strong")
+          .evaluate((el) => getComputedStyle(el).fontSize),
+        "16px"
+      );
+    } else {
       await check("#docs-menu [aria-current]", { x: 88, y: 98, width: 224 });
       await page.goto(base + "/docs/archives");
       await page.evaluate(() => document.fonts.ready);
