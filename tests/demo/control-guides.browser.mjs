@@ -43,11 +43,29 @@ async function bundle(source, react) {
   };
 }
 export async function controlExamples(page, base) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const fits = async () =>
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      )
+    );
+  await page.goto(base + "/docs/methods", { waitUntil: "networkidle" });
+  await fits();
+  const seek = page.locator("#flight-seek");
+  assert.ok(await seek.evaluate((el) => el.open));
+  await seek.locator("summary").click();
+  assert.ok(await seek.evaluate((el) => !el.open));
+  await page.goto(base + "/docs/methods#createTrackDrawViewer");
+  await page.locator("#createTrackDrawViewer").waitFor();
   await page.goto(base + "/docs/methods#flight-seek");
   await page
     .getByText("flight.seek(progress: number): boolean", { exact: true })
     .waitFor();
   await page.goto(base + "/docs/custom-controls");
+  await fits();
+  await page.setViewportSize(viewport);
   const toolbar = page.getByRole("group", { name: "Host controls" });
   const button = (name) => toolbar.getByRole("button", { name, exact: true });
   await button("Play").click();
@@ -60,12 +78,24 @@ export async function controlExamples(page, base) {
   assert.ok(await toolbar.getByRole("slider").isDisabled());
   await button("3D").click();
   const examples = [];
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedToolbar = text;
+        },
+      },
+    })
+  );
   for (const name of ["JavaScript", "React"]) {
     await page.getByRole("button", { name, exact: true }).click();
-    const source = await page.locator(".control-code code").textContent();
+    await page.getByRole("button", { name: "Copy", exact: true }).click();
+    const source = await page.evaluate(() => window.copiedToolbar);
     examples.push(await bundle(source, name === "React"));
   }
-  await page.getByRole("link", { name: "Open Controls", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Try the commands live", exact: true })
+    .click();
   await page
     .locator("button[aria-pressed=true]")
     .filter({ hasText: "Controls" })

@@ -163,7 +163,7 @@ export const guides = {
     group: "Control the viewer",
     title: "Your own controls",
     description:
-      "Hide the built-in buttons and let the viewer tell your toolbar what to show.",
+      "Hide the built-in buttons, send commands from your own, and let the viewer tell you what they should show.",
     sections: [
       ["live", "Live example", "Try the host toolbar and timeline."],
       [
@@ -189,7 +189,7 @@ export const guides = {
     group: "Control the viewer",
     title: "Methods",
     description:
-      "Choose a handle, change the view and control the camera or flight. Expand a method for its arguments, return value and availability.",
+      "mountTrack() returns the viewer with these methods. A camera or flight command returns true when it is accepted. It returns false when nothing happened, and never throws.",
     sections: methods.map(
       ({ id, title }) =>
         [id, title, "Viewer methods and return values."] as const

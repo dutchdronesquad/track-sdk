@@ -5,14 +5,16 @@ function highlight(line: string) {
     .split(
       /(\/\/.*|"[^"]*"|--(?:template)?|\b(?:npm|cd|import|from|export|function|const|new|catch|if|return|await|let|null|false|try|async|(?<![@.])\d+(?:\.\d+)?(?!\.)|\w+(?= ?: ))\b)/g
     )
-    .map((token, i) => {
+    .map((token, i, parts) => {
       if (i % 2 === 0) return token;
       const kind = token.startsWith("//")
         ? "comment"
         : token.startsWith('"')
-          ? "string"
+          ? parts[i + 1]?.startsWith(" : ")
+            ? "property"
+            : "string"
           : token.startsWith("--") ||
-              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera|presentation|showResetControl|showRaceLineCurtain)$/.test(
+              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera|presentation|showResetControl|showRaceLineCurtain|showViewControls|flyThrough|showControls)$/.test(
                 token
               )
             ? "property"
