@@ -3,7 +3,7 @@ import { CodePanel } from "./example-panels";
 function highlight(line: string) {
   return line
     .split(
-      /(\/\/.*|"[^"]*"|--(?:template)?|\b(?:npm|cd|import|from|export|function|const|new|catch|if|return|await|let|null|try|async|(?<![@.])\d+(?:\.\d+)?(?!\.)|\w+(?= ?: ))\b)/g
+      /(\/\/.*|"[^"]*"|--(?:template)?|\b(?:npm|cd|import|from|export|function|const|new|catch|if|return|await|let|null|false|try|async|(?<![@.])\d+(?:\.\d+)?(?!\.)|\w+(?= ?: ))\b)/g
     )
     .map((token, i) => {
       if (i % 2 === 0) return token;
@@ -12,11 +12,11 @@ function highlight(line: string) {
         : token.startsWith('"')
           ? "string"
           : token.startsWith("--") ||
-              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera)$/.test(
+              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera|presentation|showResetControl|showRaceLineCurtain)$/.test(
                 token
               )
             ? "property"
-            : /^(null|\d+(?:\.\d+)?)$/.test(token)
+            : /^(null|false|\d+(?:\.\d+)?)$/.test(token)
               ? "number"
               : "keyword";
       return (

@@ -73,7 +73,7 @@ export const settings = [
     ],
   },
   {
-    id: "view",
+    id: "view-options",
     title: "2D and 3D",
     items: [
       [
@@ -97,7 +97,7 @@ export const settings = [
     ],
   },
   {
-    id: "theme",
+    id: "theme-options",
     title: "Theme and presentation",
     items: [
       [
