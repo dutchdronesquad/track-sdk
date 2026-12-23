@@ -34,7 +34,7 @@ export async function guideExamples(page, base) {
       )
     );
   await page.goto(base + "/docs/loading-tracks");
-  output.Loading = await code();
+  output.Loading = await trackGuides(page, base);
   await page.goto(base + "/docs/transparent");
   await page.locator(".overlay-track canvas:visible").first().waitFor();
   await page.getByRole("button", { name: "Night", exact: true }).press("Enter");
@@ -133,4 +133,85 @@ export async function guideExamples(page, base) {
   output.HTML = await page.locator("section:has(#html) pre").textContent();
   await page.setViewportSize(viewport);
   return output;
+}
+
+// Run the two excerpts with the host values that the guide leaves to the caller.
+async function trackGuides(page, base) {
+  const initial = page.viewportSize();
+  const loading = await page.locator("section:has(#status) pre").textContent();
+  const replace = await page.locator("section:has(#replace) pre").textContent();
+  const script = await transform(
+    `
+import { mountTrack as mount } from "@trackdraw/viewer";
+import "@trackdraw/viewer/static/trackdraw-viewer.css";
+const source = "/harbour.snapshot.json";
+const signal = new AbortController().signal;
+const message = document.createElement("p");
+function showMessage(text) { throw new Error(text); }
+let viewer;
+async function mountTrack(...args) {
+  viewer = await mount(...args);
+  return viewer;
+}
+async function open() {
+${loading}
+}
+await open();
+${replace}
+await show("/breakwater.snapshot.json");
+if (message.textContent) throw new Error(message.textContent);
+`,
+    { loader: "ts" }
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  const checkWidth = async () =>
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      390
+    );
+  await checkWidth();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.locator(".load-states canvas:visible").first().waitFor();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Open your own file" }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "broken.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
+  await page.locator(".local-track [role=alert]").waitFor();
+  await page
+    .locator(".track-action input")
+    .setInputFiles("demo/race-event/harbour.snapshot.json");
+  await page.locator(".local-track canvas:visible").first().waitFor();
+  await checkWidth();
+  await page
+    .locator(".local-track")
+    .getByRole("button", { name: "Close", exact: true })
+    .click();
+  assert.equal(await page.locator(".local-track").count(), 0);
+  await page.goto(base + "/docs/scenes");
+  await page.evaluate(() => document.fonts.ready);
+  await checkWidth();
+  const sceneLinks = await page
+    .locator("#scenes a")
+    .evaluateAll((links) =>
+      links.map(
+        (a) => JSON.parse(new URL(a.href).searchParams.get("options")).scene3D
+      )
+    );
+  assert.deepEqual(sceneLinks, ["grid", "daylight", "hall", "alkmaar"]);
+  const link = new URL(
+    await page.locator(".track-action a").getAttribute("href"),
+    base
+  );
+  assert.equal(link.searchParams.get("track"), "harbour");
+  assert.deepEqual(JSON.parse(link.searchParams.get("options")).camera3D, {
+    position: [23, 32, 48],
+    target: [23, 0, 16],
+  });
+  await page.setViewportSize(initial);
+  return script.code;
 }

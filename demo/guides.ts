@@ -77,7 +77,7 @@ export const guides = {
     group: "Show a track",
     title: "Loading tracks",
     description:
-      "Pass a URL, a file or a snapshot object to mountTrack(). The viewer checks the track before drawing it.",
+      "The viewer takes an address, a file or an object. It checks every track before it draws.",
     sections: [
       [
         "sources",
@@ -98,7 +98,7 @@ export const guides = {
     group: "Show a track",
     title: "Scenes and camera",
     description:
-      "Choose what surrounds the course and where visitors start looking.",
+      "Choose what surrounds the course and where a visitor starts looking.",
     sections: [
       [
         "scenes",

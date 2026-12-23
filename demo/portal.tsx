@@ -1,14 +1,10 @@
+import { Scenes, LoadingTracks } from "./track-guides";
 import { Troubleshooting, Versions } from "./help-guides";
 import sampleTrack from "./assets/portal/qs-light.webp";
 import { Snapshots, Archives } from "./data-guides";
 import { Backend, LivePinned, RestApi } from "./backend-guides";
 import { CustomControls, Methods, Events } from "./control-guides";
-import {
-  Configuration,
-  Scenes,
-  LoadingTracks,
-  Transparent,
-} from "./viewer-guides";
+import { Configuration, Transparent } from "./viewer-guides";
 import { useEffect, useState } from "react";
 import { guides, pages, guideUrl, type Guide } from "./guides";
 import { Portal } from "./portal-shell";
@@ -151,6 +147,15 @@ const articles = {
   troubleshooting: Troubleshooting,
   versions: Versions,
 };
+function articleClass(page: Guide) {
+  if (page === "overview") return "overview";
+  if (page === "loading-tracks" || page === "scenes") return "track-guide";
+  if (page === "configuration") return "lab-docs settings-page";
+  const { group } = guides[page];
+  if (group === "Help") return "help-guide";
+  if (group === "Start") return "start-guide";
+  return "lab-docs";
+}
 export function Docs({ page }: { page: Guide }) {
   const [expanded, setExpanded] = useState(false);
   const { title, description, sections, group } = guides[page];
@@ -198,19 +203,7 @@ export function Docs({ page }: { page: Guide }) {
             })}
           </nav>
         </aside>
-        <article
-          className={
-            page === "overview"
-              ? "overview"
-              : page === "configuration"
-                ? "lab-docs settings-page"
-                : group === "Help"
-                  ? "help-guide"
-                  : group === "Start"
-                    ? "start-guide"
-                    : "lab-docs"
-          }
-        >
+        <article className={articleClass(page)}>
           <h1>
             {page === "overview"
               ? "Docs"

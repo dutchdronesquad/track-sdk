@@ -1,0 +1,243 @@
+.track-guide figure {
+  margin: 0;
+}
+.track-guide figcaption {
+  margin-top: 9px;
+}
+.track-guide #sources [role="row"] {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--td-border);
+  color: var(--td-text-muted);
+  overflow-wrap: anywhere;
+}
+.track-guide #sources [role="row"]:first-child {
+  font-size: 14px;
+  font-weight: 560;
+}
+.track-guide :is(#sources, .track-note) code {
+  font-size: 0.9em;
+  color: var(--td-text);
+}
+.track-guide .track-note {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: light-dark(var(--td-background-quiet), var(--td-fill));
+  line-height: 1.55;
+}
+.track-note a {
+  font-weight: 560;
+  color: var(--td-link);
+  text-decoration: none;
+}
+.load-states,
+.track-guide #scenes,
+.camera-example {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+.load-states {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 16px;
+  gap: 20px;
+}
+.load-states figure > div {
+  height: 172px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  background-color: var(--td-viewer-background);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.load-states .track-ready {
+  content: var(--td-qs);
+}
+.load-states figure > div > svg {
+  color: var(--td-error);
+}
+.load-states h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 640;
+}
+.track-guide .load-states p {
+  margin: 0;
+  font-size: 15px;
+}
+.track-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 38px;
+  border-top: 1px solid var(--td-border);
+  padding-top: 22px;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.track-action :is(a, button),
+.load-states figure > div > button,
+.local-track > div:first-child > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  white-space: nowrap;
+  border: 1px solid var(--td-primary);
+  background: var(--td-primary);
+  color: var(--td-on-primary);
+  border-radius: 8px;
+  font: 600 15px var(--td-font);
+  text-decoration: none;
+}
+.load-states figure > div > button,
+.local-track > div:first-child > button {
+  height: 40px;
+  border-color: var(--td-border-strong);
+  background: var(--td-surface);
+  color: var(--td-text);
+}
+.track-action :is(a, button):hover,
+.load-states figure > div > button:hover,
+.local-track > div:first-child > button:hover {
+  filter: brightness(0.93);
+}
+.local-track > div:first-child {
+  margin: 20px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+.track-preview {
+  position: relative;
+  height: 400px;
+}
+.track-preview > div {
+  width: 100%;
+  height: 100%;
+}
+.track-preview > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.track-guide #scenes a {
+  display: block;
+  height: 212px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--td-viewer-background);
+}
+.track-guide #scenes img,
+.load-states .track-ready,
+.camera-plan img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.track-guide .grid {
+  content: var(--td-grid);
+}
+.track-guide .alkmaar {
+  content: var(--td-alk);
+}
+.camera-plan img {
+  content: var(--td-plan);
+}
+.track-action a {
+  line-height: 1.5;
+}
+.track-guide #scenes figcaption,
+.camera-plan figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--td-text-muted);
+  font-size: 15px;
+}
+.track-guide #scenes code {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--td-text);
+}
+.track-guide :is(#scenes, .load-states) + .example-code {
+  margin-top: 22px;
+}
+.camera-example {
+  gap: 24px;
+  margin-top: 16px;
+}
+.track-guide .camera-example .example-code {
+  margin-top: 0;
+}
+.camera-example pre {
+  font-size: 13px;
+}
+.track-guide .camera-example p {
+  margin-top: 14px;
+  font-size: 16px;
+}
+.camera-plan > div {
+  position: relative;
+  height: 264px;
+  overflow: hidden;
+  border: 1px solid var(--td-border);
+  border-radius: 12px;
+}
+.camera-plan svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--td-preview);
+}
+.camera-plan figcaption {
+  gap: 18px;
+}
+.camera-plan span::before {
+  display: inline-block;
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 6px;
+  margin-right: 7px;
+  background: var(--td-preview);
+}
+.camera-plan span + span::before {
+  box-sizing: content-box;
+  width: 7px;
+  height: 7px;
+  background: none;
+  border: 2px solid var(--td-preview);
+}
+@media (max-width: 680px) {
+  .load-states,
+  .camera-example,
+  .track-guide #scenes {
+    grid-template-columns: 1fr;
+  }
+  .track-action {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .track-guide #sources [role="row"] {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}

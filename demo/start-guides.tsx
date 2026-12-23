@@ -1,10 +1,10 @@
 import { useDarkTheme } from "./use-dark-theme";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import sampleTrack from "./assets/portal/qs-light.webp";
 import harbour from "./race-event/harbour.snapshot.json";
 import { downloadFile } from "./examples";
-import { CodePanel } from "./example-panels";
+import { Snippet } from "./guide-code";
 import { HeaderIcon } from "./header-icon";
 import { guides } from "./guides";
 import { playgroundPath } from "./portal-model";
@@ -107,59 +107,6 @@ onMount(() => {
   javascript: mainScript("daylight"),
 };
 
-function highlight(line: string) {
-  return line
-    .split(
-      /("[^"]*"|--(?:template)?|\b(?:npm|cd|import|from|export|function|const|new|catch|if|return|await|let|null|480|\w+(?=: ))\b)/g
-    )
-    .map((token, i) => {
-      if (i % 2 === 0) return token;
-      const kind = token.startsWith('"')
-        ? "string"
-        : token.startsWith("--") ||
-            /^(source|signal|initialView|scene3D|height)$/.test(token)
-          ? "property"
-          : /^(null|\d+)$/.test(token)
-            ? "number"
-            : "keyword";
-      return (
-        <span key={i} style={{ color: "var(--td-code-" + kind + ")" }}>
-          {token}
-        </span>
-      );
-    });
-}
-function Snippet({
-  heading,
-  code,
-  display = code,
-}: {
-  heading: ReactNode;
-  code: string;
-  display?: string;
-}) {
-  const lines = display.split("\n");
-  return (
-    <CodePanel
-      text={code}
-      heading={typeof heading === "string" ? <code>{heading}</code> : heading}
-    >
-      {lines.map((line, i) => {
-        const focus =
-          code === reactComponent &&
-          /const abort|abort\.abort|mounted\.then/.test(line);
-        return (
-          <Fragment key={i}>
-            <span className={focus ? "focus-line" : undefined}>
-              {highlight(line)}
-            </span>
-            {i < lines.length - 1 ? "\n" : ""}
-          </Fragment>
-        );
-      })}
-    </CodePanel>
-  );
-}
 function Step({ index, children }: { index: number; children: ReactNode }) {
   const [id, label] = guides["quick-start"].sections[index];
   return (
@@ -283,6 +230,11 @@ export function Frameworks() {
       <div id="component">
         <Snippet
           code={examples[selected]}
+          focus={
+            selected === "react"
+              ? /const abort|abort\.abort|mounted\.then/
+              : undefined
+          }
           heading={guides.frameworks.sections
             .filter(
               ([id]) =>
