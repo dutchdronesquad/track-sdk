@@ -6,10 +6,9 @@ import light from "./assets/portal/fly-light.webp";
 import dark from "./assets/portal/fly-dark.webp";
 import { Pause } from "lucide-react";
 import { github } from "./portal-shell";
-import { Code, useViewer } from "./portal-viewer";
-import { Comparison, Next } from "./viewer-guides";
+import { useViewer } from "./portal-viewer";
+import { ReferenceTable } from "./reference-table";
 import {
-  buttonExample,
   controlTrack,
   controlsUrl,
   vanillaExample,
@@ -25,47 +24,6 @@ import {
 } from "./control-reference";
 import "./control-guides.css";
 
-function Preview() {
-  return (
-    <p className="guide-note">
-      <a href="/docs/events#events">SDK preview setup</a> · These controls
-      require the development build.{" "}
-      <a href={github + "/issues/83"}>Step 2 of #83</a> will change some names.
-    </p>
-  );
-}
-function Examples() {
-  const [react, select] = useState(false);
-  return (
-    <div className="control-code">
-      <div role="group" aria-label="Example language">
-        {["JavaScript", "React"].map((name) => (
-          <button
-            type="button"
-            key={name}
-            onClick={() => select(name === "React")}
-            aria-pressed={react === (name === "React")}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <Code
-        key={String(react)}
-        value={react ? reactSubscription : buttonExample}
-      />
-    </div>
-  );
-}
-function OpenControls() {
-  return (
-    <Next
-      hint="Try the commands and watch the state change."
-      href={controlsUrl}
-      label="Open Controls"
-    />
-  );
-}
 function clock(seconds: number) {
   return (
     Math.floor(seconds / 60) +
@@ -387,69 +345,121 @@ export function Methods() {
     </>
   );
 }
+const subscription = `const off = viewer.on("statechange", (state) => {
+  playButton.disabled = !state.flightAvailable;
+  playButton.textContent =
+    state.cameraMode === "flight" ? "Pause" : "Play";
+});
+
+off(); // when this toolbar is removed`;
+
 export function Events() {
+  const [language, select] = useState("JavaScript");
+  useEffect(() => {
+    function reveal() {
+      if (location.hash === "#events") {
+        const preview = document.getElementById("events");
+        if (preview instanceof HTMLDetailsElement) preview.open = true;
+      }
+    }
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, []);
   return (
     <>
-      <Preview />
-      <h2 id="listen">Three events to start with</h2>
-      <p>
-        Every callback receives the full read-only ViewerState, including
-        changes made by the built-in buttons. Read getState() once for the
-        initial render. Subscribing does not replay the current state.
-      </p>
-      <Comparison
-        headers={["Event", "When to use it"]}
-        rows={Object.entries(mainEvents)}
-      />
-      <h2 id="temporary">Seven temporary events</h2>
-      <p>
-        New integrations should use statechange instead. These preview events
-        also carry ViewerState and are scheduled for removal in #83.
-      </p>
-      <Comparison
-        headers={["Event", "Current trigger"]}
-        rows={Object.entries(temporaryEvents)}
-      />
-      <h2 id="state">getState()</h2>
-      <p>
-        The same frozen object is returned until something changes. A successful
-        mount can precede camera readiness. Wait for 3D, cameraReady and
-        flightAvailable before starting a lap.
-      </p>
-      <Comparison
-        headers={["Field", "Values", "Meaning"]}
-        rows={Object.entries(fields).map(([field, values]) => [
-          field,
-          ...values,
-        ])}
-      />
-      <p>
-        Today, seek takes a fraction. The planned API replaces progress with
-        timeSeconds and accepts seconds for seek.
-      </p>
-      <h2 id="subscribe">Subscribe in JavaScript or React</h2>
-      <p>
-        Use the viewer from{" "}
-        <a href="/docs/custom-controls#hide">the mount step</a>. Call the
-        returned off function when the button goes away. In React import
-        useCallback and useSyncExternalStore from React and pass the mounted
-        handle as viewer.
-      </p>
-      <Examples />
-      <h2 id="errors">Errors</h2>
-      <p>
-        Catch rejected mountTrack() and setSource() promises. There is no error
-        event yet. If 3D fails, available3D becomes false and the viewer falls
-        back to 2D. Keep the plan usable and disable camera commands.
-      </p>
-      <h2 id="events">SDK preview setup</h2>
-      <p>
-        Clone <a href={github}>track-sdk</a> alongside your app. Run{" "}
-        <code>npm ci</code> on main in the SDK repository to build both
-        packages. In your app, install the local packages.
-      </p>
-      <Code value="npm install ../track-sdk/packages/schema ../track-sdk/packages/viewer" />
-      <OpenControls />
+      <details id="events">
+        <summary>Needs the preview build</summary>
+        <p>
+          Clone <a href={github}>track-sdk</a> alongside your app. Run{" "}
+          <code>npm ci</code> on main in the SDK repository to build both
+          packages. In your app, install the local packages.
+        </p>
+        <Snippet code="npm install ../track-sdk/packages/schema ../track-sdk/packages/viewer" />
+      </details>
+      <div id="subscribe">
+        <Snippet
+          key={language}
+          heading={["JavaScript", "React"].map((name) => (
+            <button
+              key={name}
+              aria-pressed={name === language}
+              onClick={() => select(name)}
+            >
+              {name}
+            </button>
+          ))}
+          code={language === "React" ? reactSubscription : subscription}
+        />
+      </div>
+      <section>
+        <h2 id="listen">Three events are enough</h2>
+        <p>Every listener receives the complete state.</p>
+        <ReferenceTable
+          id="events-table"
+          headers={["Use this", "For", "It fires when"]}
+          rows={Object.entries(mainEvents).map(([name, [use, when]]) => [
+            <code key={name}>{name}</code>,
+            <strong key={use}>{use}</strong>,
+            when,
+          ])}
+        />
+      </section>
+      <section>
+        <h2 id="temporary">Seven more, for now</h2>
+        <p>
+          The preview build also has these. They are planned to go, because the
+          state already says the same.
+        </p>
+        <div className="temporary-events">
+          {Object.entries(temporaryEvents).map(([name, hint]) => (
+            <code key={name} title={hint}>
+              {name}
+            </code>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2 id="state">The state</h2>
+        <p>
+          What getState() returns, and what each event carries. It is read-only.
+        </p>
+        <ReferenceTable
+          id="state-table"
+          headers={["Field", "Values", "Meaning"]}
+          rows={Object.entries(fields).map(([name, [values, meaning]]) => [
+            <code key={name}>{name}</code>,
+            <code key={values}>{values}</code>,
+            meaning,
+          ])}
+        />
+      </section>
+      <section>
+        <h2 id="react">In React</h2>
+        <p>
+          getState() returns the same object until something changes, so React
+          can read it directly.
+        </p>
+        <Snippet
+          code={`function useViewerState(viewer: MountedTrack) {
+  return useSyncExternalStore(
+    (changed) => viewer.on("statechange", changed),
+    () => viewer.getState()
+  );
+}`}
+        />
+      </section>
+      <section>
+        <h2 id="errors">Errors</h2>
+        <p>
+          There is no error event yet. A failed load rejects mountTrack() or
+          setSource(). When 3D stops working, available3D becomes false.
+        </p>
+      </section>
+      <div className="track-action">
+        Watch events and state while you press the buttons.
+        <a href={controlsUrl}>Open Controls</a>
+      </div>
     </>
   );
 }

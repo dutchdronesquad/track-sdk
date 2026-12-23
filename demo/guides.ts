@@ -199,8 +199,14 @@ export const guides = {
     group: "Control the viewer",
     title: "Events and state",
     description:
-      "Keep your controls in sync with visitor actions, camera changes and the end of a flight.",
+      "The viewer tells you when something changes, whoever caused it: your code, a built-in button or the end of a lap.",
     sections: [
+      [
+        "subscribe",
+        "Subscribe",
+        "Follow state changes in JavaScript and React.",
+        "useSyncExternalStore",
+      ],
       [
         "listen",
         "Three events",
@@ -219,12 +225,7 @@ export const guides = {
         "Read a complete snapshot of the viewer.",
         Object.keys(fields).join(" ") + " viewer.getState",
       ],
-      [
-        "subscribe",
-        "Subscribe",
-        "Follow state changes in JavaScript and React.",
-        "useSyncExternalStore",
-      ],
+      ["react", "In React", "Read viewer state with useSyncExternalStore."],
       ["errors", "Errors", "Handle rejected loads and 3D fallback."],
       [
         "events",
@@ -312,7 +313,7 @@ export const guides = {
     group: "Track data",
     title: "Snapshots",
     description:
-      "A snapshot holds one track in JSON. Read and check it without mounting a viewer.",
+      "A snapshot is one track in a JSON file. You can read and check it without the viewer.",
     sections: [
       [
         "load",
@@ -322,7 +323,7 @@ export const guides = {
       ],
       [
         "read",
-        "Read a track without a viewer",
+        "Read a track",
         "Read metadata and obstacles with @trackdraw/schema.",
         "validateViewerDesignSnapshot",
       ],
@@ -334,7 +335,7 @@ export const guides = {
       ],
       [
         "update",
-        "Three version numbers",
+        "Version numbers",
         "Distinguish package, snapshot and presentation versions.",
         "pin version",
       ],

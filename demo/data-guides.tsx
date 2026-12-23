@@ -1,6 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
-import { FileDown, TriangleAlert, Check } from "lucide-react";
+import { Snippet } from "./guide-code";
+import { HeaderIcon } from "./header-icon";
+import { ReferenceTable } from "./reference-table";
+import { FileDown, Check } from "lucide-react";
 import { github } from "./portal-shell";
 import { Code } from "./portal-viewer";
 import { Comparison, Next } from "./viewer-guides";
@@ -10,7 +13,8 @@ import { checkFile, checkJson } from "./track-check";
 import harbour from "./race-event/harbour.snapshot.json";
 import "./data-guides.css";
 
-function Downloads({ both = false }: { both?: boolean }) {
+function Downloads({ onOpen }: { onOpen?: () => void }) {
+  const both = !!onOpen;
   const ready = useHydrated();
   const [failed, setFailed] = useState(false);
   async function archive() {
@@ -26,10 +30,9 @@ function Downloads({ both = false }: { both?: boolean }) {
     }
   }
   return (
-    <div className="lab-actions">
+    <div className={both ? "snapshot-actions" : "lab-actions"}>
       {both && (
         <button
-          className="lab-button"
           disabled={!ready}
           onClick={() =>
             downloadFile(
@@ -40,15 +43,23 @@ function Downloads({ both = false }: { both?: boolean }) {
             )
           }
         >
-          <FileDown size={16} />
+          <HeaderIcon name="file" size={16} />
           Download sample .json
         </button>
       )}
-      <button className="lab-button" disabled={!ready} onClick={archive}>
-        <FileDown size={16} />
-        Download sample .tdviewer.zip
+      <button
+        className={both ? undefined : "lab-button"}
+        disabled={!ready}
+        onClick={archive}
+      >
+        {both ? <HeaderIcon name="file" size={16} /> : <FileDown size={16} />}
+        {both ? "Download sample .zip" : "Download sample .tdviewer.zip"}
       </button>
-      {both && <a href="#check">Try your own file</a>}
+      {both && (
+        <button className="try-file" disabled={!ready} onClick={onOpen}>
+          Try your own file
+        </button>
+      )}
       {failed && (
         <span role="alert">Could not build the archive. Try again.</span>
       )}
@@ -56,7 +67,7 @@ function Downloads({ both = false }: { both?: boolean }) {
   );
 }
 const sample = JSON.stringify(harbour, null, 2);
-const invalidGate = { ...harbour.design.shapes[0], width: 0 };
+const invalidGate = { ...harbour.design.shapes[0], width: -2.6 };
 const broken = JSON.stringify({
   ...harbour,
   design: {
@@ -64,8 +75,16 @@ const broken = JSON.stringify({
     shapes: [invalidGate, ...harbour.design.shapes.slice(1)],
   },
 });
-const [beforeWidth, afterWidth] = JSON.stringify(invalidGate, null, 2).split(
-  '"width": 0'
+const excerpt = JSON.stringify(
+  {
+    schema: harbour.schema,
+    design: {
+      title: harbour.design.title,
+      shapes: [{ kind: invalidGate.kind, width: invalidGate.width }],
+    },
+  },
+  null,
+  2
 );
 const unsupported = JSON.stringify(
   { ...harbour, schema: "trackdraw.viewer-snapshot.v9" },
@@ -74,7 +93,6 @@ const unsupported = JSON.stringify(
 );
 
 function Checker() {
-  const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState(() => ({
     text: broken,
@@ -88,6 +106,7 @@ function Checker() {
     setBusy(true);
     try {
       setState(await checkFile(file));
+      document.getElementById("check")?.scrollIntoView();
     } finally {
       setBusy(false);
     }
@@ -95,42 +114,47 @@ function Checker() {
   return (
     <div className="file-check">
       <div className="file-preview">
-        <strong>snapshot.json</strong>
-        <pre aria-label="Snapshot JSON">
-          <code>
-            {text === broken ? (
-              <>
-                {beforeWidth}
-                <mark>{'"width": 0'}</mark>
-                {afterWidth}
-              </>
-            ) : (
-              text.slice(0, 8000) + (text.length > 8000 ? "…" : "") ||
-              "No preview available"
-            )}
-          </code>
-        </pre>
+        <code>track.json</code>
+        {text === broken ? (
+          <Snippet code={excerpt} focus={/"width"/} />
+        ) : (
+          <pre aria-label="Snapshot JSON">
+            {text.slice(0, 8000) + (text.length > 8000 ? "…" : "") ||
+              "No preview available"}
+          </pre>
+        )}
       </div>
       <div>
         <div role="status" className={result.valid ? "valid" : "invalid"}>
-          <strong>
-            {result.valid ? <Check size={17} /> : <TriangleAlert size={17} />}
+          <h3>
+            {result.valid ? (
+              <Check size={19} />
+            ) : (
+              <HeaderIcon name="warning" size={19} />
+            )}
             {busy
               ? "Checking…"
               : result.valid
                 ? "Ready to view"
-                : "First problem"}
-          </strong>
+                : text === broken
+                  ? "1 problem"
+                  : "First problem"}
+          </h3>
           {!busy && (
             <>
               <code>{result.field}</code>
-              {result.message}
+              <p>
+                {text === broken
+                  ? "A gate needs a width above 0."
+                  : result.message}
+              </p>
             </>
           )}
         </div>
         <input
           hidden
-          ref={input}
+          id="snapshot-file"
+          disabled={busy}
           type="file"
           accept=".json,.zip"
           aria-label="Snapshot or archive"
@@ -140,125 +164,92 @@ function Checker() {
             if (file) void open(file);
           }}
         />
-        <div className="lab-actions">
-          <button
-            className="lab-button"
-            disabled={busy}
-            onClick={() => input.current?.click()}
-          >
-            Open your own file
-          </button>
-          <button
-            className="lab-button"
-            disabled={busy}
-            onClick={() => show(sample)}
-          >
+        <div className="snapshot-actions">
+          <button disabled={busy} onClick={() => show(sample)}>
             Restore the sample
           </button>
-          <button
-            className="lab-button"
-            disabled={busy}
-            onClick={() => show(unsupported)}
-          >
+          <button disabled={busy} onClick={() => show(unsupported)}>
             Wrong version
           </button>
-          <button
-            className="lab-button"
-            disabled={busy}
-            onClick={() => show(broken)}
-          >
-            Invalid width
-          </button>
+          {text !== broken && (
+            <button disabled={busy} onClick={() => show(broken)}>
+              Invalid width
+            </button>
+          )}
         </div>
-        <p>Checked in this tab. Nothing is uploaded or saved.</p>
+        <p>Checked in your browser. Nothing is sent.</p>
       </div>
     </div>
   );
 }
+
 export function Snapshots() {
   return (
     <>
-      <Downloads both />
-      <h2 id="load">The files</h2>
-      <Comparison
+      <Downloads
+        onOpen={() => document.getElementById("snapshot-file")?.click()}
+      />
+      <ReferenceTable
+        id="load"
         headers={["File", "What it holds", "Use it for"]}
         rows={[
           [
-            "Viewer snapshot (.json)",
-            "One read-only track",
-            "A website or a data tool",
+            <strong key="json">Viewer snapshot, .json</strong>,
+            "One track, read-only",
+            "Your website",
           ],
           [
-            "Offline archive (.tdviewer.zip)",
-            "Snapshot and textures",
+            <strong key="zip">Offline archive, .tdviewer.zip</strong>,
+            "The snapshot and its textures",
             "A venue without internet",
           ],
           [
-            "Studio project",
-            "Editable project data",
-            "Reopening in Studio only",
+            <strong key="studio">Studio project</strong>,
+            "The editable design",
+            "TrackDraw Studio only. The viewer rejects it",
           ],
         ]}
       />
-      <p>
-        In TrackDraw Studio choose Export → Viewer Snapshot. Keep the ZIP for{" "}
-        <a href="/docs/archives">offline viewing</a> or extract snapshot.json.
-        The design inside holds the field and shapes. A bare design lacks the
-        snapshot’s renderer requirements and asset list.
-      </p>
-      <p>
-        Give <a href="/docs/loading-tracks">mountTrack</a> a readable URL for a
-        hosted track, the complete snapshot object if you already have it, or a
-        File for a local archive. Publish revisions at distinct URLs to keep old
-        results intact.
-      </p>
-      <h2 id="read">Read a track without a viewer</h2>
-      <p>
-        Install <code>@trackdraw/schema@1.3.0</code> for data alone. Pass parsed
-        JSON to this function. Field dimensions are in metres.
-      </p>
-      <Code
-        value={`import { validateViewerDesignSnapshot } from "@trackdraw/schema";
+      <section>
+        <h2 id="read">Read a track without a viewer</h2>
+        <Snippet
+          heading="Node.js or browser"
+          code={`import { validateViewerDesignSnapshot } from "@trackdraw/schema";
 
-export function readTrack(json) {
-  const snapshot = validateViewerDesignSnapshot(json);
-  const { title, field, shapes } = snapshot.design;
-  const obstacles = shapes.map(({ id, kind }) => ({ id, kind }));
-  return { snapshot, title, field, obstacles };
-}`}
-      />
-      <p>
-        For display, install <code>@trackdraw/viewer@1.3.0</code> too. Call{" "}
-        <code>assertViewerSnapshotSupported(snapshot)</code> from that package
-        before using the design directly. It checks the minimum renderer version
-        and required features. <code>mountTrack</code> runs both checks for you.
-      </p>
-      <h2 id="check">Check a file</h2>
-      <p>
-        Try a broken gate, restore the sample or choose a JSON or ZIP. The
-        preview shows an excerpt. The check reads the whole file.
-      </p>
-      <Checker />
-      <h2 id="update">Three version numbers</h2>
-      <Comparison
-        headers={["Version", "Example", "What it describes"]}
-        rows={[
-          ["Package", "1.3.0", "Installed schema or viewer release"],
-          [
-            "Snapshot format",
-            "v1",
-            "Portable track structure, including design version 2",
-          ],
-          ["Presentation", "1", "Saved source and display settings"],
-        ]}
-      />
-      <p>
-        A package upgrade can keep the same file format. See the{" "}
-        <a href={github + "/blob/main/docs/schema-migration.md"}>
-          schema migration guide
-        </a>{" "}
-        and <a href="/docs/live-or-pinned">presentation example</a>.
-      </p>
+const { design } = validateViewerDesignSnapshot(json);
+
+console.log(design.title, design.field.width, design.field.height);
+for (const shape of design.shapes) console.log(shape.kind, shape.id);`}
+        />
+      </section>
+      <section>
+        <h2 id="check">Check a file</h2>
+        <Checker />
+      </section>
+      <section>
+        <h2 id="update">Three version numbers</h2>
+        <ReferenceTable
+          id="versions-table"
+          headers={["Number", "Now", "Changes when"]}
+          rows={[
+            [
+              <strong key="package">Package</strong>,
+              <code key="packageVersion">1.3.0</code>,
+              "You install a new viewer or schema",
+            ],
+            [
+              <strong key="snapshot">Snapshot format</strong>,
+              <code key="format">v1</code>,
+              "The track file gets a new shape",
+            ],
+            [
+              <strong key="presentation">Presentation</strong>,
+              <code key="version">1</code>,
+              "Stored viewer settings get a new shape",
+            ],
+          ]}
+        />
+      </section>
     </>
   );
 }

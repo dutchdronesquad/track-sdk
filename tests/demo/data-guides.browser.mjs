@@ -49,12 +49,22 @@ export async function checkDataGuides(browser, base) {
   }
   try {
     await page.goto(base + "/docs/snapshots");
-    const [read] = await examples();
+    const read = await page.locator("#read + .example-code pre").textContent();
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      )
+    );
+    const chooser = page.waitForEvent("filechooser");
+    await button("Try your own file").click();
+    await (await chooser).setFiles([]);
     const json = JSON.parse(await download("json"));
     const status = page.locator(".file-check [role=status]");
     assert.match(await status.innerText(), /design.shapes.0.width/);
     await button("Restore the sample").press("Enter");
     assert.match(await status.innerText(), /Harbour Loop/);
+    await button("Invalid width").click();
+    assert.match(await status.innerText(), /A gate needs a width above 0/);
     await button("Wrong version").press("Enter");
     assert.match(
       await status.innerText(),
@@ -77,7 +87,7 @@ export async function checkDataGuides(browser, base) {
       Buffer.from(JSON.stringify(newer)),
       "requiredViewer"
     );
-    zip = await download("tdviewer.zip");
+    zip = await download("zip");
     await upload("sample.zip", zip, "Ready to view");
     const files = unzipSync(zip);
     const asset = Object.keys(files).find((key) => key.endsWith(".webp"));
@@ -91,7 +101,11 @@ export async function checkDataGuides(browser, base) {
       stdin: {
         contents: `
  import "@trackdraw/viewer/static/trackdraw-viewer.css";
- ${read}
+ ${read.slice(0, read.indexOf("\n"))}
+ function readTrack(json) {
+ ${read.slice(read.indexOf("\n"))}
+ return design;
+ }
  ${mount}
  ${archive}
  window.demo={readTrack,showTrack,pack,preview,readViewerArchive,assertViewerSnapshotSupported};`,
@@ -155,7 +169,7 @@ export async function checkDataGuides(browser, base) {
       return [
         info.title,
         info.field.width,
-        info.obstacles[0].kind,
+        info.shapes[0].kind,
         rejected({}),
         rejected({ ...json, schema: "v9" }),
         mounted,
