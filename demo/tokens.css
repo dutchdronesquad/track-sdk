@@ -2,6 +2,9 @@
 :root {
   color-scheme: light;
   --td-logo: url("./assets/portal/logo-light.svg");
+  --td-grid: url("./assets/portal/grid-light.webp");
+  --td-alk: url("./assets/portal/alk-light.webp");
+  --td-plan: url("./assets/portal/plan-light.webp");
   --td-qs: url("./assets/portal/qs-light.webp");
   --td-foot: url("./assets/portal/foot-light.webp");
   --td-ways: url("./assets/portal/ways-light.webp");
@@ -57,6 +60,9 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --td-logo: url("./assets/portal/logo-dark.svg");
+  --td-grid: url("./assets/portal/grid-dark.webp");
+  --td-alk: url("./assets/portal/alk-dark.webp");
+  --td-plan: url("./assets/portal/plan-dark.webp");
   --td-qs: url("./assets/portal/qs-dark.webp");
   --td-foot: url("./assets/portal/foot-dark.webp");
   --td-ways: url("./assets/portal/ways-dark.webp");
@@ -85,6 +91,9 @@
   :root:not([data-theme]) {
     color-scheme: dark;
     --td-logo: url("./assets/portal/logo-dark.svg");
+    --td-grid: url("./assets/portal/grid-dark.webp");
+    --td-alk: url("./assets/portal/alk-dark.webp");
+    --td-plan: url("./assets/portal/plan-dark.webp");
     --td-qs: url("./assets/portal/qs-dark.webp");
     --td-foot: url("./assets/portal/foot-dark.webp");
     --td-ways: url("./assets/portal/ways-dark.webp");

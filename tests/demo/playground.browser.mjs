@@ -1,3 +1,4 @@
+import { guideExamples } from "./viewer-guides.browser.mjs";
 import { checkRace } from "./race-event.browser.mjs";
 // Run after the static build. Serve only the built files and generated examples.
 import { existsSync } from "node:fs";
@@ -89,7 +90,7 @@ try {
     await input.fill(query);
     await input.press("Enter");
     await page.waitForURL(base + "/docs/" + target);
-    await page.locator("h2:target").waitFor();
+    await page.locator("article :target").filter({ hasText: query }).waitFor();
     await page.goBack({ waitUntil: "networkidle" });
     assert.equal(page.url(), base + "/docs");
   }
@@ -211,6 +212,7 @@ try {
     examples[format] = await code();
   }
 
+  const guides = existsSync(published) ? await guideExamples(page, base) : {};
   // Force the WebGL fallback for each standalone example.
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
@@ -222,9 +224,10 @@ try {
     ["Playground", examples],
     ["Race event", { Inertia: eventExample }],
     ["Home", home],
+    ["Guides", guides],
   ]) {
-    const isHome = label === "Home";
-    if (isHome) viewerDir = published;
+    const usePublished = label === "Home" || label === "Guides";
+    if (usePublished) viewerDir = published;
     for (const [format, source] of Object.entries(group)) {
       if (format === "HTML") html = source;
       else {
@@ -232,7 +235,7 @@ try {
         if (format === "React")
           contents +=
             '\nimport { createRoot } from "react-dom/client";createRoot(document.body.appendChild(document.createElement("main"))).render(<Track/>);';
-        if (!isHome && format === "JavaScript") contents += "\n" + custom;
+        if (!usePublished && format === "JavaScript") contents += "\n" + custom;
         if (format === "JSON")
           contents =
             'import {mountTrack} from "@trackdraw/viewer"; await mountTrack("#track",{source:"./track.snapshot.json",...' +
@@ -242,7 +245,7 @@ try {
           stdin: {
             contents,
             loader: "jsx",
-            resolveDir: isHome
+            resolveDir: usePublished
               ? resolve("node_modules/.starter-test")
               : process.cwd(),
           },
@@ -268,7 +271,7 @@ try {
       }
       await page.goto(base + "/embed");
       await page.locator("canvas:visible").first().waitFor();
-      if (!isHome && format === "JavaScript")
+      if (!usePublished && format === "JavaScript")
         assert.ok(await button("Play").isDisabled());
       if (format === "Inertia") {
         await click("final");

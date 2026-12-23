@@ -1,3 +1,4 @@
+import { settings, settingId } from "./viewer-settings";
 export const guides = {
   overview: {
     group: "",
@@ -48,15 +49,84 @@ export const guides = {
     group: "Start",
     title: "Frameworks",
     description:
-      "Use the sample snapshot with JavaScript, React or a plain HTML page. These examples use @trackdraw/viewer 1.3.0.",
+      "Mount the viewer when the element exists and destroy it when the component goes away. The same npm package works in every framework.",
     sections: [
+      ["react", "React", "Mount and clean up a React component."],
+      ["vue", "Vue", "Use a Vue 3 template ref with onMounted."],
+      ["svelte", "Svelte", "Mount a viewer in Svelte 5."],
       ["javascript", "JavaScript", "Mount a viewer from an ES module."],
-      ["react", "React", "Clean up the viewer when your component unmounts."],
       [
         "html",
         "HTML without a build",
         "Use the static script and stylesheet.",
-        "global CDN",
+        "global CDN bundler",
+      ],
+      ["server", "Server rendering", "Load the viewer in the browser.", "SSR"],
+      ["browsers", "Browsers", "Check WebGL 2 support."],
+    ],
+  },
+  "loading-tracks": {
+    group: "Show a track",
+    title: "Loading tracks",
+    description:
+      "Pass a URL, a file or a snapshot object to mountTrack(). The viewer checks the track before drawing it.",
+    sections: [
+      [
+        "sources",
+        "Sources",
+        "Choose a snapshot or archive and check size limits.",
+        "File Blob URL zip JSON",
+      ],
+      ["status", "What visitors see", "Show loading, ready and error states."],
+      [
+        "replace",
+        "Replace the track",
+        "Keep your settings while loading another course.",
+        "setSource()",
+      ],
+    ],
+  },
+  scenes: {
+    group: "Show a track",
+    title: "Scenes and camera",
+    description:
+      "Choose what surrounds the course and where visitors start looking.",
+    sections: [
+      [
+        "scenes",
+        "Scenes",
+        "Compare Grid, Daylight, Sports hall and Sportpaleis Alkmaar.",
+      ],
+      [
+        "size",
+        "Larger courses",
+        "Diagnose alignment without scaling the gates.",
+      ],
+      [
+        "opening",
+        "Opening camera",
+        "Position the camera and its target in metres.",
+      ],
+      ["phones", "On phones", "Frame the course in a narrow container."],
+    ],
+  },
+  transparent: {
+    group: "Show a track",
+    title: "Transparent background",
+    description:
+      "Show the track and its floor over your own page. Change the background to see where the page shows through.",
+    sections: [
+      ["try", "Try it", "Preview a transparent track on three backgrounds."],
+      [
+        "changes",
+        "What changes",
+        "Compare framed and transparent presentation.",
+      ],
+      [
+        "stream",
+        "In a livestream",
+        "Use the viewer as an OBS browser source.",
+        "overlay",
       ],
     ],
   },
@@ -64,25 +134,20 @@ export const guides = {
     group: "Show a track",
     title: "Configuration",
     description:
-      "Choose a scene, set the opening view and control how the Race Line appears.",
+      "Look up mountTrack() options and their defaults in @trackdraw/viewer 1.3.0. Settings marked Preview require the development build.",
     sections: [
+      ...settings.map(
+        ({ id, title }) => [id, title, "Viewer settings and defaults."] as const
+      ),
       [
-        "scene",
-        "Scene and camera",
-        "Set initialView, scene3D and camera3D.",
-        "showCameraControls showViewControls",
+        "defaults",
+        "Where a value comes from",
+        "Compare saved scenes, overrides and Playground starting values.",
       ],
       [
-        "curtain",
-        "showRaceLineCurtain",
-        "The translucent sheet between the Race Line and the floor.",
-        "height curtain transparent background",
-      ],
-      [
-        "flight",
-        "Fly through the track",
-        "Set the speed and playback controls.",
-        "flyThrough speedMps loop autoplay showControls",
+        "json",
+        "Presentation JSON",
+        "Separate saved settings from host options.",
       ],
     ],
   },
@@ -207,6 +272,17 @@ const entries = pages.flatMap((page) => {
   const href = guideUrl(page);
   return [
     { title, description, href, source: "Docs", aliases: "" },
+    ...(page === "configuration"
+      ? settings.flatMap(({ items }) =>
+          items.map(([name, , , description]) => ({
+            title: name,
+            description,
+            href: href + "#" + settingId(name),
+            source: title,
+            aliases: name === "showRaceLineCurtain" ? "height curtain" : "",
+          }))
+        )
+      : []),
     ...sections.map(([id, label, hint, aliases]) => ({
       title: label,
       description: hint,

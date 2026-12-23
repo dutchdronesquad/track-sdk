@@ -34,7 +34,11 @@ export function Develop() {
     options,
     selected.id === "controls" ? `${track.id}.snapshot.json` : undefined
   );
-  const markup = `<div id="track" style="height: 420px; width: 100%;"></div>\n<p id="status" role="status"></p>${selected.id === "hero" ? '\n<button id="reset">Reset view</button>' : ""}${selected.id === "controls" ? '\n<button data-view="2d">2D</button>\n<button data-view="3d">3D</button>\n<button data-track="./qualifying.snapshot.json">Qualifying</button>\n<button data-track="./final.snapshot.json">Final</button>' : ""}`;
+  const markup =
+    (selected.id === "livestream"
+      ? "<style>html, body { background: transparent; margin: 0; }</style>\n"
+      : "") +
+    `<div id="track" style="height: 420px; width: 100%;"></div>\n<p id="status" role="status"></p>${selected.id === "hero" ? '\n<button id="reset">Reset view</button>' : ""}${selected.id === "controls" ? '\n<button data-view="2d">2D</button>\n<button data-view="3d">3D</button>\n<button data-track="./qualifying.snapshot.json">Qualifying</button>\n<button data-track="./final.snapshot.json">Final</button>' : ""}`;
   async function copy(value: string, kind: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -213,8 +217,8 @@ export function Develop() {
               </button>
             </div>
             <p className="code-note">
-              The container needs an explicit height. Transparent presentation
-              also needs a background on your host page.
+              Give the container an explicit height. For a livestream, keep the
+              page background transparent.
             </p>
             <pre>
               <code>{markup}</code>
@@ -226,8 +230,11 @@ export function Develop() {
               </button>
             </div>
             <p className="code-note">
-              For an ESM project with a bundler. This uses the development API;
-              mountTrack will be available in the next npm release. Save{" "}
+              For an ESM project with a bundler.{" "}
+              {selected.id === "livestream"
+                ? "This overlay works with @trackdraw/viewer 1.3.0."
+                : "Flight controls require the SDK preview."}{" "}
+              Save{" "}
               {selected.id === "controls" ? (
                 "both downloaded snapshots"
               ) : (

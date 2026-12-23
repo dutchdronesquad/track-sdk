@@ -1,0 +1,284 @@
+.guide .settings-page {
+  max-width: none;
+}
+.guide .lab-docs > p:not(:first-of-type) {
+  font-size: 16px;
+  margin-block: 16px;
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: 32px;
+  align-items: start;
+}
+.settings-example h2:first-child,
+.settings-list section:first-child h2 {
+  margin-top: 0;
+}
+.guide-setting {
+  padding-block: 17px;
+  border-top: 1px solid var(--td-border);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  scroll-margin: 20px;
+}
+.guide-setting:target,
+.guide h2:target {
+  background: var(--td-fill);
+  border-radius: 4px;
+  box-shadow: 0 0 0 6px var(--td-fill);
+}
+.guide-setting > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.portal .guide-setting a,
+.portal .framework-links a {
+  color: inherit;
+  text-decoration: none;
+}
+.portal .guide-setting a:hover {
+  text-decoration: underline;
+}
+.guide-setting > div > span {
+  margin-left: auto;
+  color: var(--td-text-muted);
+  font-size: 14px;
+}
+.guide-setting > code {
+  display: block;
+  color: var(--td-link);
+  margin: 7px 0;
+  font-size: 13px;
+}
+.guide-setting strong,
+.settings-page h2 small {
+  color: var(--td-preview);
+  font: 600 13px var(--td-font);
+  letter-spacing: normal;
+}
+.guide-setting small {
+  color: var(--td-text-muted);
+}
+.guide-setting p {
+  margin: 0;
+}
+.guide-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  table-layout: fixed;
+}
+.guide-table tr {
+  border-bottom: 1px solid var(--td-border);
+}
+.guide-table :is(th, td) {
+  padding: 14px 12px 14px 0;
+  vertical-align: top;
+}
+.guide-table th:first-child {
+  width: 34%;
+}
+.guide-table thead th,
+.guide-table td {
+  font-weight: 400;
+  color: var(--td-text-muted);
+}
+.guide .guide-note {
+  background: var(--td-fill);
+  border-radius: 10px;
+  padding: 18px;
+}
+.guide-next {
+  border-top: 1px solid var(--td-border);
+  margin-top: 40px;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.portal .guide-next .lab-button,
+.portal .settings-example .lab-button {
+  text-decoration: none;
+}
+.scene-pair,
+.load-states {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 18px 0;
+}
+.scene-pair figure {
+  margin: 0;
+}
+.scene-pair figcaption {
+  font-size: 14px;
+  color: var(--td-text-muted);
+  margin-top: 8px;
+}
+.scene-pair code:not(pre code) {
+  font-weight: 600;
+  color: var(--td-text);
+  margin-right: 8px;
+}
+.guide-image {
+  aspect-ratio: 1.75;
+  border-radius: 12px;
+  background: center/cover no-repeat;
+}
+.guide-image.grid {
+  background-image: var(--td-grid);
+}
+.guide-image.alkmaar {
+  background-image: var(--td-alk);
+}
+.guide-image.daylight {
+  background-image: url("./assets/portal/qs-light.webp");
+}
+.guide-image.hall {
+  background-image: url("./assets/portal/qs-dark.webp");
+}
+.guide-image.plan {
+  background-image: var(--td-plan);
+  aspect-ratio: 1.33;
+  align-self: center;
+}
+.settings-example .scene-pair {
+  grid-template-columns: 1fr;
+}
+.load-states {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 14px;
+  color: var(--td-text-muted);
+}
+.load-states b {
+  display: block;
+  color: var(--td-text);
+  margin-block: 8px 2px;
+}
+.load-states > div > div {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.4;
+  border-radius: 12px;
+  background-color: var(--td-fill);
+  font-weight: 550;
+  color: var(--td-text);
+}
+.framework-code {
+  background: var(--td-code-background);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.framework-links {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 16px 20px 0;
+  color: var(--td-code-text-muted);
+  border-bottom: 1px solid var(--td-code-border);
+  font-size: 14px;
+}
+.framework-links a {
+  padding-bottom: 10px;
+  scroll-margin: 28px;
+}
+.portal .framework-links a[aria-current] {
+  color: var(--td-code-text);
+  border-bottom: 2px solid var(--td-code-property);
+}
+.framework-code pre {
+  margin: 0;
+  max-height: none;
+}
+.overlay-demo {
+  border: 1px solid var(--td-border);
+  background: var(--td-surface);
+  overflow: hidden;
+  border-radius: 12px;
+}
+.overlay-demo .lab-actions {
+  padding: 14px;
+  gap: 8px;
+  font-size: 14px;
+}
+.overlay-demo button {
+  background: var(--td-surface);
+  border-color: var(--td-border);
+  color: inherit;
+  min-height: 40px;
+}
+.overlay-demo button[aria-pressed="true"] {
+  background: var(--td-fill);
+  border-color: var(--td-text);
+}
+.overlay-track {
+  height: clamp(300px, 32vw, 460px);
+}
+.overlay-track.Sunset {
+  background: linear-gradient(#212249, #826283, #ed9163);
+}
+.overlay-track.White {
+  background: white;
+}
+.overlay-track.Night {
+  background: #091429;
+}
+@media (min-width: 1050px) and (min-height: 1250px) {
+  .settings-example {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media (max-width: 1049px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-example {
+    grid-row: 1;
+  }
+  .settings-example .scene-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 580px) {
+  .scene-pair,
+  .load-states {
+    grid-template-columns: 1fr;
+  }
+  .settings-example .scene-pair {
+    gap: 12px;
+  }
+  .guide-table {
+    font-size: 14px;
+  }
+  .guide-table :is(th, td) {
+    padding-right: 7px;
+  }
+  .load-states > div > div {
+    aspect-ratio: 2;
+  }
+  .overlay-demo .lab-actions span {
+    width: 100%;
+  }
+}
+
+.guide .settings-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-block: 16px;
+}
+.portal .settings-jump a {
+  padding: 5px 0;
+  font-size: 14px;
+  color: var(--td-link);
+  font-weight: 550;
+}

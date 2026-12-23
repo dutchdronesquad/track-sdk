@@ -134,6 +134,18 @@ export const recipes: Recipe[] = [
     },
   },
   {
+    id: "livestream",
+    title: "Livestream overlay",
+    use: "OBS browser source",
+    explanation:
+      "Add the viewer to a page with a transparent body. Size the browser source to match the overlay area in OBS. The track stays visible without player controls.",
+    design: flow,
+    options: {
+      presentation: "transparent",
+      showResetControl: false,
+    },
+  },
+  {
     id: "hero",
     title: "A transparent hero",
     use: "Landing pages & announcements",

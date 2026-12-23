@@ -1,3 +1,10 @@
+import {
+  Configuration,
+  Frameworks,
+  Scenes,
+  LoadingTracks,
+  Transparent,
+} from "./viewer-guides";
 import { useEffect, useState } from "react";
 import { guides, pages, guideUrl, type Guide } from "./guides";
 import { github, Portal } from "./portal-shell";
@@ -137,52 +144,6 @@ function Backend() {
     </section>
   );
 }
-function Frameworks() {
-  return (
-    <section>
-      <p>
-        <a href="/docs/quick-start#snapshot">Download the sample</a> and serve
-        it alongside your page. For JavaScript and React, install the viewer
-        with npm.
-      </p>
-      {(["JavaScript", "React", "HTML"] as const).map((format, index) => (
-        <div key={format}>
-          <Heading page="frameworks" index={index} />
-          <Code value={quickStart.starter[format]} />
-        </div>
-      ))}
-    </section>
-  );
-}
-function Configuration() {
-  return (
-    <section>
-      <Heading page="configuration" index={0} />
-      <p>
-        Set <code>initialView</code> to <code>3d</code> to start in the scene.
-        Choose <code>scene3D</code> for the environment and set the position and
-        target in <code>camera3D</code>. Use <code>showCameraControls</code> for
-        camera buttons and <code>showViewControls</code> for the 2D and 3D
-        switch.
-      </p>
-      <Heading page="configuration" index={1} />
-      <p>
-        The translucent curtain shows how high the Race Line is above the floor.
-        Set <code>showRaceLineCurtain</code> to <code>false</code> to hide the
-        sheet and keep the line. It defaults to on in a framed viewer and off on
-        a transparent background. The curtain disappears during flight.
-      </p>
-      <Heading page="configuration" index={2} />
-      <p>
-        <strong>SDK preview.</strong> Enable <code>flyThrough</code> on a course
-        with a Race Line. Set <code>speedMps</code> in metres per second, enable{" "}
-        <code>loop</code> to repeat the flight and choose{" "}
-        <code>showControls</code> to display playback controls.
-      </p>
-      <a href={playground}>Try these settings in the Playground →</a>
-    </section>
-  );
-}
 function Snapshots() {
   return (
     <section>
@@ -268,7 +229,7 @@ function Overview() {
       </div>
       <Heading page="overview" index={2} />
       <div className="lab-actions">
-        {guides.frameworks.sections.map(([id, label]) => (
+        {guides.frameworks.sections.slice(0, 5).map(([id, label]) => (
           <a key={id} className="lab-button" href={"/docs/frameworks#" + id}>
             {label}
           </a>
@@ -277,9 +238,13 @@ function Overview() {
       <Heading page="overview" index={0} />
       <div className="docs-tasks">
         {[
-          ["/docs/snapshots", "Load a track", "Serve a snapshot as JSON"],
           [
-            "/docs/configuration#scene",
+            "/docs/loading-tracks",
+            "Load a track",
+            "A URL, file, object or archive",
+          ],
+          [
+            "/docs/scenes",
             "Choose the scene and camera",
             "Set the opening view",
           ],
@@ -332,6 +297,9 @@ const articles = {
   "quick-start": QuickStart,
   frameworks: Frameworks,
   configuration: Configuration,
+  "loading-tracks": LoadingTracks,
+  scenes: Scenes,
+  transparent: Transparent,
   events: Events,
   backend: Backend,
   snapshots: Snapshots,
@@ -341,7 +309,8 @@ export function Docs({ page }: { page: Guide }) {
   const [expanded, setExpanded] = useState(false);
   const { title, description, sections } = guides[page];
   const Article = articles[page];
-  const long = page !== "overview" && sections.length >= 3;
+  const long =
+    page !== "overview" && page !== "configuration" && sections.length >= 3;
   return (
     <Portal page="/docs">
       <main className={"portal-width guide" + (long ? " long" : "")}>
@@ -374,7 +343,15 @@ export function Docs({ page }: { page: Guide }) {
             })}
           </nav>
         </aside>
-        <article className={page === "overview" ? "overview" : "lab-docs"}>
+        <article
+          className={
+            page === "overview"
+              ? "overview"
+              : page === "configuration"
+                ? "lab-docs settings-page"
+                : "lab-docs"
+          }
+        >
           <h1>{page === "overview" ? "Docs" : title}</h1>
           <p>{description}</p>
           <Article />
