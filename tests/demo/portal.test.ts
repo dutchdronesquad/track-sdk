@@ -1,3 +1,8 @@
+import {
+  presets,
+  changedSettings,
+  selectedPreset,
+} from "../../demo/playground-presets";
 import { describe, it, expect } from "vitest";
 import { transform } from "esbuild";
 import { getViewerSnapshotId } from "@trackdraw/schema/snapshot/identity";
@@ -126,4 +131,70 @@ it("only shows simulated source edits on linked events", () => {
     );
     expect(eventSnapshot(linked, false)).toBe(linked.snapshot);
   }
+});
+
+describe("Playground presets", () => {
+  it("round-trips each preset and its generated options without depending on the name", () => {
+    expect(presets.map((p) => p.name)).toEqual([
+      "Interactive",
+      "Clean",
+      "Event screen",
+      "Overview",
+      "Analysis",
+      "Transparent",
+    ]);
+    for (const preset of presets) {
+      const path = playgroundPath("technical", preset.options);
+      const url = new URL(path + "&preset=old-name", "https://portal.test");
+      const { options, layout, invalid } = readPlayground(url.search);
+      expect(invalid).toBe(false);
+      expect(layout.id).toBe("technical");
+      expect(options).toEqual(
+        JSON.parse(snippets(displayOptions(preset.options)).JSON)
+      );
+      expect(changedSettings(options, preset.options)).toBe(0);
+      expect(selectedPreset(url.search, options)).toBe(preset);
+    }
+  });
+  it("counts independent playback edits and ignores defaults", () => {
+    const edit = {
+      ...startingOptions,
+      flyThrough: { autoplay: true, loop: true, speedMps: 10 },
+    };
+    expect(changedSettings(edit, startingOptions)).toBe(2);
+    expect(
+      changedSettings({ ...edit, flyThrough: undefined }, startingOptions)
+    ).toBe(1);
+    expect(
+      changedSettings(
+        { ...startingOptions, flyThrough: { loop: true } },
+        startingOptions
+      )
+    ).toBe(0);
+    const old = new URL(
+      playgroundPath("circuit", edit) + "&preset=event",
+      "https://portal.test"
+    );
+    const restored = readPlayground(old.search);
+    expect(restored.options).toEqual(displayOptions(edit));
+    expect(selectedPreset(old.search, restored.options).name).toBe(
+      "Event screen"
+    );
+  });
+  it("retains transparent overrides and rejects flight on a transparent stage", () => {
+    const options = {
+      presentation: "transparent",
+      initialView: "2d",
+      showViewControls: true,
+      showRaceLineCurtain: true,
+      show3DAxes: true,
+    } as const;
+    expect(displayOptions(options)).toEqual(options);
+    expect(
+      readPlayground(
+        "?options=" +
+          encodeURIComponent(JSON.stringify({ ...options, flyThrough: {} }))
+      ).invalid
+    ).toBe(true);
+  });
 });

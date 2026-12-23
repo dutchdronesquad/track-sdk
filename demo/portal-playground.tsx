@@ -3,7 +3,6 @@ import { RotateCcw, Download } from "lucide-react";
 import { downloadSample, sampleSnapshot } from "./examples";
 import {
   layouts,
-  startingOptions,
   narrowCamera,
   wideCamera,
   readPlayground,
@@ -13,7 +12,13 @@ import {
 } from "./portal-model";
 import { Code, Screen, CopyButton, useViewer } from "./portal-viewer";
 import { LayoutPicker, Settings, useNarrow } from "./portal-settings";
-import { Explorer, Inspector } from "./portal-explorer";
+import {
+  presets,
+  selectedPreset,
+  changedSettings,
+  type Preset,
+} from "./playground-presets";
+import { Explorer, Inspector, playbackHint } from "./portal-explorer";
 import "./playground.css";
 
 import { buttonExample } from "./control-examples";
@@ -30,6 +35,13 @@ export function Playground({
   const [last, record] = useState("viewer.getState()");
   const [layout, choose] = useState(initial.layout);
   const [options, set] = useState(initial.options);
+  const [preset, pick] = useState(() =>
+    initial.invalid
+      ? presets[0]
+      : selectedPreset(location.search, initial.options)
+  );
+  const edits = changedSettings(options, preset.options);
+  const transparent = options.presentation === "transparent";
   const [format, select] =
     useState<keyof ReturnType<typeof snippets>>("JavaScript");
   const [phone, resize] = useState(
@@ -39,15 +51,20 @@ export function Playground({
   const [revision, reset] = useState(0);
   const narrow = useNarrow();
   const display = useMemo(
-    () => ({
-      ...options,
-      camera3D:
-        options.camera3D ?? (phone || narrow ? narrowCamera : wideCamera),
-    }),
-    [options, phone, narrow]
+    () =>
+      transparent
+        ? options
+        : {
+            ...options,
+            camera3D:
+              options.camera3D ?? (phone || narrow ? narrowCamera : wideCamera),
+          },
+    [options, phone, narrow, transparent]
   );
   const path =
     playgroundPath(layout.id, options) +
+    "&preset=" +
+    preset.id +
     (phone ? "&width=mobile" : "") +
     (controls ? "&tab=controls" : "");
   useEffect(() => {
@@ -58,6 +75,13 @@ export function Playground({
     () => ({
       ...display,
       source,
+      view:
+        display.initialView ??
+        (display.presentation === "transparent"
+          ? ("3d" as const)
+          : ("2d" as const)),
+      onViewChange: (initialView: "2d" | "3d") =>
+        set((prev) => ({ ...prev, initialView })),
       onSceneChange: (scene3D: typeof options.scene3D) =>
         set((prev) => ({ ...prev, scene3D })),
     }),
@@ -65,7 +89,24 @@ export function Playground({
   );
   const viewer = useViewer(settings, true, revision);
   const code = useMemo(() => snippets(displayOptions(display)), [display]);
+  function apply(next: Preset) {
+    pick(next);
+    set(next.options);
+    reset((n) => n + 1);
+    warn(false);
+    record("viewer.getState()");
+  }
+  const hint = options.flyThrough ? playbackHint(viewer, options) : "";
   const change = (patch: typeof options) => set({ ...options, ...patch });
+  const trackPicker = (
+    <LayoutPicker
+      layout={layout}
+      choose={(next) => {
+        choose(next);
+        record("viewer.getState()");
+      }}
+    />
+  );
   return (
     <main className="portal-width lab-main playground">
       <header>
@@ -78,16 +119,14 @@ export function Playground({
             Controls
           </button>
         </div>
+        {!narrow && trackPicker}
         <div className="lab-actions">
           <button
             className="lab-button"
             onClick={() => {
               choose(layouts[0]);
-              set(startingOptions);
-              reset((n) => n + 1);
-              warn(false);
+              apply(presets[0]);
               resize(false);
-              record("viewer.getState()");
               select("JavaScript");
             }}
           >
@@ -103,13 +142,7 @@ export function Playground({
       )}
       <div className={controls ? "lab-layout with-controls" : "lab-layout"}>
         <aside className="lab-form">
-          <LayoutPicker
-            layout={layout}
-            choose={(next) => {
-              choose(next);
-              record("viewer.getState()");
-            }}
-          />
+          {narrow && trackPicker}
           {controls ? (
             <Explorer
               viewer={viewer}
@@ -118,7 +151,36 @@ export function Playground({
               record={record}
             />
           ) : (
-            <Settings options={options} change={change} />
+            <>
+              <div className="preset-picker">
+                <h3 id="presets">Start from a preset</h3>
+                <div role="group" aria-labelledby="presets">
+                  {presets.map((item) => (
+                    <button
+                      type="button"
+                      className="lab-button"
+                      key={item.id}
+                      aria-pressed={preset === item}
+                      onClick={() => apply(item)}
+                    >
+                      {item.name}
+                    </button>
+                  ))}
+                </div>
+                <p role="status">
+                  {preset.description}{" "}
+                  <strong>
+                    {edits ? "Customised · " : ""}
+                    {edits} {edits === 1 ? "setting" : "settings"} changed.
+                  </strong>
+                </p>
+                <p>
+                  Reset restores Interactive on Flight circuit at full width
+                  with JavaScript selected.
+                </p>
+              </div>
+              <Settings options={options} change={change} />
+            </>
           )}
         </aside>
         <div className="lab-output">
@@ -141,7 +203,11 @@ export function Playground({
               phone ? "playground-stage phone-preview" : "playground-stage"
             }
           >
-            <div className="course-gate">
+            <div
+              className={
+                transparent ? "course-gate checkerboard" : "course-gate"
+              }
+            >
               <Screen
                 host={viewer.host}
                 error={viewer.error}
@@ -149,6 +215,11 @@ export function Playground({
               />
             </div>
           </div>
+          {!controls && hint && (
+            <p role="status" className="playback-hint">
+              {hint}
+            </p>
+          )}
           {controls ? (
             <>
               <Code value={last} />
