@@ -1,0 +1,66 @@
+.file-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.file-preview {
+  background: var(--td-code-background);
+  color: var(--td-code-text);
+  border-radius: 12px;
+  overflow: hidden;
+  font: 13px/1.6 var(--td-font-code);
+}
+.file-preview strong {
+  display: block;
+  color: var(--td-code-text-muted);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--td-code-border);
+}
+.file-preview pre {
+  background: var(--td-code-background);
+  color: var(--td-code-text);
+  margin: 0;
+  max-height: 330px;
+  overflow: auto;
+  padding: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.file-preview mark {
+  color: inherit;
+  background: #753531;
+}
+.file-check [role="status"] {
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.file-check .invalid {
+  color: var(--td-error);
+  background: var(--td-error-background);
+}
+.file-check .valid {
+  color: var(--td-success);
+}
+.file-check strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.file-check [role="status"] code {
+  display: block;
+  margin: 10px 0 4px;
+  color: var(--td-text);
+}
+.file-check .lab-actions {
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .file-check {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

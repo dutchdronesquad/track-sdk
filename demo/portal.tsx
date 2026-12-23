@@ -1,3 +1,4 @@
+import { Snapshots, Archives } from "./data-guides";
 import { Backend, LivePinned, RestApi } from "./backend-guides";
 import { CustomControls, Methods, Events } from "./control-guides";
 import {
@@ -68,27 +69,6 @@ function QuickStart() {
         Open the local URL printed by Vite. You should see the flight circuit.
         Try the 2D switch, or{" "}
         <a href={playground}>customise the scene in the playground</a>.
-      </p>
-    </section>
-  );
-}
-function Snapshots() {
-  return (
-    <section>
-      <Heading page="snapshots" index={0} />
-      <p>
-        Download the sample and serve it next to your HTML page. Pass the file
-        URL as <code>source</code> to{" "}
-        <a href="/docs/quick-start#mount">mountTrack()</a>. The browser must be
-        able to read it without your TrackDraw credentials.
-      </p>
-      <Sample />
-      <Heading page="snapshots" index={1} />
-      <p>
-        Save a new file under a unique URL and update the page that should use
-        it. Leave existing files in place for historical results. To follow
-        edits automatically, use a{" "}
-        <a href="/docs/live-or-pinned">live project on the server</a>.
       </p>
     </section>
   );
@@ -209,6 +189,16 @@ function Overview() {
           ["/docs/configuration", "Configuration", "Viewer settings"],
           ["/docs/methods", "Methods", "mountTrack() to destroy()"],
           ["/docs/events", "Events and state", "on() and getState()"],
+          [
+            "/docs/snapshots",
+            "Snapshots",
+            "Validate track data without rendering",
+          ],
+          [
+            "/docs/archives",
+            "Offline archives",
+            "Package a track and its textures",
+          ],
           ["/docs/troubleshooting#versions", "Versions", "npm and SDK preview"],
         ].map(([href, title, hint]) => (
           <div key={href}>
@@ -235,6 +225,7 @@ const articles = {
   "live-or-pinned": LivePinned,
   "rest-api": RestApi,
   snapshots: Snapshots,
+  archives: Archives,
   troubleshooting: Troubleshooting,
 };
 export function Docs({ page }: { page: Guide }) {

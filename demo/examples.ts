@@ -261,9 +261,13 @@ export function downloadSample(
   filename = "track.snapshot.json"
 ) {
   const snapshot = sampleSnapshot(design);
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" })
+  downloadFile(
+    new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }),
+    filename
   );
+}
+export function downloadFile(file: Blob, filename: string) {
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
