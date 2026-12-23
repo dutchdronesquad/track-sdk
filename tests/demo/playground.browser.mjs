@@ -1,3 +1,4 @@
+import { checkDocsLayout } from "./docs-layout.browser.mjs";
 import { checkHomeLayout } from "./home-layout.browser.mjs";
 import { checkDataGuides } from "./data-guides.browser.mjs";
 import { controlExamples, checkToolbar } from "./control-guides.browser.mjs";
@@ -98,6 +99,7 @@ try {
   await page.locator('.guide-missing a[href="/docs"]').click();
   await page.waitForURL(base + "/docs");
   await page.waitForLoadState("networkidle");
+  await checkDocsLayout(page, base);
   await click("Docs Overview");
   await page.locator("#docs-menu [aria-current]").waitFor();
   await click("Search docs");

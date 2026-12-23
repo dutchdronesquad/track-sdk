@@ -88,10 +88,17 @@
   height: 24px;
   flex-shrink: 0;
 }
-:where(.portal-nav) .portal-brand {
+.portal-nav .portal-brand {
   width: auto;
+  background: none;
   aspect-ratio: 1822/200;
   height: 22px;
+}
+.portal-nav .portal-brand img {
+  display: block;
+  content: var(--td-logo);
+  height: 100%;
+  width: 100%;
 }
 .portal-nav nav {
   margin-left: 12px;
@@ -230,6 +237,9 @@
   }
   .portal-brand {
     width: 182px;
+    height: 20px;
+  }
+  .portal-nav .portal-brand {
     height: 20px;
   }
   .menu-toggle {

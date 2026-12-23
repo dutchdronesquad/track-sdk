@@ -1,4 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
+import { HeaderIcon } from "./header-icon";
 import { Search } from "lucide-react";
 import {
   createContext,
@@ -11,7 +12,13 @@ import {
 import { searchGuides } from "./guides";
 
 const OpenSearch = createContext(() => {});
-export function SearchButton({ onOpen }: { onOpen?: () => void }) {
+export function SearchButton({
+  onOpen,
+  header,
+}: {
+  onOpen?: () => void;
+  header?: boolean;
+}) {
   const open = useContext(OpenSearch);
   return (
     <button
@@ -23,7 +30,7 @@ export function SearchButton({ onOpen }: { onOpen?: () => void }) {
         open();
       }}
     >
-      <Search size={16} />
+      {header ? <HeaderIcon name="search" size={16} /> : <Search size={16} />}
       <span>Search</span>
       <kbd>/</kbd>
     </button>
