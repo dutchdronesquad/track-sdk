@@ -190,6 +190,7 @@ await db.eventTracks.update(round, {
   publishedAt: new Date(),
 });`;
 export function LivePinned() {
+  const ready = useHydrated();
   const [language, select] = useState(preview);
   return (
     <>
@@ -282,6 +283,7 @@ export function LivePinned() {
             heading={[preview, "Laravel"].map((name) => (
               <button
                 key={name}
+                disabled={!ready}
                 onClick={() => select(name)}
                 aria-pressed={name === language}
               >
@@ -342,6 +344,7 @@ const requestLabels = [
 ];
 const requestIds = ["identity", "list-example", "details", "snapshot-example"];
 function Requests() {
+  const ready = useHydrated();
   const [active, setActive] = useState(-1);
   useEffect(() => {
     function reveal() {
@@ -360,6 +363,7 @@ function Requests() {
           <button
             key={path}
             id={requestIds[i]}
+            disabled={!ready}
             aria-expanded={active === i}
             aria-controls="request-example"
             onClick={() => setActive(active === i ? -1 : i)}
