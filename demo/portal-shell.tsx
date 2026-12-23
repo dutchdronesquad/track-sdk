@@ -10,6 +10,8 @@ import "./navigation.css";
 import "./tokens.css";
 import "./portal.css";
 import "./developers.css";
+import "./docs.css";
+import { SearchButton, SearchProvider } from "./docs-search";
 
 export const github = "https://github.com/dutchdronesquad/track-sdk";
 const links = [
@@ -19,13 +21,16 @@ const links = [
   ["/docs", "Docs", "Guides, settings, controls and help"],
 ];
 const groups: [string, string[][]][] = [
-  ["Build", [["/docs", "Quick start"], links[0], links[2], links[1]]],
+  [
+    "Build",
+    [["/docs/quick-start", "Quick start"], links[0], links[2], links[1]],
+  ],
   [
     "Look it up",
     [
-      ["/playground", "Configuration"],
+      ["/docs/configuration", "Configuration"],
       ["/explorer", "Your own controls"],
-      ["/docs#snapshot", "Snapshots"],
+      ["/docs/snapshots", "Snapshots"],
       ["/showcase", "Showcase"],
     ],
   ],
@@ -114,6 +119,7 @@ function Header({ page }: { page: string }) {
       <div className="portal-width">
         <Brand />
         {nav()}
+        <SearchButton />
         <a className="repo-link" href={github}>
           GitHub
         </a>
@@ -133,6 +139,7 @@ function Header({ page }: { page: string }) {
               Developer navigation
             </SheetTitle>
             <Brand />
+            <SearchButton onOpen={() => setOpen(false)} />
             {nav(true)}
             <div className="lab-between">
               <Theme />
@@ -178,41 +185,52 @@ export function Portal({
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [page]);
   return (
-    <div className="portal">
-      <Header
-        page={
-          page === "/cms" || page.startsWith("/integrations/")
-            ? "/integrations"
-            : page
-        }
-      />
-      {children}
-      <Footer
-        short={[
-          "/playground",
-          "/explorer",
-          "/docs",
-          "/showcase",
-          "/integrations/race-event",
-        ].includes(page)}
-      />
-    </div>
+    <SearchProvider>
+      <div className="portal">
+        <Header
+          page={
+            page === "/cms" || page.startsWith("/integrations/")
+              ? "/integrations"
+              : page
+          }
+        />
+        {children}
+        <Footer
+          short={[
+            "/playground",
+            "/explorer",
+            "/docs",
+            "/showcase",
+            "/integrations/race-event",
+          ].includes(page)}
+        />
+      </div>
+    </SearchProvider>
   );
 }
 export function MissingPage() {
   return (
     <Portal page="/404">
       <main className="portal-width guide-missing">
-        <h1>Page not found</h1>
-        <p>This link may be out of date.</p>
-        <div className="lab-actions">
-          <a className="lab-button hot" href="/">
-            Back home
-          </a>
-          <a href="/docs" className="lab-button">
-            Quick start
-          </a>
+        <div>
+          <strong>404 · Page not found</strong>
+          <h1>This page has moved or never existed</h1>
+          <p>Search the docs or start again from one of these pages.</p>
+          <SearchButton />
         </div>
+        <nav aria-label="Suggested pages">
+          {[
+            ["/", "Home", "TrackDraw Developers"],
+            links[3],
+            ["/docs/quick-start", "Quick start", "Show a track in four steps"],
+            ...links.slice(0, 3),
+          ].map(([href, title, hint]) => (
+            <a className="task-link" key={href} href={href}>
+              <strong>{title}</strong>
+              <span>{hint}</span>
+            </a>
+          ))}
+        </nav>
       </main>
     </Portal>
   );

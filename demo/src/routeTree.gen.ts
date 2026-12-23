@@ -19,6 +19,13 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
+import { Route as DocsBackendRouteImport } from './routes/docs_.backend'
+import { Route as DocsConfigurationRouteImport } from './routes/docs_.configuration'
+import { Route as DocsEventsRouteImport } from './routes/docs_.events'
+import { Route as DocsFrameworksRouteImport } from './routes/docs_.frameworks'
+import { Route as DocsQuickStartRouteImport } from './routes/docs_.quick-start'
+import { Route as DocsSnapshotsRouteImport } from './routes/docs_.snapshots'
+import { Route as DocsTroubleshootingRouteImport } from './routes/docs_.troubleshooting'
 import { Route as IntegrationsRaceEventRouteImport } from './routes/integrations_.race-event'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +78,41 @@ const ShowcaseRoute = ShowcaseRouteImport.update({
   path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsBackendRoute = DocsBackendRouteImport.update({
+  id: '/docs_/backend',
+  path: '/docs/backend',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsConfigurationRoute = DocsConfigurationRouteImport.update({
+  id: '/docs_/configuration',
+  path: '/docs/configuration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsEventsRoute = DocsEventsRouteImport.update({
+  id: '/docs_/events',
+  path: '/docs/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsFrameworksRoute = DocsFrameworksRouteImport.update({
+  id: '/docs_/frameworks',
+  path: '/docs/frameworks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsQuickStartRoute = DocsQuickStartRouteImport.update({
+  id: '/docs_/quick-start',
+  path: '/docs/quick-start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsSnapshotsRoute = DocsSnapshotsRouteImport.update({
+  id: '/docs_/snapshots',
+  path: '/docs/snapshots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsTroubleshootingRoute = DocsTroubleshootingRouteImport.update({
+  id: '/docs_/troubleshooting',
+  path: '/docs/troubleshooting',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IntegrationsRaceEventRoute = IntegrationsRaceEventRouteImport.update({
   id: '/integrations_/race-event',
   path: '/integrations/race-event',
@@ -88,6 +130,13 @@ export interface FileRoutesByFullPath {
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/docs/backend': typeof DocsBackendRoute
+  '/docs/configuration': typeof DocsConfigurationRoute
+  '/docs/events': typeof DocsEventsRoute
+  '/docs/frameworks': typeof DocsFrameworksRoute
+  '/docs/quick-start': typeof DocsQuickStartRoute
+  '/docs/snapshots': typeof DocsSnapshotsRoute
+  '/docs/troubleshooting': typeof DocsTroubleshootingRoute
   '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRoutesByTo {
@@ -101,6 +150,13 @@ export interface FileRoutesByTo {
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/docs/backend': typeof DocsBackendRoute
+  '/docs/configuration': typeof DocsConfigurationRoute
+  '/docs/events': typeof DocsEventsRoute
+  '/docs/frameworks': typeof DocsFrameworksRoute
+  '/docs/quick-start': typeof DocsQuickStartRoute
+  '/docs/snapshots': typeof DocsSnapshotsRoute
+  '/docs/troubleshooting': typeof DocsTroubleshootingRoute
   '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRoutesById {
@@ -115,6 +171,13 @@ export interface FileRoutesById {
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/docs_/backend': typeof DocsBackendRoute
+  '/docs_/configuration': typeof DocsConfigurationRoute
+  '/docs_/events': typeof DocsEventsRoute
+  '/docs_/frameworks': typeof DocsFrameworksRoute
+  '/docs_/quick-start': typeof DocsQuickStartRoute
+  '/docs_/snapshots': typeof DocsSnapshotsRoute
+  '/docs_/troubleshooting': typeof DocsTroubleshootingRoute
   '/integrations_/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRouteTypes {
@@ -130,6 +193,13 @@ export interface FileRouteTypes {
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/docs/backend'
+    | '/docs/configuration'
+    | '/docs/events'
+    | '/docs/frameworks'
+    | '/docs/quick-start'
+    | '/docs/snapshots'
+    | '/docs/troubleshooting'
     | '/integrations/race-event'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -143,6 +213,13 @@ export interface FileRouteTypes {
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/docs/backend'
+    | '/docs/configuration'
+    | '/docs/events'
+    | '/docs/frameworks'
+    | '/docs/quick-start'
+    | '/docs/snapshots'
+    | '/docs/troubleshooting'
     | '/integrations/race-event'
   id:
     | '__root__'
@@ -156,6 +233,13 @@ export interface FileRouteTypes {
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/docs_/backend'
+    | '/docs_/configuration'
+    | '/docs_/events'
+    | '/docs_/frameworks'
+    | '/docs_/quick-start'
+    | '/docs_/snapshots'
+    | '/docs_/troubleshooting'
     | '/integrations_/race-event'
   fileRoutesById: FileRoutesById
 }
@@ -170,6 +254,13 @@ export interface RootRouteChildren {
   PlaygroundRoute: typeof PlaygroundRoute
   ScenariosRoute: typeof ScenariosRoute
   ShowcaseRoute: typeof ShowcaseRoute
+  DocsBackendRoute: typeof DocsBackendRoute
+  DocsConfigurationRoute: typeof DocsConfigurationRoute
+  DocsEventsRoute: typeof DocsEventsRoute
+  DocsFrameworksRoute: typeof DocsFrameworksRoute
+  DocsQuickStartRoute: typeof DocsQuickStartRoute
+  DocsSnapshotsRoute: typeof DocsSnapshotsRoute
+  DocsTroubleshootingRoute: typeof DocsTroubleshootingRoute
   IntegrationsRaceEventRoute: typeof IntegrationsRaceEventRoute
 }
 
@@ -245,6 +336,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs_/backend': {
+      id: '/docs_/backend'
+      path: '/docs/backend'
+      fullPath: '/docs/backend'
+      preLoaderRoute: typeof DocsBackendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/configuration': {
+      id: '/docs_/configuration'
+      path: '/docs/configuration'
+      fullPath: '/docs/configuration'
+      preLoaderRoute: typeof DocsConfigurationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/events': {
+      id: '/docs_/events'
+      path: '/docs/events'
+      fullPath: '/docs/events'
+      preLoaderRoute: typeof DocsEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/frameworks': {
+      id: '/docs_/frameworks'
+      path: '/docs/frameworks'
+      fullPath: '/docs/frameworks'
+      preLoaderRoute: typeof DocsFrameworksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/quick-start': {
+      id: '/docs_/quick-start'
+      path: '/docs/quick-start'
+      fullPath: '/docs/quick-start'
+      preLoaderRoute: typeof DocsQuickStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/snapshots': {
+      id: '/docs_/snapshots'
+      path: '/docs/snapshots'
+      fullPath: '/docs/snapshots'
+      preLoaderRoute: typeof DocsSnapshotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/troubleshooting': {
+      id: '/docs_/troubleshooting'
+      path: '/docs/troubleshooting'
+      fullPath: '/docs/troubleshooting'
+      preLoaderRoute: typeof DocsTroubleshootingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/integrations_/race-event': {
       id: '/integrations_/race-event'
       path: '/integrations/race-event'
@@ -266,6 +406,13 @@ const rootRouteChildren: RootRouteChildren = {
   PlaygroundRoute: PlaygroundRoute,
   ScenariosRoute: ScenariosRoute,
   ShowcaseRoute: ShowcaseRoute,
+  DocsBackendRoute: DocsBackendRoute,
+  DocsConfigurationRoute: DocsConfigurationRoute,
+  DocsEventsRoute: DocsEventsRoute,
+  DocsFrameworksRoute: DocsFrameworksRoute,
+  DocsQuickStartRoute: DocsQuickStartRoute,
+  DocsSnapshotsRoute: DocsSnapshotsRoute,
+  DocsTroubleshootingRoute: DocsTroubleshootingRoute,
   IntegrationsRaceEventRoute: IntegrationsRaceEventRoute,
 }
 export const routeTree = rootRouteImport

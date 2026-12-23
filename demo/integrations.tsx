@@ -46,7 +46,7 @@ export function Integrations() {
             <a className="lab-button hot" href="/integrations/race-event">
               Open the race event
             </a>
-            <a className="lab-button" href="/docs#backend">
+            <a className="lab-button" href="/docs/backend">
               Backend guide
             </a>
           </div>
@@ -125,7 +125,7 @@ export function Integrations() {
       <nav aria-label="Integration resources">
         {[
           [
-            "/docs#backend",
+            "/docs/backend",
             "Connect your backend",
             "API keys, projects and snapshots",
           ],
