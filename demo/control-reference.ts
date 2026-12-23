@@ -137,13 +137,16 @@ export const methods = [
 ] as const;
 export const methodId = (name: string) => name.replace(".", "-");
 export const mainEvents = {
-  statechange:
-    "Refresh buttons and labels whenever state changes. Changes in one turn can share a notification.",
-  flightprogress:
-    "Update the timeline when progress changes during flight or a seek. Playback reports roughly ten times per second.",
-  flightend:
-    "Run the next step when a flight finishes naturally. Manual stops and repeating laps do not emit this event.",
-} satisfies Partial<Record<ViewerEvent, string>>;
+  statechange: ["Buttons and labels", "Anything in the state changed"],
+  flightprogress: [
+    "A timeline",
+    "The position on the lap moved, about ten times a second",
+  ],
+  flightend: [
+    "What comes after the lap",
+    "A lap reached the end. A repeating lap never does",
+  ],
+} satisfies Partial<Record<ViewerEvent, [string, string]>>;
 export const temporaryEvents = {
   viewchange: "The effective view or 3D availability changed.",
   scenechange: "The selected scene changed.",
@@ -154,30 +157,15 @@ export const temporaryEvents = {
   flightstop: "Left playback without natural completion.",
 } satisfies Record<Exclude<ViewerEvent, keyof typeof mainEvents>, string>;
 export const fields = {
-  view: ["2d · 3d", "Effective view after fallback."],
-  available3D: [
-    "boolean",
-    "WebGL 2 is usable. Starts false while support is checked.",
-  ],
-  scene: [
-    "auto · grid · daylight · hall · alkmaar",
-    "Selected scene. Auto stays auto even when a venue is shown.",
-  ],
-  cameraReady: ["boolean", "The active 3D camera accepts commands."],
+  view: ['"2d" "3d"', "What is on screen, also after a fallback"],
+  available3D: ["true false", "false without WebGL2"],
+  scene: ['"auto" "grid" …', "The chosen scene"],
+  cameraReady: ["true false", "3D accepts commands"],
   cameraMode: [
-    "orbit · rotate · top · flight · paused",
-    "Use this for the play label, even after a visitor changes the mode.",
+    '"orbit" "rotate" "top" "flight" "paused"',
+    "What the camera is doing",
   ],
-  flightAvailable: [
-    "boolean",
-    "A playable path is configured. Also check view and cameraReady.",
-  ],
-  progress: [
-    "number, 0 to 1",
-    "Fraction of the flight. Resets to zero outside playback.",
-  ],
-  durationSeconds: [
-    "number",
-    "Duration at the current speed, zero without a flight.",
-  ],
+  flightAvailable: ["true false", "flyThrough is on and there is a Race Line"],
+  progress: ["0 to 1", "Position on the lap"],
+  durationSeconds: ["number", "Length of the lap at this speed"],
 } satisfies Record<keyof ViewerState, [string, string]>;

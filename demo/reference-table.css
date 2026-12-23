@@ -1,0 +1,62 @@
+.reference-table [role="row"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--td-border);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--td-text-muted);
+}
+.reference-table [role="row"]:first-child {
+  font-size: 14px;
+  font-weight: 560;
+}
+.reference-table span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reference-table strong {
+  color: var(--td-text);
+  font-weight: 620;
+}
+.reference-table code {
+  font-size: 0.9em;
+  color: var(--td-text);
+}
+#versions-table [role="row"] {
+  grid-template-columns: 1fr 1fr 1.4fr;
+}
+#events-table [role="row"] {
+  grid-template-columns: 170px 1fr 1.7fr;
+}
+#state-table [role="row"] {
+  grid-template-columns: 160px 1fr 1.25fr;
+  padding: 11px 0;
+}
+#state-table [role="cell"]:nth-child(2) code {
+  font-size: 13.5px;
+  color: inherit;
+}
+.guide :is(.events-guide, .snapshots-guide) section {
+  margin-top: 44px;
+}
+.events-guide h2 {
+  margin: 0;
+}
+.snapshots-guide h2 {
+  margin: 0 0 14px;
+}
+@media (max-width: 720px) {
+  .reference-table {
+    overflow: auto;
+  }
+  .reference-table [role="row"] {
+    min-width: 550px;
+    gap: 12px;
+  }
+}
+
+.guide > :is(.events-guide, .snapshots-guide) + nav {
+  position: static;
+}

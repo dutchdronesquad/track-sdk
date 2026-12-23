@@ -152,6 +152,7 @@ function articleClass(page: Guide) {
   if (page === "loading-tracks" || page === "scenes") return "track-guide";
   if (page === "configuration") return "settings-page";
   if (page === "custom-controls") return "custom-guide";
+  if (page === "events" || page === "snapshots") return page + "-guide";
   if (page === "methods") return "methods-guide";
   if (page === "transparent") return "transparent-page";
   const { group } = guides[page];
@@ -221,16 +222,19 @@ export function Docs({ page }: { page: Guide }) {
           <nav aria-label="On this page">
             <strong>On this page</strong>
             {sections
-              .filter(
-                ([id]) =>
-                  page !== "frameworks" ||
-                  !["react", "vue", "svelte", "javascript"].includes(id)
+              .filter(([id]) =>
+                page === "events"
+                  ? !["temporary", "events"].includes(id)
+                  : page !== "frameworks" ||
+                    !["react", "vue", "svelte", "javascript"].includes(id)
               )
               .map(([id, label]) => (
                 <a key={id} href={"#" + id}>
-                  {id === "html" && page === "frameworks"
-                    ? "Without a bundler"
-                    : label}
+                  {page === "events" && id === "state"
+                    ? "The state"
+                    : id === "html" && page === "frameworks"
+                      ? "Without a bundler"
+                      : label}
                 </a>
               ))}
           </nav>

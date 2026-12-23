@@ -1,63 +1,118 @@
+.guide .snapshots-guide > p:first-of-type {
+  margin-bottom: 18px;
+}
+.snapshot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 34px;
+}
+.snapshot-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font: 600 15px var(--td-font);
+  white-space: nowrap;
+  background: var(--td-surface);
+  color: var(--td-text);
+  border: 1px solid var(--td-border-strong);
+}
+.snapshot-actions .try-file {
+  background: transparent;
+  border-color: transparent;
+  padding: 0 10px;
+}
+.snapshot-actions button:hover {
+  background: var(--td-fill);
+}
+.snapshots-guide .example-code > div code {
+  font-size: 13px;
+}
 .file-check {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 .file-preview {
   background: var(--td-code-background);
   color: var(--td-code-text);
   border-radius: 12px;
+  border: 1px solid light-dark(var(--td-code-background), var(--td-code-border));
   overflow: hidden;
-  font: 13px/1.6 var(--td-font-code);
 }
-.file-preview strong {
-  display: block;
+.file-preview > code {
+  display: flex;
+  align-items: center;
+  height: 45px;
+  padding: 0 18px;
+  font-size: 13px;
   color: var(--td-code-text-muted);
-  padding: 12px 18px;
   border-bottom: 1px solid var(--td-code-border);
 }
-.file-preview pre {
-  background: var(--td-code-background);
-  color: var(--td-code-text);
+.file-preview .example-code {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.file-preview > pre {
   margin: 0;
   max-height: 330px;
   overflow: auto;
   padding: 16px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.file-preview mark {
-  color: inherit;
-  background: #753531;
+  font-size: 13.5px;
 }
 .file-check [role="status"] {
-  border: 1px solid currentColor;
+  border: 1px solid var(--td-error);
   border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
+  padding: 20px;
   overflow-wrap: anywhere;
-  font-size: 15px;
-}
-.file-check .invalid {
-  color: var(--td-error);
+  font-size: 16px;
   background: var(--td-error-background);
 }
+.file-check .invalid svg {
+  color: var(--td-error);
+}
 .file-check .valid {
+  border-color: var(--td-success);
+  background: var(--td-surface);
+}
+.file-check .valid svg {
   color: var(--td-success);
 }
-.file-check strong {
+.file-check h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  margin: 0;
 }
 .file-check [role="status"] code {
   display: block;
-  margin: 10px 0 4px;
-  color: var(--td-text);
+  margin-top: 12px;
+  font-size: 13.5px;
 }
-.file-check .lab-actions {
+.file-check [role="status"] p {
+  color: var(--td-text);
+  margin: 4px 0 0;
+}
+.file-check .snapshot-actions {
+  margin: 14px 0;
   gap: 8px;
+}
+.file-check .snapshot-actions + p {
+  font-size: 15px;
+  color: var(--td-text-muted);
+  margin: 0;
 }
 @media (max-width: 700px) {
   .file-check {

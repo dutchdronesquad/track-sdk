@@ -175,12 +175,32 @@ try {
     await input.fill(query);
     await input.press("Enter");
     await page.waitForURL(base + "/docs/" + target);
-    await page.locator("article :target").filter({ hasText: query }).waitFor();
+    await page
+      .locator(
+        query === "getState()" ? "article :target + p" : "article :target"
+      )
+      .filter({ hasText: query })
+      .waitFor();
     await page.goBack({ waitUntil: "networkidle" });
     assert.equal(page.url(), base + "/docs");
   }
   await page.goto(base + "/docs/events#state");
-  assert.equal(await page.locator("h2:target").textContent(), "getState()");
+  assert.equal(await page.locator("h2:target").textContent(), "The state");
+  await page.goto(base + "/docs/events#events");
+  await page.locator("#events pre").waitFor();
+  await page.locator("#subscribe button").filter({ hasText: "React" }).click();
+  assert.match(
+    await page.locator("#subscribe pre").innerText(),
+    /useSyncExternalStore/
+  );
+  await page
+    .locator("#subscribe button")
+    .filter({ hasText: "JavaScript" })
+    .click();
+  assert.match(
+    await page.locator("#subscribe pre").innerText(),
+    /viewer.on\("statechange"/
+  );
   await page.goto(base + "/docs?from=old#snapshot");
   await page.waitForURL(base + "/docs/quick-start?from=old#snapshot");
   assert.equal(

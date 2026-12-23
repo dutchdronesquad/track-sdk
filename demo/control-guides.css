@@ -308,3 +308,37 @@
 .control-stage > [inert] {
   visibility: hidden;
 }
+.guide .events-guide > p:first-of-type {
+  margin-bottom: 14px;
+}
+.events-guide details {
+  margin-bottom: 34px;
+}
+.events-guide summary {
+  display: inline;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--td-preview);
+}
+.events-guide summary::-webkit-details-marker {
+  display: none;
+}
+.events-guide section p {
+  font-size: 16.5px;
+  line-height: 1.55;
+  max-width: 680px;
+  color: var(--td-text-muted);
+  margin: 6px 0 16px;
+}
+.temporary-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.temporary-events code {
+  font-size: 13.5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--td-fill);
+}
