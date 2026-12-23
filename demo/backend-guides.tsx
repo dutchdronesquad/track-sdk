@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { guides } from "./guides";
-import { github } from "./portal-shell";
+import { Snippet } from "./guide-code";
+import { ReferenceTable } from "./reference-table";
 import { Code } from "./portal-viewer";
 import { Comparison, Next } from "./viewer-guides";
 import { answers, curl, paths } from "./backend-fixtures";
@@ -39,15 +40,6 @@ function Samples({ samples }: { samples: Record<string, string> }) {
     </div>
   );
 }
-function Step({ index }: { index: number }) {
-  const [id, title] = guides.backend.sections[index];
-  return (
-    <h2 id={id}>
-      <span>{index + 1}</span>
-      {title}
-    </h2>
-  );
-}
 const failures = [
   ["401", "Key expired or invalid", "Replace the key on the server."],
   [
@@ -58,113 +50,136 @@ const failures = [
   ["429", "Rate limit", "Wait at least Retry-After seconds."],
   ["Timeout or 5xx", "Temporary outage", "Retry later with bounded backoff."],
 ];
+const projects: Record<string, string> = {
+  Laravel: php,
+  [preview]: ts,
+  curl: curl(1),
+};
+const laravelList = `$response = Http::baseUrl('https://trackdraw.app/api/v1')
+    ->withToken(config('services.trackdraw.key'))
+    ->acceptJson()
+    ->timeout(10)
+    ->get('projects', ['limit' => 50, 'cursor' => $cursor])
+    ->throw();`;
+
 export function Backend() {
+  const [language, select] = useState("Laravel");
+  const ready = useHydrated();
   return (
     <>
       <div className="backend-flow">
-        {[
-          ["Management", "Choose and approve"],
-          ["Backend", "Verify and store"],
-          ["Frontend", "Show the copy"],
-        ].map(([label, hint]) => (
-          <div key={label}>
-            <strong>{label}</strong>
-            {hint}
-          </div>
-        ))}
+        <div>
+          <h3>Management</h3>
+          <p>Your organiser picks a project</p>
+        </div>
+        <span aria-hidden="true" />
+        <div>
+          <h3>Backend</h3>
+          <p>Holds the key, stores the copy</p>
+        </div>
+        <span aria-hidden="true" />
+        <div>
+          <h3>Frontend</h3>
+          <p>Loads the copy, never the key</p>
+        </div>
       </div>
-      <section className="steps">
-        <Step index={0} />
+      <section>
+        <h2 id="backend">1. Store the key on your server</h2>
         <p>
-          For a fixed track, host an approved{" "}
-          <a href="/docs/loading-tracks">static export</a> and replace the file
-          when it changes. To let organisers pick tracks, give your server a{" "}
-          <code>tracks:read</code> key for selected projects. Granting all
-          projects includes future ones.
+          In TrackDraw, open Account, then Integrations. Give the key only the
+          projects it needs. Showing tracks needs <code>tracks:read</code>.
         </p>
-        <p>
-          Keep TRACKDRAW_API_KEY in your secret store. For team keys configure
-          TRACKDRAW_TEAM_ID with the matching team. Omit it for personal keys.
-          Check <a href="/docs/rest-api#identity">GET /me</a> from the server.
-          Keep tokens out of URLs, logs, client environment variables and
-          bundles.
-        </p>
-        <Code
-          value={`// config/services.php
-'trackdraw' => [
-    'key' => env('TRACKDRAW_API_KEY'),
-    'team_id' => env('TRACKDRAW_TEAM_ID'),
-],`}
+        <Snippet
+          heading=".env on your server"
+          code={`TRACKDRAW_API_KEY=your-key
+TRACKDRAW_TEAM_ID=only-for-a-team-key`}
         />
-        <Step index={1} />
-        <p>
-          Check the editor’s event permission first. Filter results to projects
-          they can use in your CMS. Pass the opaque next cursor back unchanged
-          for the next page. Stop when there are no more results.
-        </p>
-        <p>
-          Laravel and curl use REST today. Save the service as{" "}
-          <code>app/Services/TrackDraw.php</code> and inject it to call{" "}
-          <code>$tracks-&gt;projects($cursor)</code>. For the{" "}
-          <a href="/docs/events#events">TypeScript preview</a>, save backend.ts
-          next to <a href={github + "/blob/main/examples/cms.mjs"}>cms.mjs</a>,{" "}
-          enable <code>allowJs</code> and call <code>listProjects()</code>.
-        </p>
-        <Samples samples={{ Laravel: php, [preview]: ts, curl: curl(1) }} />
-        <p>
-          Read <code>data</code> and <code>pagination.next_cursor</code> in
-          Laravel. The preview wrapper returns <code>projects</code> and{" "}
-          <code>next</code>. See the{" "}
-          <a href="/docs/rest-api#list">full REST response</a>.
-        </p>
-        <Step index={2} />
-        <p>
-          Check permission again for the selected project. Show the editor the
-          exact preview and settings. Save their approval against the project
-          ID, revision and content. Call <code>candidate</code> with that
-          trusted selection. The examples check project details on both sides of
-          the snapshot request. If anything changes, ask for a new review.
-        </p>
-        <p>
-          Validate the snapshot and settings before saving. Keep the approved
-          copy in private event storage. A live link can expose unfinished work.{" "}
-          <a href="/docs/live-or-pinned">
-            Compare live and pinned publishing →
-          </a>
-        </p>
-        <Samples
-          samples={{
-            Laravel:
-              "// After checking approval in your controller\n$data = $tracks->candidate('harbour', 8);",
-            [preview]:
-              '// After checking approval in your handler\nconst pinned = await candidate(draft, "harbour", 8);',
-          }}
-        />
-        <Step index={3} />
-        <p>
-          At <code>/events/final/viewer</code>, check that the event is
-          published and this visitor may see it. Resolve only its approved
-          record with <code>readEvent</code>. Return just the viewer options
-          with <code>Cache-Control: private, no-store</code>. The{" "}
-          <a href="/integrations/race-event">React example</a> mounts the
-          result. Anyone who receives track data can copy it.
-        </p>
-        <Step index={4} />
-        <p>
-          Leave the published pointer untouched on failure. Show a short message
-          to the organiser. Log only status and a local request ID. Never
-          forward upstream bodies or exceptions.
-        </p>
-        <Comparison
-          headers={["Result", "Cause", "What to do"]}
-          rows={failures}
-        />
-        <p>
-          See <a href="/docs/rest-api#errors">REST errors</a> and the{" "}
-          <a href={github + "/blob/main/docs/cms.md"}>CMS guide</a>.
-        </p>
       </section>
-      {event}
+      <section>
+        <h2 id="projects">2. List the projects</h2>
+        <div className="backend-code">
+          <Snippet
+            key={language}
+            heading={Object.keys(projects).map((name) => (
+              <button
+                key={name}
+                disabled={!ready}
+                aria-pressed={name === language}
+                onClick={() => select(name)}
+              >
+                {name}
+              </button>
+            ))}
+            code={projects[language].trim()}
+            display={language === "Laravel" ? laravelList : undefined}
+          />
+        </div>
+        <Snippet
+          heading="Example answer, fictional data"
+          code={`{
+  "data": [{ "id": "prj_harbour", "title": "Harbour Loop", "revision": 8 }],
+  "pagination": { "next_cursor": null }
+}`}
+        />
+      </section>
+      <section>
+        <h2 id="publish">3. Publish a copy</h2>
+        <p id="frontend">
+          Store the snapshot privately and check who may see the event before
+          you serve it. Later edits in Studio stay out until someone publishes
+          again. In the browser, viewerSnapshotFromApi() turns the REST answer
+          into a viewer snapshot.
+        </p>
+        <Snippet
+          heading="Publish"
+          display={`$snapshot = $trackdraw->snapshot($projectId);   // may throw
+
+Storage::disk('private')->put($path, json_encode($snapshot));
+$round->update(['revision' => $project['revision']]);`}
+          code={`// Use the TrackDraw service above after authorizing the approved revision.
+$snapshot = $trackdraw->candidate($projectId, $project['revision']);
+
+// Validate the candidate and write to a new private path before switching.
+if (!Storage::disk('private')->put($path, json_encode($snapshot, JSON_THROW_ON_ERROR))) {
+    throw new RuntimeException('Could not store snapshot');
+}
+$round->update(['revision' => $project['revision'], 'snapshot_path' => $path]);`}
+        />
+      </section>
+      <section>
+        <h2 id="failures">4. When a request fails</h2>
+        <p>Never delete the last good copy because of an error.</p>
+        <ReferenceTable
+          id="backend-errors"
+          headers={["Answer", "What happened", "What to do"]}
+          rows={[
+            [
+              <strong key="401">401</strong>,
+              "The key is missing, expired or revoked",
+              "Create a new key. Keep showing the stored copy",
+            ],
+            [
+              <strong key="404">404</strong>,
+              "The key may not read this project",
+              "Check project access. TrackDraw does not say it exists",
+            ],
+            [
+              <strong key="429">429</strong>,
+              "Too many requests",
+              "Wait for Retry-After",
+            ],
+            [
+              <strong key="timeout">Timeout</strong>,
+              "TrackDraw or the network is down",
+              "Keep the stored copy and try later",
+            ],
+          ]}
+        />
+      </section>
+      <div className="track-action">
+        See the whole flow with an organiser, a server and visitors.
+        <a href="/integrations/race-event">Open the race event</a>
+      </div>
     </>
   );
 }

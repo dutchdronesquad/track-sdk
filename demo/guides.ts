@@ -238,7 +238,7 @@ export const guides = {
     group: "Backend",
     title: "Connect your backend",
     description:
-      "Let organisers choose a track in your CMS and publish an approved copy to the event page.",
+      "Your server reads tracks with an API key. The browser only talks to your server.",
     sections: [
       [
         "backend",
@@ -248,7 +248,7 @@ export const guides = {
       ],
       [
         "projects",
-        "List projects",
+        "List the projects",
         "Build a paginated project picker.",
         "createTrackDrawClient projects.list cursor Laravel",
       ],
@@ -345,7 +345,7 @@ export const guides = {
     group: "Track data",
     title: "Offline archives",
     description:
-      "Keep a track and its textures together for a venue without internet or an event that needs the approved artwork.",
+      "One file with a track and every texture it uses. For a venue without internet, or when artwork must stay exactly as approved.",
     sections: [
       [
         "show",
@@ -353,11 +353,7 @@ export const guides = {
         "Open a local file or serve a .tdviewer.zip URL.",
         "mountTrack",
       ],
-      [
-        "offline",
-        "What works without internet",
-        "Prepare the host for offline viewing.",
-      ],
+      ["offline", "Without internet", "Prepare the host for offline viewing."],
       [
         "make",
         "Make or read one",
@@ -366,7 +362,7 @@ export const guides = {
       ],
       [
         "missing",
-        "When a texture is missing",
+        "Missing texture",
         "Handle incomplete archives and unavailable images.",
       ],
     ],

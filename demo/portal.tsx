@@ -152,7 +152,13 @@ function articleClass(page: Guide) {
   if (page === "loading-tracks" || page === "scenes") return "track-guide";
   if (page === "configuration") return "settings-page";
   if (page === "custom-controls") return "custom-guide";
-  if (page === "events" || page === "snapshots") return page + "-guide";
+  if (
+    page === "events" ||
+    page === "snapshots" ||
+    page === "backend" ||
+    page === "archives"
+  )
+    return page + "-guide";
   if (page === "methods") return "methods-guide";
   if (page === "transparent") return "transparent-page";
   const { group } = guides[page];
@@ -223,10 +229,12 @@ export function Docs({ page }: { page: Guide }) {
             <strong>On this page</strong>
             {sections
               .filter(([id]) =>
-                page === "events"
-                  ? !["temporary", "events"].includes(id)
-                  : page !== "frameworks" ||
-                    !["react", "vue", "svelte", "javascript"].includes(id)
+                page === "backend"
+                  ? id !== "frontend"
+                  : page === "events"
+                    ? !["temporary", "events"].includes(id)
+                    : page !== "frameworks" ||
+                      !["react", "vue", "svelte", "javascript"].includes(id)
               )
               .map(([id, label]) => (
                 <a key={id} href={"#" + id}>

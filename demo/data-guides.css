@@ -119,3 +119,41 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.guide .archives-guide > p:first-of-type {
+  margin-bottom: 18px;
+}
+.archives-guide h2 {
+  margin: 0;
+}
+.archives-guide #show {
+  margin-bottom: 14px;
+}
+.archives-guide .example-code + p {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--td-text-muted);
+}
+.archives-guide section {
+  margin-top: 44px;
+}
+.archives-guide section p {
+  margin: 6px 0 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--td-text-muted);
+  max-width: 680px;
+}
+.archives-guide section :is(.reference-table, .example-code) {
+  margin-top: 16px;
+}
+.in-archive {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--td-success);
+  font-weight: 600;
+}
+:is(.archives-guide, .backend-guide) .example-code > div code {
+  font-size: 13px;
+}

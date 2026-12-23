@@ -96,9 +96,19 @@ try {
       const option = example
         .locator('button:enabled[aria-pressed="false"]')
         .first();
-      const before = await example.locator("code").innerText();
+      const before = await example.locator("pre").innerText();
       await option.press("Enter");
-      assert.notEqual(await example.locator("code").innerText(), before);
+      assert.notEqual(await example.locator("pre").innerText(), before);
+      if (guide === "backend") {
+        await example
+          .getByRole("button", { name: "curl", exact: true })
+          .click();
+        assert.match(await example.locator("pre").innerText(), /curl -q/);
+        await example
+          .getByRole("button", { name: "Laravel", exact: true })
+          .click();
+        assert.equal(await example.locator("pre").innerText(), before);
+      }
     }
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
