@@ -55,6 +55,7 @@ try {
   await page.getByRole("heading", { name: "Page not found" }).waitFor();
   assert.equal(page.url(), base + "/missing/page");
   await page.goto(base + "/");
+  await page.locator(".live-demo canvas").first().waitFor();
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth),
     390
@@ -66,6 +67,7 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForSelector(".menu-toggle:focus");
   await page.reload();
+  await page.locator("canvas").first().waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   const pictures = await page.evaluate(() =>
     performance.getEntriesByType("resource").map((entry) => entry.name)
