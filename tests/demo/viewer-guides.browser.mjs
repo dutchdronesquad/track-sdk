@@ -40,11 +40,30 @@ export async function guideExamples(page, base) {
   output.Transparent = await code();
   await page.getByText("Open the livestream overlay").click();
   await page.getByRole("heading", { name: "Livestream overlay" }).waitFor();
-  output.Overlay = await page
-    .locator(".recipe-content pre code")
+  // Test the complete copied module, including the imports above the excerpt.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedOverlay = text;
+        },
+      },
+    });
+  });
+  const panels = page.locator(".overlay-guide .example-code");
+  await panels
     .filter({ hasText: "const viewer = await mountTrack" })
-    .first()
+    .getByRole("button", { name: "Copy", exact: true })
+    .click();
+  const script = await page.evaluate(() => window.copiedOverlay);
+  const css = await panels
+    .filter({ hasText: "overlay.css" })
+    .locator("pre")
     .textContent();
+  output.Overlay = script.replace(
+    'import "./overlay.css";',
+    `document.head.appendChild(document.createElement("style")).textContent = ${JSON.stringify(css)};`
+  );
   await page.goto(base + "/docs/frameworks#vue");
   await page.locator(".framework-links #vue[aria-current]").waitFor();
   const { descriptor } = parse(await code());

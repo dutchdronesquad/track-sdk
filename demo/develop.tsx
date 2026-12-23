@@ -6,9 +6,16 @@ import type {
 } from "@trackdraw/viewer";
 import { Preview } from "./preview";
 import { recipes, recipeCode, downloadSample, eventTracks } from "./examples";
+import { Gallery, Livestream } from "./example-gallery";
 import "./develop.css";
 
 export function Develop() {
+  const recipe = new URLSearchParams(location.search).get("recipe");
+  if (!recipe) return <Gallery />;
+  if (recipe === "livestream") return <Livestream />;
+  return <RecipeDemo />;
+}
+function RecipeDemo() {
   const [selected, select] = useState(
     () =>
       recipes.find(
@@ -51,7 +58,9 @@ export function Develop() {
     <div className="developer">
       <main className="developer-main">
         <div className="developer-intro">
-          <p className="dev-eyebrow">BUILD WITH TRACKDRAW</p>
+          <a className="dev-eyebrow" href="/develop">
+            Examples
+          </a>
           <h1>
             From a live track
             <br />
@@ -79,6 +88,10 @@ export function Develop() {
                 key={recipe.id}
                 aria-current={selected.id === recipe.id ? "page" : undefined}
                 onClick={() => {
+                  if (recipe.id === "livestream") {
+                    location.assign("/develop?recipe=livestream");
+                    return;
+                  }
                   select(recipe);
                   setState(null);
                   setCopied("");

@@ -1,3 +1,4 @@
+import { checkExamples } from "./examples.browser.mjs";
 import { checkDocsLayout } from "./docs-layout.browser.mjs";
 import { checkHomeLayout } from "./home-layout.browser.mjs";
 import { checkPresets } from "./presets.browser.mjs";
@@ -55,6 +56,10 @@ try {
           "demo/race-event/" +
           (path.endsWith("final") ? "breakwater" : "harbour") +
           ".snapshot.json",
+      });
+    if (path === "/breakwater.snapshot.json")
+      return route.fulfill({
+        path: "demo/race-event/breakwater.snapshot.json",
       });
     if (path === "/track.snapshot.json")
       return route.fulfill({ path: snapshot });
@@ -171,6 +176,7 @@ try {
   await page.locator(".live-demo code").filter({ hasText: "hall" }).waitFor();
   await click("Fly the lap (preview)");
   await click("Stop flight");
+  await checkExamples(page, base);
   const eventExample = await checkRace(page, base);
   await checkPresets(page, base);
   await page.goto(base + "/explorer");

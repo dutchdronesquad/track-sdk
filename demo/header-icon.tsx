@@ -1,4 +1,17 @@
 const paths = {
+  copy: (
+    <>
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15V5a2 2 0 0 1 2-2h8" />
+    </>
+  ),
+  file: <path d="M6 3h8l4 4v14H6ZM14 3v4h4" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
   reset: <path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" />,
   share: (
     <path d="M9 15l6-6M10 6l2-2a4.2 4.2 0 0 1 6 6l-2 2M14 18l-2 2a4.2 4.2 0 0 1-6-6l2-2" />

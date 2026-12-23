@@ -13,10 +13,12 @@ export function CopyButton({
   text,
   label = "Copy code",
   share = false,
+  icon,
 }: {
   text: string;
   label?: string;
   share?: boolean;
+  icon?: React.ReactNode;
 }) {
   const [result, set] = useState("");
   useEffect(() => {
@@ -43,7 +45,7 @@ export function CopyButton({
       ) : share ? (
         <HeaderIcon name="share" size={16} />
       ) : (
-        <Copy size={15} />
+        (icon ?? <Copy size={15} />)
       )}
       {share ? (
         <span className={result ? "pg-feedback" : undefined} aria-live="polite">
