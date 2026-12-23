@@ -151,6 +151,8 @@ function articleClass(page: Guide) {
   if (page === "overview") return "overview";
   if (page === "loading-tracks" || page === "scenes") return "track-guide";
   if (page === "configuration") return "settings-page";
+  if (page === "custom-controls") return "custom-guide";
+  if (page === "methods") return "methods-guide";
   if (page === "transparent") return "transparent-page";
   const { group } = guides[page];
   if (group === "Help") return "help-guide";

@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { Play, Pause } from "lucide-react";
+import { Snippet } from "./guide-code";
+import { HeaderIcon } from "./header-icon";
+import { useDarkTheme } from "./use-dark-theme";
+import light from "./assets/portal/fly-light.webp";
+import dark from "./assets/portal/fly-dark.webp";
+import { Pause } from "lucide-react";
 import { github } from "./portal-shell";
 import { Code, useViewer } from "./portal-viewer";
 import { Comparison, Next } from "./viewer-guides";
@@ -7,7 +12,6 @@ import {
   buttonExample,
   controlTrack,
   controlsUrl,
-  mountExample,
   vanillaExample,
   reactExample,
   reactSubscription,
@@ -30,7 +34,7 @@ function Preview() {
     </p>
   );
 }
-function Examples({ complete = false }: { complete?: boolean }) {
+function Examples() {
   const [react, select] = useState(false);
   return (
     <div className="control-code">
@@ -48,15 +52,7 @@ function Examples({ complete = false }: { complete?: boolean }) {
       </div>
       <Code
         key={String(react)}
-        value={
-          react
-            ? complete
-              ? reactExample
-              : reactSubscription
-            : complete
-              ? vanillaExample
-              : buttonExample
-        }
+        value={react ? reactSubscription : buttonExample}
       />
     </div>
   );
@@ -83,8 +79,21 @@ function LiveControls() {
   const enabled = ready && state.flightAvailable;
   const mode = state?.cameraMode;
   const playing = mode === "flight";
-  const action = playing ? "pause" : mode === "paused" ? "resume" : "play";
-  const seconds = (state?.progress ?? 0) * (state?.durationSeconds ?? 0);
+  const isDark = useDarkTheme();
+  const [started, start] = useState(false);
+  const poster =
+    !started &&
+    !error &&
+    (!state || (state.available3D && (!ready || enabled)));
+  const progress = poster ? 0.18 : (state?.progress ?? 0);
+  const seconds = poster ? 3 : progress * (state?.durationSeconds ?? 0);
+  function toggle() {
+    const flight = handle.current?.flight;
+    if (poster) flight?.seek(progress);
+    start(true);
+    if (playing) flight?.pause();
+    else flight?.play();
+  }
   const hint =
     error ||
     (!state
@@ -101,37 +110,58 @@ function LiveControls() {
   return (
     <>
       <div className="control-demo" id="live">
-        <div className="control-host" ref={host} />
+        <div className="control-stage" onPointerDown={() => start(true)}>
+          <div ref={host} inert={poster} />
+          {poster && (
+            <img
+              src={isDark ? dark : light}
+              alt="Paused flight with buttons outside the viewer"
+            />
+          )}
+        </div>
         <div className="control-bar" role="group" aria-label="Host controls">
           <button
-            className="lab-button hot"
+            className="control-primary"
             disabled={!enabled}
-            onClick={() => handle.current?.flight[action]()}
+            onClick={toggle}
           >
-            {playing ? <Pause size={15} /> : <Play size={15} />}
+            {playing ? (
+              <Pause size={14} />
+            ) : (
+              <HeaderIcon name="play" size={14} />
+            )}
             {playing ? "Pause" : mode === "paused" ? "Resume" : "Play"}
           </button>
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.001"
-            value={state?.progress ?? 0}
-            aria-label="Flight position"
-            aria-valuetext={clock(seconds)}
-            disabled={!enabled}
-            onChange={(event) =>
-              handle.current?.flight.seek(event.currentTarget.valueAsNumber)
-            }
-          />
+          <div className="control-timeline">
+            <div>
+              <div style={{ width: progress * 100 + "%" }} />
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.001"
+              value={progress}
+              aria-label="Flight position"
+              aria-valuetext={clock(seconds)}
+              disabled={!enabled}
+              onChange={(event) => {
+                start(true);
+                handle.current?.flight.seek(event.currentTarget.valueAsNumber);
+              }}
+            />
+          </div>
           <span>{clock(seconds)}</span>
-          <div className="lab-tabs">
+          <div className="control-views">
             {(["3d", "2d"] as const).map((view) => (
               <button
                 key={view}
-                aria-pressed={state?.view === view}
+                aria-pressed={(state?.view ?? "3d") === view}
                 disabled={!state || (view === "3d" && !state.available3D)}
-                onClick={() => handle.current?.update({ view })}
+                onClick={() => {
+                  start(true);
+                  handle.current?.update({ view });
+                }}
               >
                 {view.toUpperCase()}
               </button>
@@ -139,90 +169,143 @@ function LiveControls() {
           </div>
         </div>
       </div>
-      <p role="status">{hint}</p>
-    </>
-  );
-}
-export function CustomControls() {
-  return (
-    <>
-      <LiveControls />
-      <p>
-        These are ordinary HTML controls below the viewer. Scrub the timeline to
-        pause, then resume from that point.{" "}
-        <a href={controlsUrl}>Try the commands live</a>.
+      <p role="status">
+        {hint && !poster
+          ? hint
+          : "These are ordinary HTML buttons below the viewer."}
       </p>
-      <Preview />
-      <h2 id="hide">1. Hide the built-in buttons</h2>
-      <p>
-        Start with the{" "}
-        <a href="/docs/quick-start#snapshot">Quick start page and snapshot</a>{" "}
-        and install the preview packages. Turn off showViewControls and
-        show3DAxes. Leave showCameraControls, showScenePicker and
-        showResetControl off. Keep flyThrough enabled with showControls set to
-        false. If you enable autoplay, always offer a pause button.
-      </p>
-      <Code value={mountExample} />
-      <h2 id="commands">2. Send commands and follow the state</h2>
-      <p>
-        Save the sample as track.snapshot.json. Replace src/main.ts with the
-        JavaScript example or mount the React component in your app. Both
-        include the mount step and create the play button. Read cameraMode from
-        the viewer so a finished lap or a built-in control can change the label.
-      </p>
-      <Examples complete />
-      <p>
-        For the rest of the toolbar, pass the slider’s fraction to{" "}
-        <a href="/docs/methods#flight-seek">flight.seek()</a>. Multiply progress
-        by durationSeconds for elapsed time. Switch views with{" "}
-        <code>viewer.update({"{ view: '2d' }"})</code> or use 3d. Derive the
-        pressed button from state.view.
-      </p>
-      <h2 id="missing">3. Plan for a missing flight</h2>
-      <Comparison
-        headers={["Situation", "State", "Host action"]}
-        rows={[
-          [
-            "Checking WebGL or no WebGL 2",
-            "available3D is false",
-            "Show the plan. Disable 3D until available.",
-          ],
-          [
-            "Visitor chose 2D",
-            "view is 2d",
-            "Keep the 3D switch available if supported.",
-          ],
-          [
-            "Loading 3D",
-            "cameraReady is false",
-            "Wait before enabling camera or flight commands.",
-          ],
-          [
-            "No playable path",
-            "Camera ready but flightAvailable is false",
-            "Disable playback. Check flyThrough and the Race Line ID or load a different track.",
-          ],
-        ]}
-      />
-      <h2 id="dispose">4. Clean up</h2>
-      <p>
-        In JavaScript call dispose() before removing or replacing the embed. In
-        React, useSyncExternalStore unsubscribes on unmount. The effect aborts
-        an unfinished load and destroys the mounted viewer. Keep one
-        subscription per toolbar.
-      </p>
-      <OpenControls />
     </>
   );
 }
 
+const commands = `play.onclick = () =>
+  viewer.getState().cameraMode === "flight"
+    ? viewer.flight.pause()
+    : viewer.flight.play(); // also resumes
+
+function render(state) {
+  play.disabled = !state.cameraReady || !state.flightAvailable;
+  play.textContent = state.cameraMode === "flight" ? "Pause" : "Play";
+}
+
+render(viewer.getState());
+viewer.on("statechange", render);`;
+const situations = [
+  ["Situation", "State", "Your button"],
+  ["3D is loading", "cameraReady: false", "Disabled"],
+  ["No Race Line in the track", "flightAvailable: false", "Hide it"],
+  ["No WebGL", "available3D: false", "Show the plan, hide 3D"],
+  ["Visitor chose 2D", 'view: "2d"', "Disabled until 3D is back"],
+];
+export function CustomControls() {
+  const [language, select] = useState("JavaScript");
+  const react = language === "React";
+  return (
+    <>
+      <div className="control-links">
+        <a className="control-primary" href={controlsUrl}>
+          Try the commands live
+        </a>
+        <a href="/docs/versions#preview">Needs the preview build</a>
+      </div>
+      <LiveControls />
+      <section>
+        <h2 id="hide">1. Hide the built-in buttons</h2>
+        <p>Keep flyThrough, otherwise there is no flight to control.</p>
+        <Snippet
+          focus={/showViewControls|flyThrough/}
+          code={`const viewer = await mountTrack("#track", {
+  source: "/harbour.snapshot.json",
+  initialView: "3d",
+  showViewControls: false,
+  flyThrough: { showControls: false },
+});`}
+        />
+      </section>
+      <section>
+        <h2 id="commands">2. Send commands and follow the state</h2>
+        <p>
+          Do not keep your own “is playing” variable. A lap can end or 3D can
+          stop without your button.
+        </p>
+        <Snippet
+          key={language}
+          heading={["JavaScript", "React"].map((name) => (
+            <button
+              key={name}
+              aria-pressed={name === language}
+              onClick={() => select(name)}
+            >
+              {name}
+            </button>
+          ))}
+          code={react ? reactExample : vanillaExample}
+          display={react ? reactExample : commands}
+        />
+      </section>
+      <section>
+        <h2 id="missing">3. Plan for a missing flight</h2>
+        <p>The state tells you why a button cannot work.</p>
+        <div role="table" aria-labelledby="missing">
+          {situations.map((row, i) => (
+            <div role="row" key={row[0]}>
+              {row.map((cell, j) => (
+                <span key={cell} role={i ? "cell" : "columnheader"}>
+                  {i && j === 1 ? <code>{cell}</code> : cell}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2 id="dispose">4. Clean up</h2>
+        <Snippet
+          code={`off();            // the function that viewer.on() returned
+viewer.destroy(); // frees the 3D scene`}
+        />
+      </section>
+    </>
+  );
+}
+
+function SeekDetails() {
+  return (
+    <>
+      <dl>
+        <dt>progress</dt>
+        <dd>0 at the start, 1 at the end of the lap</dd>
+        <dt>Returns</dt>
+        <dd>false outside 0 to 1, or when there is no flight</dd>
+        <dt>Needs</dt>
+        <dd>
+          3D view and <code>flightAvailable</code>
+        </dd>
+        <dt>Fires</dt>
+        <dd>
+          <code>flightprogress</code> and <code>statechange</code>
+        </dd>
+        <dt>Will change</dt>
+        <dd>Takes seconds instead of a fraction</dd>
+      </dl>
+      <Snippet
+        code={`// Halfway round the lap
+viewer.flight.seek(0.5);`}
+      />
+    </>
+  );
+}
+const directViewer = methods[0].items.find(
+  ([name]) => name === "createTrackDrawViewer"
+)!;
 export function Methods() {
   useEffect(() => {
     function reveal() {
       const target = document.getElementById(location.hash.slice(1));
-      if (target instanceof HTMLDetailsElement) {
-        target.open = true;
-        target.scrollIntoView();
+      const details = target?.closest("details");
+      if (details) {
+        details.open = true;
+        target?.scrollIntoView();
       }
     }
     reveal();
@@ -231,52 +314,76 @@ export function Methods() {
   }, []);
   return (
     <>
-      <p className="guide-note">
-        Unmarked methods ship in npm 1.3.0.{" "}
-        <a href="/docs/events#events">Preview</a> methods work on both handles
-        in the development build. Planned replacements from{" "}
-        <a href={github + "/issues/83"}>#83</a> are not active yet.
-      </p>
-      <p>
-        Camera and flight commands return true when accepted, not when animation
-        finishes. They return false outside active 3D, before the camera is
-        ready or after disposal. Flight also needs flyThrough and a playable
-        Race Line.
-      </p>
+      <div className="method-note">
+        Methods without a label are on npm. <b>Preview</b> methods need the
+        preview build, and some names will still change.{" "}
+        <a href="/docs/versions#planned">See what changes</a>
+      </div>
       {methods.map((group) => (
         <section className="method-group" key={group.id}>
           <h2 id={group.id}>{group.title}</h2>
-          {group.items.map((item) => {
-            const [name, summary, signature, description, change] = item;
-            const preview =
-              name.startsWith("camera.") ||
-              name.startsWith("flight.") ||
-              name === "on" ||
-              name === "getState";
-            return (
-              <details key={name} id={methodId(name)}>
-                <summary>
-                  <code>{name}()</code>
-                  <span>{summary}</span>
-                  {preview && <b>Preview</b>}
-                </summary>
-                <code>{signature}</code>
-                <p>{description}</p>
-                {change && (
-                  <p>
-                    <b>Planned in #83</b> · {change}
-                  </p>
-                )}
-              </details>
-            );
-          })}
+          {group.items.map(
+            ([name, summary, signature, description, change]) => {
+              if (name === directViewer[0]) return null;
+              const preview =
+                name.startsWith("camera.") ||
+                name.startsWith("flight.") ||
+                name === "on" ||
+                name === "getState";
+              const seek = name === "flight.seek";
+              return (
+                <details key={name} id={methodId(name)} open={seek}>
+                  <summary>
+                    <code>{name}()</code>
+                    <span>{summary}</span>
+                    <b>{preview && "Preview"}</b>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                  </summary>
+                  <div className="method-body">
+                    <code>{signature}</code>
+                    {seek ? (
+                      <SeekDetails />
+                    ) : (
+                      <>
+                        <p>{description}</p>
+                        {change && (
+                          <p>
+                            <b>Planned in #83</b> · {change}
+                          </p>
+                        )}
+                        {name === "mountTrack" && (
+                          <>
+                            <code id={methodId(directViewer[0])}>
+                              {directViewer[2]}
+                            </code>
+                            <p>{directViewer[3]}</p>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </details>
+              );
+            }
+          )}
         </section>
       ))}
-      <p>
-        See <a href="/docs/events#state">the state fields and event payloads</a>{" "}
-        or <a href="/docs/custom-controls">build a toolbar</a>.
-      </p>
-      <OpenControls />
+      <div className="track-action">
+        Run every command on a real track and read what comes back.
+        <a href={controlsUrl}>Open Controls</a>
+      </div>
     </>
   );
 }

@@ -19,7 +19,7 @@ export const methods = [
       ],
       [
         "update",
-        "Change settings or switch 2D and 3D",
+        "Change settings, or switch 2D and 3D",
         "update(options): void",
         "MountedTrack merges partial display options, excluding source and signal. TrackDrawViewerHandle replaces the complete options, including design. Set view to '2d' or '3d' for host control. Reflect onViewChange back into view or return to automatic control with view: undefined. initialView only sets the opening view.",
       ],
@@ -37,27 +37,27 @@ export const methods = [
     items: [
       [
         "resetOverview",
-        "Refit the transparent course",
+        "Fit a transparent course again",
         "resetOverview(): void",
         "Restore the fitted overview in transparent mode. This is a reset request, not a readiness check.",
       ],
       [
         "camera.setView",
-        "Look down or return to orbit",
+        "Look from above, or orbit",
         'camera.setView(view: "top" | "orbit"): boolean',
         "Switch the 3D camera mode, leaving flight or rotation. This does not switch between 2D and 3D. Other values return false.",
         "camera.top() and camera.fit() replace these two modes.",
       ],
       [
         "camera.reset",
-        "Restore the opening camera",
+        "Back to the opening position",
         "camera.reset(): boolean",
         "Leave the current mode and reset the camera to its starting pose.",
         "camera.fit() replaces reset().",
       ],
       [
         "camera.startRotation",
-        "Orbit the course",
+        "Turn slowly around the course",
         "camera.startRotation(): boolean",
         "Enter rotate mode around the current target. This leaves flight.",
         "Use camera.rotate(true).",
@@ -83,27 +83,27 @@ export const methods = [
       ],
       [
         "flight.pause",
-        "Hold the current position",
+        "Hold the camera on the line",
         "flight.pause(): boolean",
         "Pause playback. Returns false unless cameraMode is flight.",
       ],
       [
         "flight.resume",
-        "Continue a paused flight",
+        "Continue a paused lap",
         "flight.resume(): boolean",
         "Continue from the current position. Returns false unless paused.",
         "Removed in favour of flight.play(), which already resumes.",
       ],
       [
         "flight.seek",
-        "Jump to a position and pause",
+        "Jump to a point and pause",
         "flight.seek(progress: number): boolean",
         "Pass a finite fraction from 0 to 1 inclusive. For example, viewer.flight.seek(0.5) pauses halfway. Out-of-range values return false. Watch statechange and flightprogress for the new position.",
         "The argument changes to seconds. State replaces progress with timeSeconds.",
       ],
       [
         "flight.stop",
-        "End a flight",
+        "End the lap",
         "flight.stop(): boolean",
         "Return to orbit and reset progress. Returns false outside flight or paused mode. Stopping does not emit flightend.",
       ],
@@ -115,7 +115,7 @@ export const methods = [
     items: [
       [
         "getState",
-        "Read the current state",
+        "What the viewer shows now",
         "getState(): ViewerState",
         "Read a frozen snapshot. Its identity stays stable until a value changes. Read it before waiting for events.",
       ],
@@ -128,7 +128,7 @@ export const methods = [
       ],
       [
         "destroy",
-        "Release the viewer",
+        "Remove the viewer and free memory",
         "destroy(): void",
         "Unmount, clear listeners and release resources. MountedTrack also aborts pending replacements and frees archive URLs. Repeated calls are safe. Discard the handle and mount again to restart.",
       ],
