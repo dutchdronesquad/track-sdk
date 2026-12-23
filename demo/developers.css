@@ -13,60 +13,6 @@
   font-weight: 100 800;
   font-display: swap;
 }
-.guide {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 6%;
-  padding-block: 56px;
-}
-.guide aside {
-  position: sticky;
-  top: 24px;
-  align-self: start;
-  display: grid;
-  gap: 5px;
-}
-.guide aside strong:not(:first-child) {
-  margin-top: 20px;
-}
-.guide aside a {
-  padding: 6px 12px;
-  color: var(--td-text-muted);
-  border-left: 2px solid var(--td-border);
-}
-.guide aside a:hover,
-.guide aside a:focus-visible {
-  color: var(--td-link);
-  border-color: currentColor;
-}
-.guide h1 {
-  font-size: 40px;
-}
-.guide h2 {
-  margin-top: 38px;
-  font-size: 23px;
-}
-@media (max-width: 950px) {
-  .guide {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-  .guide aside {
-    position: static;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-  }
-  .guide aside strong {
-    display: none;
-  }
-  .guide aside a {
-    padding: 3px 0;
-    border: none;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
 .portal,
 .demo-sheet.portal-menu {
   background: var(--td-background);
@@ -143,9 +89,7 @@
 .repo-link {
   padding-block: 12px;
 }
-.repo-link {
-  margin-left: auto;
-}
+
 .portal-nav button,
 .portal-menu button,
 .portal-menu .demo-sheet-close {
@@ -251,9 +195,7 @@
   height: min(35vw, 550px);
   background: var(--td-foot) center bottom/cover no-repeat;
 }
-.guide-missing {
-  padding-block: 90px;
-}
+
 @media (max-width: 900px) {
   .portal-nav nav,
   .repo-link,
@@ -281,8 +223,5 @@
   }
   .portal-footer.trail:after {
     height: 85vw;
-  }
-  .guide h1 {
-    font-size: 32px;
   }
 }

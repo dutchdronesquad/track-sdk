@@ -202,7 +202,7 @@ export function Playground({
                 {format === "JSON"
                   ? "Save these display options with your track."
                   : "Serve track.snapshot.json next to your page."}{" "}
-                <a href="/docs#events">SDK preview setup</a>
+                <a href="/docs/events">SDK preview setup</a>
               </p>
               <Code value={code[format]} />
             </>

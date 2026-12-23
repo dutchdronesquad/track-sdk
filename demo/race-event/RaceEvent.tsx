@@ -237,7 +237,7 @@ function Frontend({
           React example · Loading, views and flight <span>Preview</span>
         </summary>
         <p>
-          Use the viewer from the <a href="/docs#events">SDK preview</a> for
+          Use the viewer from the <a href="/docs/events">SDK preview</a> for
           flight controls. Pass the Inertia props shown in Backend.
         </p>
         <Code value={reactExample} />

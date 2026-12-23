@@ -2,7 +2,16 @@ import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { Playground } from "../../portal-playground";
 import { Portal } from "../../portal-shell";
 export const Route = createFileRoute("/playground")({
-  head: () => ({ meta: [{ title: "Playground · TrackDraw Developers" }] }),
+  head: () => ({
+    meta: [
+      {
+        name: "description",
+        content:
+          "Configure the 3D viewer, preview the scene and copy code for your site.",
+      },
+      { title: "Playground · TrackDraw Developers" },
+    ],
+  }),
   component: function Page() {
     return (
       <Portal page="/playground">

@@ -170,7 +170,7 @@ export function Explorer({
           }}
         />
       </label>
-      <a href="/docs#events">Event reference →</a>
+      <a href="/docs/events">Event reference →</a>
     </>
   );
 }

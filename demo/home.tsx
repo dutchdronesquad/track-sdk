@@ -19,7 +19,7 @@ const routes = [
     "Read tracks from your TrackDraw projects.",
   ],
   [
-    "/docs#snapshot",
+    "/docs/snapshots",
     "Use the track data",
     "Every obstacle and the Race Line as JSON.",
   ],
@@ -176,7 +176,7 @@ function LiveDemo() {
             </>
           )}
         </button>
-        <a className="preview-label" href="/docs#events">
+        <a className="preview-label" href="/docs/events">
           Preview
         </a>
         <code>
@@ -201,7 +201,7 @@ export function Home() {
           </p>
           <Starter />
           <div className="lab-actions">
-            <a className="lab-button hot" href="/docs">
+            <a className="lab-button hot" href="/docs/quick-start">
               Quick start
             </a>
             <a className="lab-button" href={playground}>

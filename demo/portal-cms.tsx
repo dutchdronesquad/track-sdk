@@ -111,7 +111,7 @@ export function Cms() {
                     : "The project changed. The pinned event still shows the approved layout."
                   : "Try editing the source after saving the event."}
               </p>
-              <a href="/docs#backend">How the backend works →</a>
+              <a href="/docs/backend">How the backend works →</a>
             </>
           )}
         </aside>

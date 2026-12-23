@@ -62,9 +62,41 @@ try {
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.goto(base + "/missing/page");
-  await page.getByRole("heading", { name: "Page not found" }).waitFor();
+  assert.equal((await page.goto(base + "/missing/page")).status(), 404);
+  await page
+    .getByRole("heading", { name: "This page has moved or never existed" })
+    .waitFor();
   assert.equal(page.url(), base + "/missing/page");
+  await page.locator('.guide-missing a[href="/docs"]').click();
+  await page.waitForURL(base + "/docs");
+  await page.waitForLoadState("networkidle");
+  await click("Docs Overview");
+  await page.locator("#docs-menu [aria-current]").waitFor();
+  await click("Search docs");
+  const input = page.getByRole("combobox", { name: "Search docs" });
+  await input.fill("scenarios");
+  await page.getByText(/No results/).waitFor();
+  await input.fill("camera");
+  await input.press("ArrowDown");
+  assert.equal(await input.getAttribute("aria-activedescendant"), "result-1");
+  await input.press("Escape");
+  await page.waitForSelector(".docs-search:focus");
+  for (const [query, target] of [
+    ["showRaceLineCurtain", "configuration#curtain"],
+    ["getState()", "events#state"],
+  ]) {
+    await page.keyboard.press("/");
+    await input.fill(query);
+    await input.press("Enter");
+    await page.waitForURL(base + "/docs/" + target);
+    await page.locator("h2:target").waitFor();
+    await page.goBack({ waitUntil: "networkidle" });
+    assert.equal(page.url(), base + "/docs");
+  }
+  await page.goto(base + "/docs/events#state");
+  assert.equal(await page.locator("h2:target").textContent(), "getState()");
+  await page.goto(base + "/docs?from=old#snapshot");
+  await page.waitForURL(base + "/docs/quick-start?from=old#snapshot");
   await page.goto(base + "/");
   await page.locator(".live-demo canvas:visible").first().waitFor();
   assert.equal(

@@ -2,6 +2,7 @@
 :root {
   color-scheme: light;
   --td-logo: url("./assets/portal/logo-light.svg");
+  --td-qs: url("./assets/portal/qs-light.webp");
   --td-foot: url("./assets/portal/foot-light.webp");
   --td-ways: url("./assets/portal/ways-light.webp");
   --td-code-wide: url("./assets/portal/code-wide-light.webp");
@@ -56,6 +57,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --td-logo: url("./assets/portal/logo-dark.svg");
+  --td-qs: url("./assets/portal/qs-dark.webp");
   --td-foot: url("./assets/portal/foot-dark.webp");
   --td-ways: url("./assets/portal/ways-dark.webp");
   --td-code-wide: url("./assets/portal/code-wide-dark.webp");
@@ -83,6 +85,7 @@
   :root:not([data-theme]) {
     color-scheme: dark;
     --td-logo: url("./assets/portal/logo-dark.svg");
+    --td-qs: url("./assets/portal/qs-dark.webp");
     --td-foot: url("./assets/portal/foot-dark.webp");
     --td-ways: url("./assets/portal/ways-dark.webp");
     --td-code-wide: url("./assets/portal/code-wide-dark.webp");
