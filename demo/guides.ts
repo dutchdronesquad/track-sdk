@@ -122,7 +122,7 @@ export const guides = {
     group: "Show a track",
     title: "Transparent background",
     description:
-      "Show the track and its floor over your own page. Change the background to see where the page shows through.",
+      "The viewer draws the course and its floor, nothing else. Your page shows through.",
     sections: [
       ["try", "Try it", "Preview a transparent track on three backgrounds."],
       [
@@ -142,7 +142,7 @@ export const guides = {
     group: "Show a track",
     title: "Configuration",
     description:
-      "Look up mountTrack() options and their defaults in @trackdraw/viewer 1.3.0. Settings marked Preview require the development build.",
+      "Every setting with its default. A setting without a label is on npm. Settings marked Preview need the preview build.",
     sections: [
       ...settings.map(
         ({ id, title }) => [id, title, "Viewer settings and defaults."] as const

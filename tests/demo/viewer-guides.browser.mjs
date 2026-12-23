@@ -12,34 +12,79 @@ export async function guideExamples(page, base) {
   const { parse, compileScript } = starter("vue/compiler-sfc");
   const { compile } = starter("svelte/compiler");
   const output = {};
-  await page.goto(base + "/docs/configuration");
-  const code = () =>
-    page.locator("article .lab-code code").first().textContent();
-  output.Sportpaleis = await code();
+  const viewportBeforeGuides = page.viewportSize();
+  const imports =
+    'import { mountTrack } from "@trackdraw/viewer";\nimport "@trackdraw/viewer/static/trackdraw-viewer.css";';
+  await page.setViewportSize({ width: 390, height: 844 });
+  const fits = async () =>
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      390
+    );
+  await page.goto(base + "/docs/configuration", { waitUntil: "networkidle" });
+  await fits();
+  assert.equal(await page.locator(".guide-setting:visible").count(), 5);
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedOptions = text;
+        },
+      },
+    })
+  );
+  await page
+    .locator("#hide-curtain")
+    .getByRole("button", { name: "Copy" })
+    .click();
+  const settings = await page.evaluate(() => window.copiedOptions);
+  assert.equal(settings, await page.locator("#hide-curtain pre").textContent());
+  output.Sportpaleis = `${imports}
+await mountTrack("#track",{source:"/harbour.snapshot.json",initialView:"3d",${settings}});`;
   const link = new URL(
     await page.getByText("Open this in the Playground").getAttribute("href"),
     base
   );
-  assert.equal(link.searchParams.get("track"), "circuit");
+  assert.equal(link.searchParams.get("track"), "harbour");
   const options = JSON.parse(link.searchParams.get("options"));
   assert.deepEqual(options, {
     initialView: "3d",
     scene3D: "alkmaar",
     showRaceLineCurtain: false,
   });
-  for (const [key, value] of Object.entries(options))
-    assert.ok(
-      output.Sportpaleis.includes(
-        JSON.stringify(key) + ": " + JSON.stringify(value)
-      )
-    );
+  for (const key of ["scene3D", "showRaceLineCurtain"])
+    assert.ok(settings.includes(key + ": " + JSON.stringify(options[key])));
+  const toggle = page.getByRole("button", {
+    name: "Every setting",
+    exact: true,
+  });
+  await toggle.click();
+  await page.locator("#camera3D").waitFor();
+  await fits();
+  await toggle.click();
+  await page.goto(base + "/docs/configuration#flyThrough.loop");
+  await page.locator('[id="flyThrough.loop"]:target').waitFor();
+  await page.goto(base + "/docs/configuration#json");
+  await page.locator("#json:target").waitFor();
+  await page.setViewportSize(viewportBeforeGuides);
   await page.goto(base + "/docs/loading-tracks");
   output.Loading = await trackGuides(page, base);
-  await page.goto(base + "/docs/transparent");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + "/docs/transparent", { waitUntil: "networkidle" });
+  await fits();
+  for (const name of ["White", "Night", "Sunset"]) {
+    await page.getByRole("button", { name, exact: true }).press("Enter");
+    await page.locator(".overlay-track." + name).waitFor();
+  }
+  await page.getByRole("button", { name: "Explore Breakwater in 3D" }).click();
   await page.locator(".overlay-track canvas:visible").first().waitFor();
-  await page.getByRole("button", { name: "Night", exact: true }).press("Enter");
-  await page.locator(".overlay-track.Night").waitFor();
-  output.Transparent = await code();
+  await page.getByRole("button", { name: "Reset view", exact: true }).click();
+  await fits();
+  output.Transparent = `${imports}
+const resetButton=document.createElement("button");
+${await page.locator(".overlay-code pre").textContent()}
+resetButton.click();`;
+  await page.setViewportSize(viewportBeforeGuides);
   await page.getByText("Open the livestream overlay").click();
   await page.getByRole("heading", { name: "Livestream overlay" }).waitFor();
   // Test the complete copied module, including the imports above the excerpt.

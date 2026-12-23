@@ -150,7 +150,8 @@ const articles = {
 function articleClass(page: Guide) {
   if (page === "overview") return "overview";
   if (page === "loading-tracks" || page === "scenes") return "track-guide";
-  if (page === "configuration") return "lab-docs settings-page";
+  if (page === "configuration") return "settings-page";
+  if (page === "transparent") return "transparent-page";
   const { group } = guides[page];
   if (group === "Help") return "help-guide";
   if (group === "Start") return "start-guide";
@@ -211,7 +212,7 @@ export function Docs({ page }: { page: Guide }) {
                 ? "What do you see?"
                 : title}
           </h1>
-          <p>{description}</p>
+          {page !== "configuration" && <p>{description}</p>}
           <Article />
         </article>
         {showContents && (
