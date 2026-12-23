@@ -1,4 +1,6 @@
 const paths = {
+  warning: <path d="M12 4 2.8 20h18.4ZM12 10v4M12 17v.01" />,
+  play: <path d="M7 5v14l12-7Z" fill="currentColor" />,
   copy: (
     <>
       <rect x="9" y="9" width="12" height="12" rx="2" />
