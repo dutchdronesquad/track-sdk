@@ -45,6 +45,7 @@ export type Race = {
   projects: Project[];
   entries: Record<Round, Entry>;
   requests: Request[];
+  failNext?: boolean;
 };
 export const initialRace: Race = {
   projects,
@@ -105,13 +106,14 @@ export function eventProps(race: Race) {
   };
 }
 type Action =
+  | { type: "armFailure"; enabled: boolean }
   | { type: "choose"; id: string }
   | { type: "scene"; scene: Scene }
   | { type: "publish" | "edit" | "fail" | "retry" | "read" };
 export function transition(race: Race, round: Round, action: Action): Race {
   const entry = race.entries[round];
   const current = draft(race, round);
-  const path = "/api/v1/projects/" + current.id;
+  const path = "/api/v1/projects/prj_" + current.id;
   const api = "Laravel to TrackDraw";
   const log = (...requests: Request[]) =>
     [...requests, ...race.requests].slice(0, 8);
@@ -122,6 +124,8 @@ export function transition(race: Race, round: Round, action: Action): Race {
     };
   }
   switch (action.type) {
+    case "armFailure":
+      return { ...race, failNext: action.enabled };
     case "choose":
       return update({ id: action.id, stage: "choose" });
     case "scene":
@@ -155,20 +159,27 @@ export function transition(race: Race, round: Round, action: Action): Race {
         : race;
     }
     case "fail":
-      if (entry.stage !== "edited") return race;
-      return {
-        ...update({ stage: "failed" }),
-        requests: log({
-          from: api,
-          path: "GET " + path + "/viewer-snapshot",
-          result: "Timed out after 10 s",
-          detail: "Nothing was changed",
-        }),
-      };
     case "retry":
     case "publish": {
-      if (entry.stage !== (action.type === "retry" ? "failed" : "choose"))
-        return race;
+      const expected =
+        action.type === "publish"
+          ? "choose"
+          : action.type === "fail"
+            ? "edited"
+            : "failed";
+      if (entry.stage !== expected) return race;
+      if (action.type === "fail" || race.failNext) {
+        return {
+          ...update({ stage: "failed" }),
+          failNext: false,
+          requests: log({
+            from: api,
+            path: "GET " + path + "/viewer-snapshot",
+            result: "Timed out after 10 s",
+            detail: "Nothing was changed",
+          }),
+        };
+      }
       const revision = "Revision " + current.revision;
       return {
         ...update({
@@ -185,7 +196,7 @@ export function transition(race: Race, round: Round, action: Action): Race {
               current.snapshot.snapshotId +
               ".json",
             result: "Stored",
-            detail: revision + " on the private disk",
+            detail: "Private disk, revision " + current.revision,
           },
           {
             from: api,
@@ -198,4 +209,31 @@ export function transition(race: Race, round: Round, action: Action): Race {
       };
     }
   }
+}
+
+// Deep links enter the same simulation as the publication steps.
+export function raceForView(view: "Management" | "Backend" | "Frontend") {
+  if (view === "Management") return initialRace;
+  const published = transition(initialRace, "Final", { type: "publish" });
+  const visited = transition(published, "Final", { type: "read" });
+  if (view === "Frontend") return visited;
+  return transition(transition(visited, "Final", { type: "edit" }), "Final", {
+    type: "fail",
+  });
+}
+
+// Measure the published race line between waypoints, before camera smoothing.
+export function lapMetres(copy: Copy) {
+  const line = copy.snapshot.design.shapes.find(
+    (shape) => shape.kind === "polyline"
+  );
+  if (!line) return;
+  const { points, closed } = line;
+  let length = 0;
+  for (let i = closed ? 0 : 1; i < points.length; i++) {
+    const a = points[i],
+      b = points[i === 0 ? points.length - 1 : i - 1];
+    length += Math.hypot(a.x - b.x, a.y - b.y, (a.z ?? 0) - (b.z ?? 0));
+  }
+  return Math.round(length);
 }

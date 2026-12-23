@@ -4,11 +4,33 @@ import {
   draft,
   eventProps,
   initialRace,
+  lapMetres,
+  raceForView,
   projects,
   transition,
 } from "../../demo/race-event/model";
 
 describe("Lowland Open publication", () => {
+  it("uses the last published final for both direct links", () => {
+    const backend = raceForView("Backend");
+    const frontend = raceForView("Frontend");
+    expect(eventProps(backend)).toEqual(eventProps(frontend));
+    expect(backend.entries.Final.stage).toBe("failed");
+    expect(lapMetres(frontend.entries.Final.saved!)).toBe(119);
+  });
+  it("consumes a forced timeout once and keeps an unpublished final private", () => {
+    const armed = transition(initialRace, "Final", {
+      type: "armFailure",
+      enabled: true,
+    });
+    const failed = transition(armed, "Final", { type: "publish" });
+    expect(failed.failNext).toBe(false);
+    expect(eventProps(failed)).toEqual(eventProps(initialRace));
+    expect(
+      transition(failed, "Final", { type: "retry" }).entries.Final.saved
+        ?.revision
+    ).toBe(12);
+  });
   it.each(projects)(
     "preserves the published $title through a timeout and replaces only the final on retry",
     (project) => {

@@ -7,6 +7,18 @@ export async function checkRace(page, base) {
   await page.getByRole("link", { name: "Open the race event" }).click();
   const canvas = page.locator(".race-track canvas:visible").first();
   await canvas.waitFor();
+  await click("Backend");
+  await page
+    .getByRole("checkbox", { name: "Let the next TrackDraw request fail" })
+    .check();
+  await click("Management");
+  await click("Publish revision 12");
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "still unpublished" })
+    .waitFor();
+  await page.getByLabel("Harbour Loop", { exact: true }).check();
+  await page.getByLabel("Breakwater Final", { exact: true }).check();
   await click("Publish revision 12");
   await click("Simulate a track edit");
   await click("Simulate failed refresh");
@@ -15,9 +27,20 @@ export async function checkRace(page, base) {
     .filter({ hasText: "Visitors still see revision 12" })
     .waitFor();
   await click("Backend");
-  await page.getByText("Timed out after 10 s").waitFor();
+  await page
+    .locator(".race-backend li")
+    .first()
+    .getByText("Timed out after 10 s")
+    .waitFor();
+  assert.equal(await page.getByText("Timed out after 10 s").count(), 2);
+  await click("EventPolicy.php");
+  await page
+    .locator(".race-backend pre")
+    .first()
+    .filter({ hasText: "public function view" })
+    .waitFor();
   const props = JSON.parse(
-    await page.locator(".race-backend code").last().innerText()
+    await page.locator(".race-backend pre").last().innerText()
   );
   assert.deepEqual(
     props.tracks.map((t) => t.revision),
@@ -26,6 +49,11 @@ export async function checkRace(page, base) {
   await click("Frontend");
   await canvas.waitFor();
   await page.getByText(/This page shows revision 12/).waitFor();
+  await page.getByText(/119 m per lap/).waitFor();
+  assert.equal(
+    (await page.locator(".race-track .lab-screen").boundingBox()).height,
+    300
+  );
   await click("Fly the final");
   await page.getByRole("button", { name: "Stop flight" }).waitFor();
   const previous = await canvas.elementHandle();

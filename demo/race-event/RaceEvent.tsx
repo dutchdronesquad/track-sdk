@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
-import { LockKeyhole, Play, TriangleAlert } from "lucide-react";
+import { HeaderIcon } from "../header-icon";
+import { ExampleCode } from "../example-panels";
 import type { MountTrackOptions } from "@trackdraw/viewer";
 import { Code, Screen, useViewer } from "../portal-viewer";
 import { useNarrow } from "../portal-settings";
 import {
   draft,
   eventProps,
-  initialRace,
+  lapMetres,
+  projects,
+  raceForView,
   rounds,
   scenes,
   stages,
@@ -27,21 +30,30 @@ function Track({ copy, round }: { copy: Copy; round?: Round }) {
   const narrow = useNarrow();
   const options = useMemo<MountTrackOptions>(() => {
     const { width, height } = copy.snapshot.design.field;
+    const breakwater = copy.id === "breakwater";
     const d = Math.max(width, height) * (narrow ? 1.25 : 0.83);
+    const wide = round && !narrow;
     return {
       source: copy.snapshot,
       scene3D: copy.scene,
       initialView: "3d",
       show3DAxes: false,
+      showResetControl: false,
+      showScenePicker: false,
       showViewControls: false,
       showCameraControls: false,
       flyThrough: round ? { showControls: false } : undefined,
-      camera3D: {
-        target: [width / 2, 0, height / 2],
-        position: [width / 2 - d * 0.24, d, height / 2 + d],
-      },
+      camera3D: breakwater
+        ? {
+            target: [23, 0, wide ? 17 : 16.5],
+            position: wide ? [23, 24, 46] : [23, 32, 48],
+          }
+        : {
+            target: [width / 2, 0, height / 2],
+            position: [width / 2 - d * 0.24, d, height / 2 + d],
+          },
     };
-  }, [copy.snapshot, copy.scene, narrow, round]);
+  }, [copy.id, copy.snapshot, copy.scene, narrow, round]);
   const { state, host, error, handle } = useViewer(options);
   const flying =
     state?.cameraMode === "flight" || state?.cameraMode === "paused";
@@ -64,7 +76,7 @@ function Track({ copy, round }: { copy: Copy; round?: Round }) {
                 : handle.current?.flight.play()
             }
           >
-            <Play size={13} />
+            <HeaderIcon name="play" size={14} />
             {flying
               ? "Stop flight"
               : "Fly " + (round === "Final" ? "the final" : "qualifying")}
@@ -86,21 +98,33 @@ function Track({ copy, round }: { copy: Copy; round?: Round }) {
     </div>
   );
 }
-function Backend({ race }: { race: Race }) {
+const paths = {
+  "EventTrackController.php": "app/Http/Controllers/Manage/",
+  "TrackDraw.php": "app/Services/",
+  "EventController.php": "app/Http/Controllers/",
+  "EventPolicy.php": "app/Policies/",
+};
+function Backend({
+  race,
+  arm,
+}: {
+  race: Race;
+  arm: (enabled: boolean) => void;
+}) {
   const [file, select] = useState<keyof typeof laravel>(
     "EventTrackController.php"
   );
   return (
     <section className="race-backend">
       <div>
-        <div className="lab-between">
+        <div className="request-heading">
           <h2>Requests</h2>
-          <small>Newest first, simulated</small>
+          <span>Newest first, simulated</span>
         </div>
-        <ol>
+        <ol aria-label="Simulated requests">
           {race.requests.map((req, i) => (
             <li key={i}>
-              <div className="lab-between">
+              <div>
                 {req.from}
                 <strong
                   className={req.result.startsWith("Timed") ? "timeout" : ""}
@@ -108,18 +132,22 @@ function Backend({ race }: { race: Race }) {
                   {req.result}
                 </strong>
               </div>
-              <code>{req.path}</code>
+              <code title={req.path}>{req.path}</code>
               {req.detail}
             </li>
           ))}
         </ol>
-        <p>
-          The key stays on your server. Only a complete, validated snapshot
-          replaces the published copy.
-        </p>
+        <label className="fail-next">
+          Let the next TrackDraw request fail
+          <input
+            type="checkbox"
+            checked={!!race.failNext}
+            onChange={(event) => arm(event.target.checked)}
+          />
+        </label>
       </div>
       <div>
-        <div className="lab-tabs">
+        <div className="race-files">
           {(Object.keys(laravel) as (keyof typeof laravel)[]).map((name) => (
             <button
               key={name}
@@ -130,20 +158,29 @@ function Backend({ race }: { race: Race }) {
             </button>
           ))}
         </div>
-        <Code value={laravel[file]} />
+        <ExampleCode
+          key={file}
+          files={{ [paths[file] + file]: laravel[file] }}
+        />
+        <h3>What the page receives</h3>
         <p>
-          Laravel excerpts. Your app supplies the policies, models and private
-          disk. The snapshot adapter must strip project metadata, convert keys
-          to camelCase and validate the viewer schema.
+          The published title, URL and revision. No API key and no project ID.
         </p>
-        <h2>What the page receives</h2>
-        <p>
-          Inertia props contain the published title, URL and revision. No API
-          key or project ID.
-        </p>
-        <Code value={JSON.stringify(eventProps(race), null, 2)} />
+        <ExampleCode
+          files={{ "Inertia props": JSON.stringify(eventProps(race), null, 2) }}
+        />
       </div>
     </section>
+  );
+}
+
+function Lap({ copy }: { copy: Copy }) {
+  const length = lapMetres(copy);
+  return (
+    <p>
+      <strong>{copy.title}</strong>
+      {length ? ", " + length + " m per lap. Orange means high." : null}
+    </p>
   );
 }
 function Frontend({
@@ -160,34 +197,34 @@ function Frontend({
     <section className="race-frontend">
       <div className="event-window">
         <div className="address">
-          <LockKeyhole size={14} />
+          <HeaderIcon name="lock" size={14} />
           lowland-open.example
         </div>
         <header>
           <h2>Lowland Open 2027</h2>Saturday 6 March, Breakwater Quay
         </header>
         <div className="event-content">
-          <div className="rounds">
-            {rounds.map(
-              (r) =>
-                race.entries[r].saved && (
-                  <button
-                    key={r}
-                    aria-pressed={r === round}
-                    onClick={() => select(r)}
-                  >
-                    {r}
-                  </button>
-                )
-            )}
-          </div>
           <div>
+            <div className="rounds">
+              {rounds.map(
+                (r) =>
+                  race.entries[r].saved && (
+                    <button
+                      key={r}
+                      aria-pressed={r === round}
+                      onClick={() => select(r)}
+                    >
+                      {r}
+                    </button>
+                  )
+              )}
+            </div>
             <Track
               key={round + copy.snapshot.snapshotId}
               copy={copy}
               round={round}
             />
-            <strong>{copy.title}</strong> · Revision {copy.revision}
+            <Lap copy={copy} />
           </div>
           <aside>
             <h3>Saturday</h3>
@@ -213,26 +250,23 @@ function Frontend({
         <div>
           <h3>Loading</h3>
           <p>
-            The title and schedule appear first. React then loads the saved
-            track.
+            Title and schedule are on the page first. The viewer loads after
+            that.
           </p>
         </div>
         <div>
           <h3>Another round</h3>
           <p>
-            Start with one snapshot. Publish the final separately to add a
-            second round without replacing qualifying.
+            setSource() swaps the track and keeps the scene. If it fails, the
+            old round stays.
           </p>
         </div>
         <div>
           <h3>Leaving the page</h3>
-          <p>
-            Changing rounds or leaving the page cancels pending loads and
-            destroys the old viewer.
-          </p>
+          <p>destroy() frees the 3D scene when Inertia opens another page.</p>
         </div>
       </div>
-      <details>
+      <details className="race-source">
         <summary>
           React example · Loading, views and flight <span>Preview</span>
         </summary>
@@ -250,17 +284,28 @@ export function RaceEvent({
 }: {
   initialView?: View;
 }) {
-  const [race, setRace] = useState(initialRace);
+  const [race, setRace] = useState(() => raceForView(initialView));
   const [view, setView] = useState<View>(initialView);
   const [round, setRound] = useState<Round>("Final");
-  const [visitor, setVisitor] = useState<Round>("Qualifying");
+  const [visitor, setVisitor] = useState<Round>(
+    initialView === "Management" ? "Qualifying" : "Final"
+  );
   const entry = race.entries[round];
   const project = draft(race, round);
   const stage = stages.indexOf(entry.stage);
   const saved = entry.saved;
+  // Management offers recovery while Backend highlights the failed request.
+  const currentStep =
+    entry.stage === "failed" && view === "Backend"
+      ? stage
+      : Math.min(stage + 1, steps.length - 1);
   function act(action: Parameters<typeof transition>[2]) {
     setRace((previous) => transition(previous, round, action));
-    if (action.type === "publish" || action.type === "retry") setVisitor(round);
+    if (
+      !race.failNext &&
+      (action.type === "publish" || action.type === "retry")
+    )
+      setVisitor(round);
   }
   function read(r: Round) {
     setVisitor(r);
@@ -278,39 +323,49 @@ export function RaceEvent({
     } else act({ type });
   }
   return (
-    <main className="portal-width race-event">
-      <a href="/integrations">Integrations</a>
-      <div className="lab-between">
-        <div>
-          <h1>Race event with Laravel and React</h1>
-          <p>
-            One fictional event, seen from three sides. All requests are
-            simulated in this page.
-          </p>
+    <main className="portal-width race-event sample-page">
+      <div className="race-intro">
+        <a href="/integrations">Integrations</a>
+        <div className="race-heading">
+          <div>
+            <h1>
+              Race event<span> with Laravel and React</span>
+            </h1>
+            <p>
+              One fictional event, seen from three sides.{" "}
+              <span>All requests are simulated in this page.</span>
+              <span>Requests are simulated.</span>
+            </p>
+          </div>
+          <div
+            className="race-tabs"
+            role="group"
+            aria-label="Views of the race event"
+          >
+            {views.map((v) => (
+              <button key={v} aria-pressed={view === v} onClick={() => open(v)}>
+                {v}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="lab-tabs">
-          {views.map((v) => (
-            <button key={v} aria-pressed={view === v} onClick={() => open(v)}>
-              {v}
+        <nav className="steps" aria-label={round + " publication steps"}>
+          {steps.map((label, i) => (
+            <button
+              key={label}
+              aria-current={i === currentStep ? "step" : undefined}
+              disabled={
+                i === 0 ? stage === 0 && view === "Management" : i !== stage + 1
+              }
+              className={i < currentStep || stage === 4 ? "reached" : ""}
+              onClick={() => advance(i)}
+            >
+              <span aria-hidden="true" />
+              {label}
             </button>
           ))}
-        </div>
+        </nav>
       </div>
-      <nav className="steps" aria-label={round + " publication steps"}>
-        {steps.map((label, i) => (
-          <button
-            key={label}
-            aria-current={i === stage ? "step" : undefined}
-            disabled={
-              i === 0 ? stage === 0 && view === "Management" : i !== stage + 1
-            }
-            className={i <= stage ? "reached" : ""}
-            onClick={() => advance(i)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
       {view === "Management" ? (
         <section className="management">
           <aside>
@@ -334,28 +389,36 @@ export function RaceEvent({
             })}
           </aside>
           <div>
-            <h2>{round}</h2>
-            <p role="status">
-              {saved
-                ? "Visitors see " +
-                  saved.title +
-                  ", revision " +
-                  saved.revision +
-                  "."
-                : "Choose a project and publish it to make this round visible."}{" "}
-              {entry.stage === "edited" || entry.stage === "failed"
-                ? "Revision " + project.revision + " is ready in Studio."
-                : ""}
-            </p>
+            <div className="round-title">
+              <h2>{round}</h2>
+              <p role="status">
+                {saved
+                  ? "Visitors see " +
+                    saved.title +
+                    ", revision " +
+                    saved.revision +
+                    "."
+                  : "Choose a project and publish it to make this round visible."}{" "}
+                {saved &&
+                (entry.stage === "edited" || entry.stage === "failed") &&
+                saved.id === project.id &&
+                saved.revision !== project.revision
+                  ? "Revision " + project.revision + " is ready in Studio."
+                  : ""}
+              </p>
+            </div>
             {entry.stage === "failed" && (
               <div className="failed" role="alert">
-                <TriangleAlert size={18} />
+                <HeaderIcon name="warning" size={20} />
                 <span>
-                  <strong>TrackDraw did not respond.</strong> Visitors still see
-                  revision {saved?.revision}. Nothing was changed.
+                  <strong>TrackDraw did not respond.</strong>{" "}
+                  {saved
+                    ? "Visitors still see revision " + saved.revision + "."
+                    : "This round is still unpublished."}{" "}
+                  Nothing was changed.
                 </span>
                 <button
-                  className="lab-button"
+                  className="sample-button"
                   onClick={() => act({ type: "retry" })}
                 >
                   Try again
@@ -365,7 +428,7 @@ export function RaceEvent({
             <div className="management-grid">
               <div>
                 <h3>TrackDraw project</h3>
-                {race.projects.map((p) => (
+                {race.projects.map((p, i) => (
                   <label key={p.id} aria-label={p.title}>
                     <input
                       type="radio"
@@ -375,7 +438,14 @@ export function RaceEvent({
                     />
                     <span>
                       <strong>{p.title}</strong>
-                      <small>Revision {p.revision}</small>
+                      <small>
+                        Revision {p.revision}, saved{" "}
+                        {p.revision !== projects[i].revision
+                          ? "just now"
+                          : ["11 Feb, 09:30", "20 Feb, 14:15", "19 Jan, 21:15"][
+                              i
+                            ]}
+                      </small>
                     </span>
                   </label>
                 ))}
@@ -387,8 +457,12 @@ export function RaceEvent({
                   key={project.snapshot.snapshotId}
                   copy={{ ...project, scene: entry.scene }}
                 />
-                <div className="lab-between">
-                  <div className="lab-tabs">
+                <div className="preview-actions">
+                  <div
+                    className="race-tabs"
+                    role="group"
+                    aria-label="Preview scene"
+                  >
                     {(Object.keys(scenes) as Scene[]).map((scene) => (
                       <button
                         key={scene}
@@ -402,17 +476,19 @@ export function RaceEvent({
                       </button>
                     ))}
                   </div>
-                  {stage === 0 && (
+                  {(stage === 0 || stage === 3) && (
                     <button
-                      className="lab-button hot"
-                      onClick={() => act({ type: "publish" })}
+                      className="sample-button primary"
+                      onClick={() =>
+                        act({ type: stage === 3 ? "retry" : "publish" })
+                      }
                     >
                       Publish revision {project.revision}
                     </button>
                   )}
                   {stage === 1 && (
                     <button
-                      className="lab-button hot"
+                      className="sample-button primary"
                       onClick={() => act({ type: "edit" })}
                     >
                       Simulate a track edit
@@ -420,14 +496,17 @@ export function RaceEvent({
                   )}
                   {stage === 2 && (
                     <button
-                      className="lab-button hot"
+                      className="sample-button primary"
                       onClick={() => act({ type: "fail" })}
                     >
                       Simulate failed refresh
                     </button>
                   )}
                   {stage === 4 && (
-                    <button className="lab-button" onClick={() => advance(0)}>
+                    <button
+                      className="sample-button"
+                      onClick={() => advance(0)}
+                    >
                       Choose another track
                     </button>
                   )}
@@ -437,7 +516,10 @@ export function RaceEvent({
           </div>
         </section>
       ) : view === "Backend" ? (
-        <Backend race={race} />
+        <Backend
+          race={race}
+          arm={(enabled) => act({ type: "armFailure", enabled })}
+        />
       ) : (
         <Frontend race={race} round={visitor} select={read} />
       )}
