@@ -107,8 +107,7 @@
 .portal .settings-example .lab-button {
   text-decoration: none;
 }
-.scene-pair,
-.load-states {
+.scene-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
@@ -138,38 +137,8 @@
 .guide-image.alkmaar {
   background-image: var(--td-alk);
 }
-.guide-image.daylight {
-  background-image: url("./assets/portal/qs-light.webp");
-}
-.guide-image.hall {
-  background-image: url("./assets/portal/qs-dark.webp");
-}
-.guide-image.plan {
-  background-image: var(--td-plan);
-  aspect-ratio: 1.33;
-  align-self: center;
-}
 .settings-example .scene-pair {
   grid-template-columns: 1fr;
-}
-.load-states {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  font-size: 14px;
-  color: var(--td-text-muted);
-}
-.load-states b {
-  display: block;
-  color: var(--td-text);
-  margin-block: 8px 2px;
-}
-.load-states > div > div {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1.4;
-  border-radius: 12px;
-  background-color: var(--td-fill);
-  font-weight: 550;
-  color: var(--td-text);
 }
 .overlay-demo {
   border: 1px solid var(--td-border);
@@ -222,8 +191,7 @@
   }
 }
 @media (max-width: 580px) {
-  .scene-pair,
-  .load-states {
+  .scene-pair {
     grid-template-columns: 1fr;
   }
   .settings-example .scene-pair {
@@ -234,9 +202,6 @@
   }
   .guide-table :is(th, td) {
     padding-right: 7px;
-  }
-  .load-states > div > div {
-    aspect-ratio: 2;
   }
   .overlay-demo .lab-actions span {
     width: 100%;

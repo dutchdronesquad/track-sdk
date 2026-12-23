@@ -308,28 +308,28 @@
   gap: 48px;
 }
 
-.start-guide > section {
+:is(.start-guide, .track-guide) > section {
   margin-top: 44px;
 }
-.start-guide > section h2 {
+:is(.start-guide, .track-guide) > section h2 {
   margin: 0;
 }
-.start-guide > section p {
+:is(.start-guide, .track-guide) > section p {
   font-size: 16.5px;
   line-height: 1.55;
   max-width: 680px;
   margin: 6px 0 0;
 }
-.start-guide > section p code {
+:is(.start-guide, .track-guide) > section p code {
   font-size: 14.5px;
 }
-.start-guide section .example-code {
+:is(.start-guide, .track-guide) section .example-code {
   margin-top: 16px;
 }
 .start-guide .example-code > div code {
   font-size: 13px;
 }
-.start-guide .focus-line {
+.example-code .focus-line {
   background: rgba(140, 198, 240, 0.14);
   display: inline-block;
   width: calc(100% + 36px);
