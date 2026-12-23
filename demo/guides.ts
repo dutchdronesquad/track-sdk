@@ -311,19 +311,61 @@ export const guides = {
     group: "Track data",
     title: "Snapshots",
     description:
-      "Load a saved track without connecting the viewer to a live project.",
+      "A snapshot holds one track in JSON. Read and check it without mounting a viewer.",
     sections: [
       [
         "load",
-        "Load a track",
-        "Serve a snapshot as a JSON file.",
+        "The files",
+        "Choose a design, viewer snapshot or offline archive.",
         "url file object data",
       ],
       [
+        "read",
+        "Read a track without a viewer",
+        "Read metadata and obstacles with @trackdraw/schema.",
+        "validateViewerDesignSnapshot",
+      ],
+      [
+        "check",
+        "Check a file",
+        "Validate a local JSON or ZIP in your browser.",
+        "validator assertViewerSnapshotSupported compatibility",
+      ],
+      [
         "update",
-        "Update a snapshot",
-        "Publish a new revision deliberately.",
+        "Three version numbers",
+        "Distinguish package, snapshot and presentation versions.",
         "pin version",
+      ],
+    ],
+  },
+  archives: {
+    group: "Track data",
+    title: "Offline archives",
+    description:
+      "Keep a track and its textures together for a venue without internet or an event that needs the approved artwork.",
+    sections: [
+      [
+        "show",
+        "Show an archive",
+        "Open a local file or serve a .tdviewer.zip URL.",
+        "mountTrack",
+      ],
+      [
+        "offline",
+        "What works without internet",
+        "Prepare the host for offline viewing.",
+      ],
+      [
+        "make",
+        "Make or read one",
+        "Capture approved artwork and release local URLs.",
+        "createViewerArchiveAssets assetResolver readViewerArchive dispose",
+      ],
+      [
+        "missing",
+        "When a texture is missing",
+        "Handle incomplete archives and unavailable images.",
       ],
     ],
   },

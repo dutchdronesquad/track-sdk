@@ -334,7 +334,7 @@ export function LoadingTracks() {
       <p className="guide-note">
         JSON files and downloads can be up to 4,000,000 bytes. Archives can be
         up to 64,000,000 bytes. A Studio project is not a viewer snapshot.{" "}
-        <a href="/docs/quick-start#snapshot">Get a snapshot</a>
+        <a href="/docs/snapshots">Get a snapshot</a>
       </p>
       <h2 id="status">What visitors see</h2>
       <div className="load-states">

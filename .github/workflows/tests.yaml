@@ -47,11 +47,11 @@ jobs:
       - name: Check static portal routes
         run: |
           git diff --exit-code -- demo/src/routeTree.gen.ts
-          for page in index 404 integrations integrations/race-event playground explorer cms docs docs/quick-start docs/frameworks docs/configuration docs/loading-tracks docs/scenes docs/transparent docs/custom-controls docs/methods docs/events docs/backend docs/live-or-pinned docs/rest-api docs/snapshots docs/troubleshooting showcase develop scenarios; do
+          for page in index 404 integrations integrations/race-event playground explorer cms docs docs/quick-start docs/frameworks docs/configuration docs/loading-tracks docs/scenes docs/transparent docs/custom-controls docs/methods docs/events docs/backend docs/live-or-pinned docs/rest-api docs/snapshots docs/archives docs/troubleshooting showcase develop scenarios; do
             test -s "demo/dist/client/$page.html"
           done
       - name: Install the published Quick start viewer separately
-        run: npm install --prefix node_modules/.starter-test --ignore-scripts --no-audit --no-fund @trackdraw/viewer@1.3.0 vue@3 svelte@5
+        run: npm install --prefix node_modules/.starter-test --ignore-scripts --no-audit --no-fund @trackdraw/viewer@1.3.0 @trackdraw/schema@1.3.0 vue@3 svelte@5
       - name: Run Home, Docs, race event and Playground examples in Chrome
         run: npm run test:playground
       - name: Verify demo deployment bundle

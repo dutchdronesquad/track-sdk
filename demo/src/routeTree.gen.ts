@@ -19,6 +19,7 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
+import { Route as DocsArchivesRouteImport } from './routes/docs_.archives'
 import { Route as DocsBackendRouteImport } from './routes/docs_.backend'
 import { Route as DocsConfigurationRouteImport } from './routes/docs_.configuration'
 import { Route as DocsCustomControlsRouteImport } from './routes/docs_.custom-controls'
@@ -83,6 +84,11 @@ const ScenariosRoute = ScenariosRouteImport.update({
 const ShowcaseRoute = ShowcaseRouteImport.update({
   id: '/showcase',
   path: '/showcase',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsArchivesRoute = DocsArchivesRouteImport.update({
+  id: '/docs_/archives',
+  path: '/docs/archives',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsBackendRoute = DocsBackendRouteImport.update({
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/docs/archives': typeof DocsArchivesRoute
   '/docs/backend': typeof DocsBackendRoute
   '/docs/configuration': typeof DocsConfigurationRoute
   '/docs/custom-controls': typeof DocsCustomControlsRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/docs/archives': typeof DocsArchivesRoute
   '/docs/backend': typeof DocsBackendRoute
   '/docs/configuration': typeof DocsConfigurationRoute
   '/docs/custom-controls': typeof DocsCustomControlsRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   '/playground': typeof PlaygroundRoute
   '/scenarios': typeof ScenariosRoute
   '/showcase': typeof ShowcaseRoute
+  '/docs_/archives': typeof DocsArchivesRoute
   '/docs_/backend': typeof DocsBackendRoute
   '/docs_/configuration': typeof DocsConfigurationRoute
   '/docs_/custom-controls': typeof DocsCustomControlsRoute
@@ -256,6 +265,7 @@ export interface FileRouteTypes {
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/docs/archives'
     | '/docs/backend'
     | '/docs/configuration'
     | '/docs/custom-controls'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/docs/archives'
     | '/docs/backend'
     | '/docs/configuration'
     | '/docs/custom-controls'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/playground'
     | '/scenarios'
     | '/showcase'
+    | '/docs_/archives'
     | '/docs_/backend'
     | '/docs_/configuration'
     | '/docs_/custom-controls'
@@ -338,6 +350,7 @@ export interface RootRouteChildren {
   PlaygroundRoute: typeof PlaygroundRoute
   ScenariosRoute: typeof ScenariosRoute
   ShowcaseRoute: typeof ShowcaseRoute
+  DocsArchivesRoute: typeof DocsArchivesRoute
   DocsBackendRoute: typeof DocsBackendRoute
   DocsConfigurationRoute: typeof DocsConfigurationRoute
   DocsCustomControlsRoute: typeof DocsCustomControlsRoute
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       path: '/showcase'
       fullPath: '/showcase'
       preLoaderRoute: typeof ShowcaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/archives': {
+      id: '/docs_/archives'
+      path: '/docs/archives'
+      fullPath: '/docs/archives'
+      preLoaderRoute: typeof DocsArchivesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs_/backend': {
@@ -546,6 +566,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlaygroundRoute: PlaygroundRoute,
   ScenariosRoute: ScenariosRoute,
   ShowcaseRoute: ShowcaseRoute,
+  DocsArchivesRoute: DocsArchivesRoute,
   DocsBackendRoute: DocsBackendRoute,
   DocsConfigurationRoute: DocsConfigurationRoute,
   DocsCustomControlsRoute: DocsCustomControlsRoute,

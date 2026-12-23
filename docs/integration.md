@@ -114,6 +114,8 @@ Online texture URLs are stable and may receive compatible artwork updates indepe
 
 ## Offline track archives
 
+[Check a snapshot locally](https://viewer.trackdraw.app/docs/snapshots#check) or [download the offline example](https://viewer.trackdraw.app/docs/archives). In Studio, Export → Viewer Snapshot produces a ZIP. Extract snapshot.json for JSON-only use.
+
 A `.tdviewer.zip` contains `snapshot.json` and exactly the texture files listed in its manifest, under `assets/...`. It contains no executable code. The viewer's static script/CSS must be installed separately on the host. MultiGP images are included only for the track that uses them, not redistributed inside this npm package.
 
 ```ts

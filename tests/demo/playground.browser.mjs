@@ -1,3 +1,4 @@
+import { checkDataGuides } from "./data-guides.browser.mjs";
 import { controlExamples, checkToolbar } from "./control-guides.browser.mjs";
 import { guideExamples } from "./viewer-guides.browser.mjs";
 import { checkRace } from "./race-event.browser.mjs";
@@ -33,6 +34,7 @@ try {
   const published = resolve(
     "node_modules/.starter-test/node_modules/@trackdraw/viewer"
   );
+  if (existsSync(published)) await checkDataGuides(browser, base);
   let html = "",
     snapshot;
   await page.route(base + "/**", (route) => {
