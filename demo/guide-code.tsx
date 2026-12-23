@@ -14,7 +14,7 @@ function highlight(line: string) {
             ? "property"
             : "string"
           : token.startsWith("--") ||
-              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera|presentation|showResetControl|showRaceLineCurtain|showViewControls|flyThrough|showControls|viewer|snapshot)$/.test(
+              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera|presentation|showResetControl|showRaceLineCurtain|showViewControls|flyThrough|showControls|viewer|snapshot|revision|snapshotId|publishedAt|version|type|options)$/.test(
                 token
               )
             ? "property"
@@ -49,7 +49,7 @@ export function Snippet({
         return (
           <Fragment key={i}>
             <span className={focus?.test(line) ? "focus-line" : undefined}>
-              {highlight(line)}
+              {heading === "HTTP" ? line : highlight(line)}
             </span>
             {i < lines.length - 1 ? "\n" : ""}
           </Fragment>

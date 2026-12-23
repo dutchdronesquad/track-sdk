@@ -90,6 +90,34 @@ try {
   });
   for (const guide of ["backend", "live-or-pinned", "rest-api"]) {
     await page.goto(base + "/docs/" + guide);
+    if (guide === "rest-api") {
+      assert.equal(
+        await page.locator(".contract-link").getAttribute("href"),
+        "https://trackdraw.app/api/v1/openapi.json"
+      );
+      const requests = page.locator("#requests button");
+      assert.equal(await requests.count(), 4);
+      for (const row of await requests.all()) {
+        await row.click();
+        const path = (await row.innerText())
+          .replace(/^GET\s+/, "")
+          .replace("{id}", "harbour");
+        assert.ok(
+          (await page.locator("#request-example pre").innerText()).includes(
+            "/api/v1" + path + "'"
+          )
+        );
+        await page
+          .getByRole("button", { name: "Response (200)", exact: true })
+          .click();
+        const response = JSON.parse(
+          await page.locator("#request-example pre").textContent()
+        );
+        assert.equal(response.meta.api_version, "v1");
+      }
+      await page.goto(base + "/docs/rest-api#details");
+      await page.locator("#details[aria-expanded=true]").waitFor();
+    }
     const examples = page.locator(".backend-code");
     assert.ok(await examples.count());
     for (const example of await examples.all()) {

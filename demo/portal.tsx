@@ -156,6 +156,8 @@ function articleClass(page: Guide) {
     page === "events" ||
     page === "snapshots" ||
     page === "backend" ||
+    page === "live-or-pinned" ||
+    page === "rest-api" ||
     page === "archives"
   )
     return page + "-guide";
@@ -229,12 +231,14 @@ export function Docs({ page }: { page: Guide }) {
             <strong>On this page</strong>
             {sections
               .filter(([id]) =>
-                page === "backend"
-                  ? id !== "frontend"
-                  : page === "events"
-                    ? !["temporary", "events"].includes(id)
-                    : page !== "frameworks" ||
-                      !["react", "vue", "svelte", "javascript"].includes(id)
+                page === "rest-api"
+                  ? !["identity", "details"].includes(id)
+                  : page === "backend"
+                    ? id !== "frontend"
+                    : page === "events"
+                      ? !["temporary", "events"].includes(id)
+                      : page !== "frameworks" ||
+                        !["react", "vue", "svelte", "javascript"].includes(id)
               )
               .map(([id, label]) => (
                 <a key={id} href={"#" + id}>
