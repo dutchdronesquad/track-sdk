@@ -2,18 +2,13 @@
   grid-template-columns: minmax(230px, 25%) minmax(0, 1fr);
 }
 .playground .course-gate {
-  --edge: 12px;
-  border-radius: 26px 26px 0 0;
-  margin: 12px 0 42px;
+  margin: 12px 0 24px;
 }
 .playground .course-gate .lab-screen {
   height: clamp(340px, 31vw, 510px);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--td-radius-viewer);
 }
-.playground .course-gate:before,
-.playground .course-gate:after {
-  height: 28px;
-}
+
 .playground .phone-preview .lab-screen {
   height: 355px;
 }
@@ -28,31 +23,31 @@
   border-bottom: 2px solid currentColor;
 }
 .playground .lab-form select {
-  background: var(--paper);
-  border-color: var(--line);
+  background: var(--td-background);
+  border-color: var(--td-border);
   font-size: 15px;
 }
 .playground .lab-form input {
-  accent-color: #2165da;
+  accent-color: var(--td-primary);
 }
 .playground .lab-tabs button {
   font-family: inherit;
 }
 .playground .lab-tabs button[aria-pressed="true"] {
-  color: var(--paper);
+  color: var(--td-background);
 }
 .playground .lab-button:disabled {
   cursor: not-allowed;
 }
 .playground a:not(.lab-button) {
-  color: var(--link);
+  color: var(--td-link);
 }
 .playground .lab-form p,
 .playground .lab-output p {
-  color: var(--mute);
+  color: var(--td-text-muted);
 }
 .playground .inspect-grid pre {
-  background: #0b1b36;
+  background: var(--td-code-background);
   font-family: "JetBrains Mono", monospace;
 }
 .playground summary {

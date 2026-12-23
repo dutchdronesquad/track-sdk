@@ -21,8 +21,13 @@ export const Route = createRootRoute({
     links: [{ rel: "icon", href: "/favicon.ico" }],
   }),
   component: () => (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{const theme=localStorage.getItem("trackdraw.developers.theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch{}`,
+          }}
+        />
         <HeadContent />
       </head>
       <body>
