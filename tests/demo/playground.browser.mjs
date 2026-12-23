@@ -1,3 +1,4 @@
+import { controlExamples, checkToolbar } from "./control-guides.browser.mjs";
 import { guideExamples } from "./viewer-guides.browser.mjs";
 import { checkRace } from "./race-event.browser.mjs";
 // Run after the static build. Serve only the built files and generated examples.
@@ -213,6 +214,9 @@ try {
   }
 
   const guides = existsSync(published) ? await guideExamples(page, base) : {};
+  const toolbars = await controlExamples(page, base);
+  html = '<main><div id="track" style="height:480px"></div></main>';
+  await checkToolbar(page, base, toolbars, false);
   // Force the WebGL fallback for each standalone example.
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
@@ -220,6 +224,7 @@ try {
       return kind.includes("webgl") ? null : get.call(this, kind, ...args);
     };
   });
+  await checkToolbar(page, base, toolbars, true);
   for (const [label, group] of [
     ["Playground", examples],
     ["Race event", { Inertia: eventExample }],

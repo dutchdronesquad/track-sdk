@@ -21,9 +21,11 @@ import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as DocsBackendRouteImport } from './routes/docs_.backend'
 import { Route as DocsConfigurationRouteImport } from './routes/docs_.configuration'
+import { Route as DocsCustomControlsRouteImport } from './routes/docs_.custom-controls'
 import { Route as DocsEventsRouteImport } from './routes/docs_.events'
 import { Route as DocsFrameworksRouteImport } from './routes/docs_.frameworks'
 import { Route as DocsLoadingTracksRouteImport } from './routes/docs_.loading-tracks'
+import { Route as DocsMethodsRouteImport } from './routes/docs_.methods'
 import { Route as DocsQuickStartRouteImport } from './routes/docs_.quick-start'
 import { Route as DocsScenesRouteImport } from './routes/docs_.scenes'
 import { Route as DocsSnapshotsRouteImport } from './routes/docs_.snapshots'
@@ -91,6 +93,11 @@ const DocsConfigurationRoute = DocsConfigurationRouteImport.update({
   path: '/docs/configuration',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsCustomControlsRoute = DocsCustomControlsRouteImport.update({
+  id: '/docs_/custom-controls',
+  path: '/docs/custom-controls',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsEventsRoute = DocsEventsRouteImport.update({
   id: '/docs_/events',
   path: '/docs/events',
@@ -104,6 +111,11 @@ const DocsFrameworksRoute = DocsFrameworksRouteImport.update({
 const DocsLoadingTracksRoute = DocsLoadingTracksRouteImport.update({
   id: '/docs_/loading-tracks',
   path: '/docs/loading-tracks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsMethodsRoute = DocsMethodsRouteImport.update({
+  id: '/docs_/methods',
+  path: '/docs/methods',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsQuickStartRoute = DocsQuickStartRouteImport.update({
@@ -150,9 +162,11 @@ export interface FileRoutesByFullPath {
   '/showcase': typeof ShowcaseRoute
   '/docs/backend': typeof DocsBackendRoute
   '/docs/configuration': typeof DocsConfigurationRoute
+  '/docs/custom-controls': typeof DocsCustomControlsRoute
   '/docs/events': typeof DocsEventsRoute
   '/docs/frameworks': typeof DocsFrameworksRoute
   '/docs/loading-tracks': typeof DocsLoadingTracksRoute
+  '/docs/methods': typeof DocsMethodsRoute
   '/docs/quick-start': typeof DocsQuickStartRoute
   '/docs/scenes': typeof DocsScenesRoute
   '/docs/snapshots': typeof DocsSnapshotsRoute
@@ -173,9 +187,11 @@ export interface FileRoutesByTo {
   '/showcase': typeof ShowcaseRoute
   '/docs/backend': typeof DocsBackendRoute
   '/docs/configuration': typeof DocsConfigurationRoute
+  '/docs/custom-controls': typeof DocsCustomControlsRoute
   '/docs/events': typeof DocsEventsRoute
   '/docs/frameworks': typeof DocsFrameworksRoute
   '/docs/loading-tracks': typeof DocsLoadingTracksRoute
+  '/docs/methods': typeof DocsMethodsRoute
   '/docs/quick-start': typeof DocsQuickStartRoute
   '/docs/scenes': typeof DocsScenesRoute
   '/docs/snapshots': typeof DocsSnapshotsRoute
@@ -197,9 +213,11 @@ export interface FileRoutesById {
   '/showcase': typeof ShowcaseRoute
   '/docs_/backend': typeof DocsBackendRoute
   '/docs_/configuration': typeof DocsConfigurationRoute
+  '/docs_/custom-controls': typeof DocsCustomControlsRoute
   '/docs_/events': typeof DocsEventsRoute
   '/docs_/frameworks': typeof DocsFrameworksRoute
   '/docs_/loading-tracks': typeof DocsLoadingTracksRoute
+  '/docs_/methods': typeof DocsMethodsRoute
   '/docs_/quick-start': typeof DocsQuickStartRoute
   '/docs_/scenes': typeof DocsScenesRoute
   '/docs_/snapshots': typeof DocsSnapshotsRoute
@@ -222,9 +240,11 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/docs/backend'
     | '/docs/configuration'
+    | '/docs/custom-controls'
     | '/docs/events'
     | '/docs/frameworks'
     | '/docs/loading-tracks'
+    | '/docs/methods'
     | '/docs/quick-start'
     | '/docs/scenes'
     | '/docs/snapshots'
@@ -245,9 +265,11 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/docs/backend'
     | '/docs/configuration'
+    | '/docs/custom-controls'
     | '/docs/events'
     | '/docs/frameworks'
     | '/docs/loading-tracks'
+    | '/docs/methods'
     | '/docs/quick-start'
     | '/docs/scenes'
     | '/docs/snapshots'
@@ -268,9 +290,11 @@ export interface FileRouteTypes {
     | '/showcase'
     | '/docs_/backend'
     | '/docs_/configuration'
+    | '/docs_/custom-controls'
     | '/docs_/events'
     | '/docs_/frameworks'
     | '/docs_/loading-tracks'
+    | '/docs_/methods'
     | '/docs_/quick-start'
     | '/docs_/scenes'
     | '/docs_/snapshots'
@@ -292,9 +316,11 @@ export interface RootRouteChildren {
   ShowcaseRoute: typeof ShowcaseRoute
   DocsBackendRoute: typeof DocsBackendRoute
   DocsConfigurationRoute: typeof DocsConfigurationRoute
+  DocsCustomControlsRoute: typeof DocsCustomControlsRoute
   DocsEventsRoute: typeof DocsEventsRoute
   DocsFrameworksRoute: typeof DocsFrameworksRoute
   DocsLoadingTracksRoute: typeof DocsLoadingTracksRoute
+  DocsMethodsRoute: typeof DocsMethodsRoute
   DocsQuickStartRoute: typeof DocsQuickStartRoute
   DocsScenesRoute: typeof DocsScenesRoute
   DocsSnapshotsRoute: typeof DocsSnapshotsRoute
@@ -389,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsConfigurationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs_/custom-controls': {
+      id: '/docs_/custom-controls'
+      path: '/docs/custom-controls'
+      fullPath: '/docs/custom-controls'
+      preLoaderRoute: typeof DocsCustomControlsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs_/events': {
       id: '/docs_/events'
       path: '/docs/events'
@@ -408,6 +441,13 @@ declare module '@tanstack/react-router' {
       path: '/docs/loading-tracks'
       fullPath: '/docs/loading-tracks'
       preLoaderRoute: typeof DocsLoadingTracksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/methods': {
+      id: '/docs_/methods'
+      path: '/docs/methods'
+      fullPath: '/docs/methods'
+      preLoaderRoute: typeof DocsMethodsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs_/quick-start': {
@@ -468,9 +508,11 @@ const rootRouteChildren: RootRouteChildren = {
   ShowcaseRoute: ShowcaseRoute,
   DocsBackendRoute: DocsBackendRoute,
   DocsConfigurationRoute: DocsConfigurationRoute,
+  DocsCustomControlsRoute: DocsCustomControlsRoute,
   DocsEventsRoute: DocsEventsRoute,
   DocsFrameworksRoute: DocsFrameworksRoute,
   DocsLoadingTracksRoute: DocsLoadingTracksRoute,
+  DocsMethodsRoute: DocsMethodsRoute,
   DocsQuickStartRoute: DocsQuickStartRoute,
   DocsScenesRoute: DocsScenesRoute,
   DocsSnapshotsRoute: DocsSnapshotsRoute,

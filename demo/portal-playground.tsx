@@ -16,24 +16,7 @@ import { LayoutPicker, Settings, useNarrow } from "./portal-settings";
 import { Explorer, Inspector } from "./portal-explorer";
 import "./playground.css";
 
-const buttonExample = `// Add after mountTrack in the JavaScript example.
-const button = document.createElement("button");
-document.querySelector("#track").after(button);
-function sync(state) {
-  button.disabled = !state.cameraReady || !state.flightAvailable;
-  button.textContent = state.cameraMode === "flight" ? "Pause"
-    : state.cameraMode === "paused" ? "Resume" : "Play";
-}
-button.onclick = () => {
-  const mode = viewer.getState().cameraMode;
-  if (mode === "flight") viewer.flight.pause();
-  else if (mode === "paused") viewer.flight.resume();
-  else viewer.flight.play();
-};
-sync(viewer.getState());
-const off = viewer.on("statechange", sync);
-// Before destroying the viewer, call off() and button.remove().`;
-
+import { buttonExample } from "./control-examples";
 export function Playground({
   startWithControls = false,
 }: {
@@ -202,7 +185,7 @@ export function Playground({
                 {format === "JSON"
                   ? "Save these display options with your track."
                   : "Serve track.snapshot.json next to your page."}{" "}
-                <a href="/docs/events">SDK preview setup</a>
+                <a href="/docs/events#events">SDK preview setup</a>
               </p>
               <Code value={code[format]} />
             </>

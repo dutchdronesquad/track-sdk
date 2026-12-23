@@ -21,7 +21,7 @@ const gridLink = playgroundPath(quickStart.track.id, {
   ...sport,
   scene3D: "grid",
 });
-function Next({
+export function Next({
   hint,
   href,
   label,
@@ -39,7 +39,7 @@ function Next({
     </div>
   );
 }
-function Comparison({
+export function Comparison({
   headers,
   rows,
 }: {

@@ -1,3 +1,10 @@
+import {
+  methods,
+  methodId,
+  mainEvents,
+  temporaryEvents,
+  fields,
+} from "./control-reference";
 import { settings, settingId } from "./viewer-settings";
 export const guides = {
   overview: {
@@ -151,29 +158,77 @@ export const guides = {
       ],
     ],
   },
+  "custom-controls": {
+    group: "Control the viewer",
+    title: "Your own controls",
+    description:
+      "Hide the built-in buttons and let the viewer tell your toolbar what to show.",
+    sections: [
+      ["live", "Live example", "Try the host toolbar and timeline."],
+      [
+        "hide",
+        "Hide the built-in buttons",
+        "Keep flight enabled while removing the viewer toolbar.",
+      ],
+      [
+        "commands",
+        "Commands and state",
+        "Play, pause and resume with JavaScript or React.",
+        "custom toolbar",
+      ],
+      [
+        "missing",
+        "Missing flight",
+        "Handle 2D, missing Race Lines and WebGL fallback.",
+      ],
+      ["dispose", "Clean up", "Remove listeners and release the viewer."],
+    ],
+  },
+  methods: {
+    group: "Control the viewer",
+    title: "Methods",
+    description:
+      "Choose a handle, change the view and control the camera or flight. Expand a method for its arguments, return value and availability.",
+    sections: methods.map(
+      ({ id, title }) =>
+        [id, title, "Viewer methods and return values."] as const
+    ),
+  },
   events: {
     group: "Control the viewer",
     title: "Events and state",
     description:
-      "Build your own controls and keep them in sync with the viewer.",
+      "Keep your controls in sync with visitor actions, camera changes and the end of a flight.",
     sections: [
       [
-        "events",
-        "SDK preview setup",
-        "Install the local viewer and schema packages.",
-        "commands",
+        "listen",
+        "Three events",
+        "Update controls, follow progress and handle the end of a flight.",
+        Object.keys(mainEvents).join(" "),
+      ],
+      [
+        "temporary",
+        "Seven temporary events",
+        "Events planned for removal.",
+        Object.keys(temporaryEvents).join(" "),
       ],
       [
         "state",
         "getState()",
-        "Read camera and flight availability before enabling controls.",
-        "viewer.getState cameraReady flightAvailable statechange flight.play",
+        "Read a complete snapshot of the viewer.",
+        Object.keys(fields).join(" ") + " viewer.getState",
       ],
       [
-        "listen",
-        "Listen for events",
-        "Follow changes to the view, camera and flight.",
-        "on() destroy() viewchange scenechange camerachange flightstart flightpause flightresume flightprogress flightstop flightend",
+        "subscribe",
+        "Subscribe",
+        "Follow state changes in JavaScript and React.",
+        "useSyncExternalStore",
+      ],
+      ["errors", "Errors", "Handle rejected loads and 3D fallback."],
+      [
+        "events",
+        "SDK preview setup",
+        "Install the local viewer and schema packages.",
       ],
     ],
   },
@@ -272,6 +327,19 @@ const entries = pages.flatMap((page) => {
   const href = guideUrl(page);
   return [
     { title, description, href, source: "Docs", aliases: "" },
+    ...(page === "methods"
+      ? methods.flatMap(({ items }) =>
+          items
+            .filter(([name]) => name !== "getState")
+            .map(([name, description]) => ({
+              title: name + "()",
+              description,
+              href: href + "#" + methodId(name),
+              source: title,
+              aliases: "",
+            }))
+        )
+      : []),
     ...(page === "configuration"
       ? settings.flatMap(({ items }) =>
           items.map(([name, , , description]) => ({
