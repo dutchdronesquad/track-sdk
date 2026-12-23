@@ -1,3 +1,4 @@
+import { CustomControls, Methods, Events } from "./control-guides";
 import {
   Configuration,
   Frameworks,
@@ -7,7 +8,7 @@ import {
 } from "./viewer-guides";
 import { useEffect, useState } from "react";
 import { guides, pages, guideUrl, type Guide } from "./guides";
-import { github, Portal } from "./portal-shell";
+import { Portal } from "./portal-shell";
 import { Download } from "lucide-react";
 import { quickStart } from "./portal-model";
 import { downloadSample } from "./examples";
@@ -70,48 +71,15 @@ function QuickStart() {
     </section>
   );
 }
-function Events() {
-  return (
-    <section>
-      <Heading page="events" index={0} />
-      <p>
-        <strong>SDK preview.</strong> Camera commands, flight events and the
-        backend example require the development build. Clone{" "}
-        <a href={github}>track-sdk</a>, run <code>npm ci</code> on main and
-        install the built packages in your example folder using their local
-        paths.
-      </p>
-      <Code value="npm install ../track-sdk/packages/schema ../track-sdk/packages/viewer" />
-      <Heading page="events" index={1} />
-      <p>
-        Read the current state with <code>viewer.getState()</code> before
-        subscribing to changes. Use the viewer handle to control the camera and
-        flight. Wait for cameraReady and flightAvailable in 3D. Seeking pauses
-        at a fraction between 0 and 1.
-      </p>
-      <Code
-        value={
-          'const play = document.createElement("button");\nplay.textContent = "Play";\nplay.onclick = () => viewer.flight.play();\nconst sync = state => {\n  play.disabled = !state.cameraReady || !state.flightAvailable;\n};\nsync(viewer.getState());\nconst off = viewer.on("statechange", sync);\ndocument.querySelector("#track").after(play);\n\n// On teardown\n// off();\n// viewer.destroy();'
-        }
-      />
-      <Heading page="events" index={2} />
-      <p>
-        Listen for viewchange, scenechange and camerachange. Flight events
-        include flightstart, flightpause, flightresume, flightprogress,
-        flightstop and flightend. Only natural completion emits flightend.
-      </p>
-      <a href="/explorer">Try the commands →</a>
-    </section>
-  );
-}
 function Backend() {
   return (
     <section>
       <Heading page="backend" index={0} />
       <p>
-        Use the same <a href="/docs/events">SDK preview build</a> and the server
-        entry in an authenticated backend. Select a project after checking CMS
-        permissions. The API key and team selection stay on the server.
+        Use the same <a href="/docs/events#events">SDK preview build</a> and the
+        server entry in an authenticated backend. Select a project after
+        checking CMS permissions. The API key and team selection stay on the
+        server.
       </p>
 
       <Code
@@ -185,7 +153,7 @@ function Troubleshooting() {
       <p>
         The <a href="/docs/quick-start">Quick start</a> uses npm version 1.3.0
         of the viewer. For commands, events and server integrations, follow the{" "}
-        <a href="/docs/events">SDK preview setup</a>.
+        <a href="/docs/events#events">SDK preview setup</a>.
       </p>
     </section>
   );
@@ -249,7 +217,7 @@ function Overview() {
             "Set the opening view",
           ],
           [
-            "/docs/events#state",
+            "/docs/custom-controls",
             "Build your own controls",
             "Follow the state of the viewer",
           ],
@@ -279,7 +247,7 @@ function Overview() {
       <div className="docs-lookup">
         {[
           ["/docs/configuration", "Configuration", "Viewer settings"],
-          ["/docs/quick-start#mount", "Mounting", "mountTrack()"],
+          ["/docs/methods", "Methods", "mountTrack() to destroy()"],
           ["/docs/events", "Events and state", "on() and getState()"],
           ["/docs/troubleshooting#versions", "Versions", "npm and SDK preview"],
         ].map(([href, title, hint]) => (
@@ -300,6 +268,8 @@ const articles = {
   "loading-tracks": LoadingTracks,
   scenes: Scenes,
   transparent: Transparent,
+  "custom-controls": CustomControls,
+  methods: Methods,
   events: Events,
   backend: Backend,
   snapshots: Snapshots,

@@ -29,7 +29,7 @@ const groups: [string, string[][]][] = [
     "Look it up",
     [
       ["/docs/configuration", "Configuration"],
-      ["/explorer", "Your own controls"],
+      ["/docs/custom-controls", "Your own controls"],
       ["/docs/snapshots", "Snapshots"],
       ["/showcase", "Showcase"],
     ],

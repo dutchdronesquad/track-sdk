@@ -1,0 +1,133 @@
+.control-demo {
+  background: var(--td-surface);
+  border: 1px solid var(--td-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.control-host {
+  height: clamp(265px, 26vw, 380px);
+  background: var(--td-viewer-background);
+}
+.control-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+}
+.control-bar .hot {
+  min-width: 108px;
+}
+.control-bar input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--td-primary);
+  cursor: pointer;
+}
+.control-bar span {
+  font: 14px var(--td-font-code);
+  color: var(--td-text-muted);
+}
+.control-code {
+  background: var(--td-code-background);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.control-code [role="group"] {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--td-code-border);
+  padding: 0 20px;
+}
+.control-code [role="group"] button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--td-code-text-muted);
+  font: 550 14px var(--td-font);
+  min-height: 44px;
+  padding: 0;
+}
+.control-code [role="group"] button[aria-pressed="true"] {
+  color: var(--td-code-text);
+  box-shadow: inset 0 -2px var(--td-code-property);
+}
+.control-code pre {
+  margin: 0;
+  max-height: 550px;
+}
+.method-group details {
+  border-top: 1px solid var(--td-border);
+  scroll-margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.method-group summary {
+  display: grid;
+  grid-template-columns: minmax(208px, 34%) 1fr auto 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+}
+.method-group summary::-webkit-details-marker {
+  display: none;
+}
+.method-group summary:after {
+  content: "";
+  grid-column: 4;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+.method-group [open] summary:after {
+  transform: rotate(135deg);
+}
+.method-group summary code {
+  font-size: 14px;
+  color: var(--td-text);
+  font-weight: 600;
+}
+.method-group summary b {
+  font-size: 12px;
+  color: var(--td-preview);
+}
+.method-group details > code,
+.method-group summary:hover code,
+.method-group details:target summary code {
+  color: var(--td-link);
+}
+.method-group details > code {
+  font-size: 14px;
+}
+.method-group details[open] {
+  padding-bottom: 12px;
+}
+@media (max-width: 720px) {
+  .method-group summary {
+    grid-template-columns: 1fr auto 12px;
+    gap: 5px 10px;
+  }
+  .method-group summary span {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .method-group summary:after {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .control-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .control-bar input {
+    order: 1;
+    flex-basis: 100%;
+    height: 28px;
+  }
+  .control-bar .lab-tabs {
+    margin-left: auto;
+  }
+}

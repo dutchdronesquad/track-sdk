@@ -176,7 +176,7 @@ function LiveDemo() {
             </>
           )}
         </button>
-        <a className="preview-label" href="/docs/events">
+        <a className="preview-label" href="/docs/events#events">
           Preview
         </a>
         <code>
