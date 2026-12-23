@@ -23,8 +23,11 @@ import { Route as DocsBackendRouteImport } from './routes/docs_.backend'
 import { Route as DocsConfigurationRouteImport } from './routes/docs_.configuration'
 import { Route as DocsEventsRouteImport } from './routes/docs_.events'
 import { Route as DocsFrameworksRouteImport } from './routes/docs_.frameworks'
+import { Route as DocsLoadingTracksRouteImport } from './routes/docs_.loading-tracks'
 import { Route as DocsQuickStartRouteImport } from './routes/docs_.quick-start'
+import { Route as DocsScenesRouteImport } from './routes/docs_.scenes'
 import { Route as DocsSnapshotsRouteImport } from './routes/docs_.snapshots'
+import { Route as DocsTransparentRouteImport } from './routes/docs_.transparent'
 import { Route as DocsTroubleshootingRouteImport } from './routes/docs_.troubleshooting'
 import { Route as IntegrationsRaceEventRouteImport } from './routes/integrations_.race-event'
 
@@ -98,14 +101,29 @@ const DocsFrameworksRoute = DocsFrameworksRouteImport.update({
   path: '/docs/frameworks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsLoadingTracksRoute = DocsLoadingTracksRouteImport.update({
+  id: '/docs_/loading-tracks',
+  path: '/docs/loading-tracks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsQuickStartRoute = DocsQuickStartRouteImport.update({
   id: '/docs_/quick-start',
   path: '/docs/quick-start',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsScenesRoute = DocsScenesRouteImport.update({
+  id: '/docs_/scenes',
+  path: '/docs/scenes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsSnapshotsRoute = DocsSnapshotsRouteImport.update({
   id: '/docs_/snapshots',
   path: '/docs/snapshots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsTransparentRoute = DocsTransparentRouteImport.update({
+  id: '/docs_/transparent',
+  path: '/docs/transparent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsTroubleshootingRoute = DocsTroubleshootingRouteImport.update({
@@ -134,8 +152,11 @@ export interface FileRoutesByFullPath {
   '/docs/configuration': typeof DocsConfigurationRoute
   '/docs/events': typeof DocsEventsRoute
   '/docs/frameworks': typeof DocsFrameworksRoute
+  '/docs/loading-tracks': typeof DocsLoadingTracksRoute
   '/docs/quick-start': typeof DocsQuickStartRoute
+  '/docs/scenes': typeof DocsScenesRoute
   '/docs/snapshots': typeof DocsSnapshotsRoute
+  '/docs/transparent': typeof DocsTransparentRoute
   '/docs/troubleshooting': typeof DocsTroubleshootingRoute
   '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
@@ -154,8 +175,11 @@ export interface FileRoutesByTo {
   '/docs/configuration': typeof DocsConfigurationRoute
   '/docs/events': typeof DocsEventsRoute
   '/docs/frameworks': typeof DocsFrameworksRoute
+  '/docs/loading-tracks': typeof DocsLoadingTracksRoute
   '/docs/quick-start': typeof DocsQuickStartRoute
+  '/docs/scenes': typeof DocsScenesRoute
   '/docs/snapshots': typeof DocsSnapshotsRoute
+  '/docs/transparent': typeof DocsTransparentRoute
   '/docs/troubleshooting': typeof DocsTroubleshootingRoute
   '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
@@ -175,8 +199,11 @@ export interface FileRoutesById {
   '/docs_/configuration': typeof DocsConfigurationRoute
   '/docs_/events': typeof DocsEventsRoute
   '/docs_/frameworks': typeof DocsFrameworksRoute
+  '/docs_/loading-tracks': typeof DocsLoadingTracksRoute
   '/docs_/quick-start': typeof DocsQuickStartRoute
+  '/docs_/scenes': typeof DocsScenesRoute
   '/docs_/snapshots': typeof DocsSnapshotsRoute
+  '/docs_/transparent': typeof DocsTransparentRoute
   '/docs_/troubleshooting': typeof DocsTroubleshootingRoute
   '/integrations_/race-event': typeof IntegrationsRaceEventRoute
 }
@@ -197,8 +224,11 @@ export interface FileRouteTypes {
     | '/docs/configuration'
     | '/docs/events'
     | '/docs/frameworks'
+    | '/docs/loading-tracks'
     | '/docs/quick-start'
+    | '/docs/scenes'
     | '/docs/snapshots'
+    | '/docs/transparent'
     | '/docs/troubleshooting'
     | '/integrations/race-event'
   fileRoutesByTo: FileRoutesByTo
@@ -217,8 +247,11 @@ export interface FileRouteTypes {
     | '/docs/configuration'
     | '/docs/events'
     | '/docs/frameworks'
+    | '/docs/loading-tracks'
     | '/docs/quick-start'
+    | '/docs/scenes'
     | '/docs/snapshots'
+    | '/docs/transparent'
     | '/docs/troubleshooting'
     | '/integrations/race-event'
   id:
@@ -237,8 +270,11 @@ export interface FileRouteTypes {
     | '/docs_/configuration'
     | '/docs_/events'
     | '/docs_/frameworks'
+    | '/docs_/loading-tracks'
     | '/docs_/quick-start'
+    | '/docs_/scenes'
     | '/docs_/snapshots'
+    | '/docs_/transparent'
     | '/docs_/troubleshooting'
     | '/integrations_/race-event'
   fileRoutesById: FileRoutesById
@@ -258,8 +294,11 @@ export interface RootRouteChildren {
   DocsConfigurationRoute: typeof DocsConfigurationRoute
   DocsEventsRoute: typeof DocsEventsRoute
   DocsFrameworksRoute: typeof DocsFrameworksRoute
+  DocsLoadingTracksRoute: typeof DocsLoadingTracksRoute
   DocsQuickStartRoute: typeof DocsQuickStartRoute
+  DocsScenesRoute: typeof DocsScenesRoute
   DocsSnapshotsRoute: typeof DocsSnapshotsRoute
+  DocsTransparentRoute: typeof DocsTransparentRoute
   DocsTroubleshootingRoute: typeof DocsTroubleshootingRoute
   IntegrationsRaceEventRoute: typeof IntegrationsRaceEventRoute
 }
@@ -364,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsFrameworksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs_/loading-tracks': {
+      id: '/docs_/loading-tracks'
+      path: '/docs/loading-tracks'
+      fullPath: '/docs/loading-tracks'
+      preLoaderRoute: typeof DocsLoadingTracksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs_/quick-start': {
       id: '/docs_/quick-start'
       path: '/docs/quick-start'
@@ -371,11 +417,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsQuickStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs_/scenes': {
+      id: '/docs_/scenes'
+      path: '/docs/scenes'
+      fullPath: '/docs/scenes'
+      preLoaderRoute: typeof DocsScenesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs_/snapshots': {
       id: '/docs_/snapshots'
       path: '/docs/snapshots'
       fullPath: '/docs/snapshots'
       preLoaderRoute: typeof DocsSnapshotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/transparent': {
+      id: '/docs_/transparent'
+      path: '/docs/transparent'
+      fullPath: '/docs/transparent'
+      preLoaderRoute: typeof DocsTransparentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs_/troubleshooting': {
@@ -410,8 +470,11 @@ const rootRouteChildren: RootRouteChildren = {
   DocsConfigurationRoute: DocsConfigurationRoute,
   DocsEventsRoute: DocsEventsRoute,
   DocsFrameworksRoute: DocsFrameworksRoute,
+  DocsLoadingTracksRoute: DocsLoadingTracksRoute,
   DocsQuickStartRoute: DocsQuickStartRoute,
+  DocsScenesRoute: DocsScenesRoute,
   DocsSnapshotsRoute: DocsSnapshotsRoute,
+  DocsTransparentRoute: DocsTransparentRoute,
   DocsTroubleshootingRoute: DocsTroubleshootingRoute,
   IntegrationsRaceEventRoute: IntegrationsRaceEventRoute,
 }
