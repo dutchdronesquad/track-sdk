@@ -23,7 +23,7 @@ export function SearchButton({ onOpen }: { onOpen?: () => void }) {
         open();
       }}
     >
-      <Search size={17} />
+      <Search size={16} />
       <span>Search</span>
       <kbd>/</kbd>
     </button>
