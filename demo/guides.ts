@@ -271,32 +271,37 @@ export const guides = {
     group: "Backend",
     title: "Live or pinned",
     description:
-      "Choose when an edit in Studio reaches visitors. For public event pages, publish a pinned copy.",
+      "Decide when an edit in Studio reaches your visitors. Choose pinned when in doubt.",
     sections: [
       [
         "compare",
-        "When edits appear",
+        "The difference",
         "Compare a live link with a published snapshot.",
       ],
       [
         "pin",
-        "Publish a pinned copy",
+        "Publish a copy",
         "Validate a presentation and store its snapshot privately.",
         "parsePresentation resolvePresentation",
       ],
+      ["refresh", "Newer versions", "Review new revisions before publishing."],
       [
-        "refresh",
-        "Check for changes",
-        "Review new revisions and handle access loss.",
+        "presentation",
+        "How it looks",
+        "Keep viewer settings next to a track.",
+        "parsePresentation",
       ],
+      ["gone", "When it is gone", "Handle a deleted project or revoked key."],
     ],
   },
   "rest-api": {
     group: "Backend",
     title: "REST API",
     description:
-      "Four read requests for a server integration. Each response uses fictional data from the race event.",
+      "For servers in any language. These four requests are all you need to show tracks. The answers on this page are fictional.",
     sections: [
+      ["requests", "Four requests", "Read projects from your server."],
+      ["request", "Make a request", "Use the API key on the server."],
       ["identity", "Check the key", "GET /me"],
       ["list", "List projects", "GET /projects"],
       ["details", "Project details", "GET /projects/{id}"],

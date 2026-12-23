@@ -1,77 +1,6 @@
-.revision-lines > div {
-  display: grid;
-  align-items: center;
-  text-align: center;
-  color: var(--td-text-muted);
-  font-size: 14px;
-  margin: 26px 0;
-}
-.revision-lines strong {
-  display: block;
-  color: var(--td-text);
-  font-size: 16px;
-}
 .backend-code [role="group"] {
   flex-wrap: wrap;
   row-gap: 0;
-}
-.revision-lines > div {
-  grid-template-columns: 26% repeat(4, 1fr);
-  border-top: 1px solid var(--td-border);
-  padding-top: 16px;
-}
-.revision-lines > div > div {
-  text-align: left;
-}
-.revision-lines span {
-  position: relative;
-  padding-top: 18px;
-}
-.revision-lines span:before,
-.revision-lines span:after {
-  content: "";
-  position: absolute;
-  background: var(--td-link);
-  top: 6px;
-  left: 0;
-  width: 100%;
-  height: 2px;
-}
-.revision-lines span:first-of-type:before {
-  left: 50%;
-  width: 50%;
-}
-.revision-lines span:last-child:before {
-  width: 50%;
-}
-.revision-lines span:after {
-  top: 1px;
-  left: calc(50% - 6px);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-.revision-lines .held:after {
-  display: none;
-}
-.rest-example > code {
-  overflow-wrap: anywhere;
-}
-.rest-example b {
-  color: var(--td-success);
-  margin-right: 8px;
-}
-@media (max-width: 600px) {
-  .revision-lines > div {
-    font-size: 12px;
-  }
-}
-
-.backend-routes th:first-child {
-  width: 58%;
-}
-.backend-routes b {
-  color: var(--td-success);
 }
 .backend-code {
   margin-block: 18px;
@@ -147,5 +76,134 @@
   }
   .backend-guide .example-code > div {
     flex-wrap: wrap;
+  }
+}
+.revision-lines {
+  border-bottom: 1px solid var(--td-border);
+}
+.revision-lines > div {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--td-border);
+}
+.revision-lines h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+.revision-lines p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--td-text-muted);
+}
+.revision-lines svg {
+  width: 100%;
+  font-family: var(--td-font);
+}
+#publishing-options {
+  margin-top: 30px;
+}
+#publishing-options [role="row"] {
+  grid-template-columns: 1.2fr 1fr 1fr;
+}
+:is(.live-or-pinned-guide, .rest-api-guide) section {
+  margin-top: 44px;
+}
+:is(.live-or-pinned-guide, .rest-api-guide) h2 {
+  margin: 0;
+}
+:is(.live-or-pinned-guide, .rest-api-guide) section p {
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--td-text-muted);
+  max-width: 680px;
+  margin: 6px 0 16px;
+}
+.live-or-pinned-guide .backend-code {
+  margin: 0;
+}
+.live-or-pinned-guide section p span {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--td-preview);
+  white-space: nowrap;
+}
+.guide .rest-api-guide > p:first-of-type {
+  margin-bottom: 16px;
+}
+.rest-api-guide .contract-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  font: 600 15px var(--td-font);
+  border-radius: 8px;
+  color: var(--td-text);
+  border: 1px solid var(--td-border-strong);
+  background: var(--td-surface);
+  margin-bottom: 34px;
+}
+.rest-api-guide .contract-link:hover {
+  background: var(--td-fill);
+}
+#requests [role="row"] {
+  grid-template-columns: 1.25fr 1fr;
+  padding: 13px 0;
+}
+#requests button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--td-text);
+  font: 14px var(--td-font-code);
+  text-align: left;
+}
+#requests button:hover,
+#requests button[aria-expanded="true"] {
+  text-decoration: underline;
+}
+#requests b {
+  font-weight: 600;
+  color: var(--td-success);
+}
+.rest-api-guide .example-code > div code {
+  font-size: 13px;
+}
+.api-errors {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.api-errors pre {
+  font-size: 13px;
+}
+#api-status [role="row"] {
+  grid-template-columns: 1fr 1.5fr;
+  padding: 9px 0;
+  min-width: 0;
+}
+#api-status [role="row"]:not(:first-child) {
+  font-size: 15.5px;
+}
+@media (max-width: 720px) {
+  .revision-lines > div,
+  .api-errors {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .live-or-pinned-guide .example-code > div {
+    flex-wrap: wrap;
+  }
+  .revision-lines text {
+    font-size: 19px;
   }
 }

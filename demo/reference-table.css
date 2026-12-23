@@ -58,7 +58,14 @@
 }
 
 .guide
-  > :is(.events-guide, .snapshots-guide, .archives-guide, .backend-guide)
+  > :is(
+    .events-guide,
+    .snapshots-guide,
+    .archives-guide,
+    .backend-guide,
+    .live-or-pinned-guide,
+    .rest-api-guide
+  )
   + nav {
   position: static;
 }
