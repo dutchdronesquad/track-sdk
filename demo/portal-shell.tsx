@@ -1,5 +1,7 @@
+import logo from "./assets/portal/logo-light.svg";
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, Moon, Sun } from "lucide-react";
+import { HeaderIcon } from "./header-icon";
+import { Moon, Sun } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -51,16 +53,14 @@ const groups: [string, string[][]][] = [
     ],
   ],
 ];
-function Brand() {
+function Brand({ header = false }: { header?: boolean }) {
   return (
-    <a
-      className="portal-brand"
-      href="/"
-      aria-label="TrackDraw Developers home"
-    />
+    <a className="portal-brand" href="/" aria-label="TrackDraw Developers home">
+      {header && <img src={logo} alt="" />}
+    </a>
   );
 }
-function Theme() {
+function Theme({ header = false }: { header?: boolean }) {
   function toggle() {
     const root = document.documentElement;
     const next =
@@ -75,11 +75,11 @@ function Theme() {
   return (
     <button className="theme-toggle" onClick={toggle}>
       <span>
-        <Moon size={18} aria-hidden />
+        {header ? <HeaderIcon name="moon" /> : <Moon size={18} aria-hidden />}
         <span>Dark theme</span>
       </span>
       <span>
-        <Sun size={18} aria-hidden />
+        {header ? <HeaderIcon name="sun" /> : <Sun size={18} aria-hidden />}
         <span>Light theme</span>
       </span>
     </button>
@@ -117,17 +117,17 @@ function Header({ page }: { page: string }) {
   return (
     <header className="portal-nav">
       <div className="portal-width">
-        <Brand />
+        <Brand header />
         {nav()}
-        <SearchButton />
+        <SearchButton header />
         <a className="repo-link" href={github}>
           GitHub
         </a>
-        <Theme />
+        <Theme header />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button className="menu-toggle" aria-label="Open navigation">
-              <Menu size={21} />
+              <HeaderIcon name="menu" size={22} />
             </button>
           </SheetTrigger>
           <SheetContent
