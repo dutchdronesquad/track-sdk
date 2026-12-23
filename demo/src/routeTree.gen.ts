@@ -24,9 +24,11 @@ import { Route as DocsConfigurationRouteImport } from './routes/docs_.configurat
 import { Route as DocsCustomControlsRouteImport } from './routes/docs_.custom-controls'
 import { Route as DocsEventsRouteImport } from './routes/docs_.events'
 import { Route as DocsFrameworksRouteImport } from './routes/docs_.frameworks'
+import { Route as DocsLiveOrPinnedRouteImport } from './routes/docs_.live-or-pinned'
 import { Route as DocsLoadingTracksRouteImport } from './routes/docs_.loading-tracks'
 import { Route as DocsMethodsRouteImport } from './routes/docs_.methods'
 import { Route as DocsQuickStartRouteImport } from './routes/docs_.quick-start'
+import { Route as DocsRestApiRouteImport } from './routes/docs_.rest-api'
 import { Route as DocsScenesRouteImport } from './routes/docs_.scenes'
 import { Route as DocsSnapshotsRouteImport } from './routes/docs_.snapshots'
 import { Route as DocsTransparentRouteImport } from './routes/docs_.transparent'
@@ -108,6 +110,11 @@ const DocsFrameworksRoute = DocsFrameworksRouteImport.update({
   path: '/docs/frameworks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsLiveOrPinnedRoute = DocsLiveOrPinnedRouteImport.update({
+  id: '/docs_/live-or-pinned',
+  path: '/docs/live-or-pinned',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsLoadingTracksRoute = DocsLoadingTracksRouteImport.update({
   id: '/docs_/loading-tracks',
   path: '/docs/loading-tracks',
@@ -121,6 +128,11 @@ const DocsMethodsRoute = DocsMethodsRouteImport.update({
 const DocsQuickStartRoute = DocsQuickStartRouteImport.update({
   id: '/docs_/quick-start',
   path: '/docs/quick-start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRestApiRoute = DocsRestApiRouteImport.update({
+  id: '/docs_/rest-api',
+  path: '/docs/rest-api',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsScenesRoute = DocsScenesRouteImport.update({
@@ -165,9 +177,11 @@ export interface FileRoutesByFullPath {
   '/docs/custom-controls': typeof DocsCustomControlsRoute
   '/docs/events': typeof DocsEventsRoute
   '/docs/frameworks': typeof DocsFrameworksRoute
+  '/docs/live-or-pinned': typeof DocsLiveOrPinnedRoute
   '/docs/loading-tracks': typeof DocsLoadingTracksRoute
   '/docs/methods': typeof DocsMethodsRoute
   '/docs/quick-start': typeof DocsQuickStartRoute
+  '/docs/rest-api': typeof DocsRestApiRoute
   '/docs/scenes': typeof DocsScenesRoute
   '/docs/snapshots': typeof DocsSnapshotsRoute
   '/docs/transparent': typeof DocsTransparentRoute
@@ -190,9 +204,11 @@ export interface FileRoutesByTo {
   '/docs/custom-controls': typeof DocsCustomControlsRoute
   '/docs/events': typeof DocsEventsRoute
   '/docs/frameworks': typeof DocsFrameworksRoute
+  '/docs/live-or-pinned': typeof DocsLiveOrPinnedRoute
   '/docs/loading-tracks': typeof DocsLoadingTracksRoute
   '/docs/methods': typeof DocsMethodsRoute
   '/docs/quick-start': typeof DocsQuickStartRoute
+  '/docs/rest-api': typeof DocsRestApiRoute
   '/docs/scenes': typeof DocsScenesRoute
   '/docs/snapshots': typeof DocsSnapshotsRoute
   '/docs/transparent': typeof DocsTransparentRoute
@@ -216,9 +232,11 @@ export interface FileRoutesById {
   '/docs_/custom-controls': typeof DocsCustomControlsRoute
   '/docs_/events': typeof DocsEventsRoute
   '/docs_/frameworks': typeof DocsFrameworksRoute
+  '/docs_/live-or-pinned': typeof DocsLiveOrPinnedRoute
   '/docs_/loading-tracks': typeof DocsLoadingTracksRoute
   '/docs_/methods': typeof DocsMethodsRoute
   '/docs_/quick-start': typeof DocsQuickStartRoute
+  '/docs_/rest-api': typeof DocsRestApiRoute
   '/docs_/scenes': typeof DocsScenesRoute
   '/docs_/snapshots': typeof DocsSnapshotsRoute
   '/docs_/transparent': typeof DocsTransparentRoute
@@ -243,9 +261,11 @@ export interface FileRouteTypes {
     | '/docs/custom-controls'
     | '/docs/events'
     | '/docs/frameworks'
+    | '/docs/live-or-pinned'
     | '/docs/loading-tracks'
     | '/docs/methods'
     | '/docs/quick-start'
+    | '/docs/rest-api'
     | '/docs/scenes'
     | '/docs/snapshots'
     | '/docs/transparent'
@@ -268,9 +288,11 @@ export interface FileRouteTypes {
     | '/docs/custom-controls'
     | '/docs/events'
     | '/docs/frameworks'
+    | '/docs/live-or-pinned'
     | '/docs/loading-tracks'
     | '/docs/methods'
     | '/docs/quick-start'
+    | '/docs/rest-api'
     | '/docs/scenes'
     | '/docs/snapshots'
     | '/docs/transparent'
@@ -293,9 +315,11 @@ export interface FileRouteTypes {
     | '/docs_/custom-controls'
     | '/docs_/events'
     | '/docs_/frameworks'
+    | '/docs_/live-or-pinned'
     | '/docs_/loading-tracks'
     | '/docs_/methods'
     | '/docs_/quick-start'
+    | '/docs_/rest-api'
     | '/docs_/scenes'
     | '/docs_/snapshots'
     | '/docs_/transparent'
@@ -319,9 +343,11 @@ export interface RootRouteChildren {
   DocsCustomControlsRoute: typeof DocsCustomControlsRoute
   DocsEventsRoute: typeof DocsEventsRoute
   DocsFrameworksRoute: typeof DocsFrameworksRoute
+  DocsLiveOrPinnedRoute: typeof DocsLiveOrPinnedRoute
   DocsLoadingTracksRoute: typeof DocsLoadingTracksRoute
   DocsMethodsRoute: typeof DocsMethodsRoute
   DocsQuickStartRoute: typeof DocsQuickStartRoute
+  DocsRestApiRoute: typeof DocsRestApiRoute
   DocsScenesRoute: typeof DocsScenesRoute
   DocsSnapshotsRoute: typeof DocsSnapshotsRoute
   DocsTransparentRoute: typeof DocsTransparentRoute
@@ -436,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsFrameworksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs_/live-or-pinned': {
+      id: '/docs_/live-or-pinned'
+      path: '/docs/live-or-pinned'
+      fullPath: '/docs/live-or-pinned'
+      preLoaderRoute: typeof DocsLiveOrPinnedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs_/loading-tracks': {
       id: '/docs_/loading-tracks'
       path: '/docs/loading-tracks'
@@ -455,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/docs/quick-start'
       fullPath: '/docs/quick-start'
       preLoaderRoute: typeof DocsQuickStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs_/rest-api': {
+      id: '/docs_/rest-api'
+      path: '/docs/rest-api'
+      fullPath: '/docs/rest-api'
+      preLoaderRoute: typeof DocsRestApiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs_/scenes': {
@@ -511,9 +551,11 @@ const rootRouteChildren: RootRouteChildren = {
   DocsCustomControlsRoute: DocsCustomControlsRoute,
   DocsEventsRoute: DocsEventsRoute,
   DocsFrameworksRoute: DocsFrameworksRoute,
+  DocsLiveOrPinnedRoute: DocsLiveOrPinnedRoute,
   DocsLoadingTracksRoute: DocsLoadingTracksRoute,
   DocsMethodsRoute: DocsMethodsRoute,
   DocsQuickStartRoute: DocsQuickStartRoute,
+  DocsRestApiRoute: DocsRestApiRoute,
   DocsScenesRoute: DocsScenesRoute,
   DocsSnapshotsRoute: DocsSnapshotsRoute,
   DocsTransparentRoute: DocsTransparentRoute,

@@ -1,0 +1,103 @@
+.backend-flow,
+.revision-lines > div {
+  display: grid;
+  align-items: center;
+  text-align: center;
+  color: var(--td-text-muted);
+  font-size: 14px;
+  margin: 26px 0;
+}
+.backend-flow {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  background: linear-gradient(var(--td-link), var(--td-link)) center/100% 2px
+    no-repeat;
+}
+.backend-flow > div {
+  padding: 20px 4px;
+  background: var(--td-surface);
+  border: 1px solid var(--td-border);
+  border-radius: 12px;
+}
+.backend-flow > div:nth-child(2) {
+  border-color: var(--td-link);
+}
+.backend-flow strong,
+.revision-lines strong {
+  display: block;
+  color: var(--td-text);
+  font-size: 16px;
+}
+.backend-code [role="group"] {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.revision-lines > div {
+  grid-template-columns: 26% repeat(4, 1fr);
+  border-top: 1px solid var(--td-border);
+  padding-top: 16px;
+}
+.revision-lines > div > div {
+  text-align: left;
+}
+.revision-lines span {
+  position: relative;
+  padding-top: 18px;
+}
+.revision-lines span:before,
+.revision-lines span:after {
+  content: "";
+  position: absolute;
+  background: var(--td-link);
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+}
+.revision-lines span:first-of-type:before {
+  left: 50%;
+  width: 50%;
+}
+.revision-lines span:last-child:before {
+  width: 50%;
+}
+.revision-lines span:after {
+  top: 1px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.revision-lines .held:after {
+  display: none;
+}
+.rest-example > code {
+  overflow-wrap: anywhere;
+}
+.rest-example b {
+  color: var(--td-success);
+  margin-right: 8px;
+}
+@media (max-width: 600px) {
+  .backend-flow {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    background-size: 2px 100%;
+  }
+  .backend-flow > div {
+    padding: 9px;
+  }
+  .revision-lines > div {
+    font-size: 12px;
+  }
+}
+
+.backend-routes th:first-child {
+  width: 58%;
+}
+.backend-routes b {
+  color: var(--td-success);
+}
+.backend-code {
+  margin-block: 18px;
+}

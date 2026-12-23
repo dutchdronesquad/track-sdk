@@ -64,6 +64,29 @@ try {
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  const privileged = [];
+  await page.route("https://trackdraw.app/api/**", (route) => {
+    privileged.push(route.request().method());
+    return route.abort();
+  });
+  for (const guide of ["backend", "live-or-pinned", "rest-api"]) {
+    await page.goto(base + "/docs/" + guide);
+    const examples = page.locator(".backend-code");
+    assert.ok(await examples.count());
+    for (const example of await examples.all()) {
+      const option = example
+        .locator('button:enabled[aria-pressed="false"]')
+        .first();
+      const before = await example.locator("code").innerText();
+      await option.press("Enter");
+      assert.notEqual(await example.locator("code").innerText(), before);
+    }
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      390
+    );
+  }
+  assert.deepEqual(privileged, []);
   assert.equal((await page.goto(base + "/missing/page")).status(), 404);
   await page
     .getByRole("heading", { name: "This page has moved or never existed" })

@@ -2,6 +2,8 @@
 
 Use the server entry in a backend with Fetch, AbortController and Web Streams. The browser only needs the viewer. Install matching versions of `@trackdraw/schema` and `@trackdraw/viewer`. These entry points follow the development branch.
 
+The developer site covers [backend setup](https://viewer.trackdraw.app/docs/backend), [live and pinned publishing](https://viewer.trackdraw.app/docs/live-or-pinned) and [REST requests](https://viewer.trackdraw.app/docs/rest-api). See the [Laravel service](../examples/TrackDraw.php) and [TypeScript preview](../examples/backend.ts) for revision checks around the snapshot read.
+
 ## Choose a project
 
 Create a key with track read permission. Keep the key and team selection in trusted server configuration. Check CMS permissions before listing, previewing, saving or serving tracks. A TrackDraw key can cover more projects than a particular CMS editor may access.
