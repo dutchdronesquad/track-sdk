@@ -1,4 +1,8 @@
 const paths = {
+  reset: <path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" />,
+  share: (
+    <path d="M9 15l6-6M10 6l2-2a4.2 4.2 0 0 1 6 6l-2 2M14 18l-2 2a4.2 4.2 0 0 1-6-6l2-2" />
+  ),
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

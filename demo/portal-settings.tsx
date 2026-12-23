@@ -57,6 +57,7 @@ export function Settings({
   options: PresentationOptions;
   change: (patch: PresentationOptions) => void;
 }) {
+  const transparent = options.presentation === "transparent";
   const flight = options.flyThrough;
   const [open, toggle] = useState(false);
   const narrow = useNarrow();
@@ -65,7 +66,7 @@ export function Settings({
       <label>
         Start view
         <select
-          value={options.initialView ?? "2d"}
+          value={options.initialView ?? (transparent ? "3d" : "2d")}
           onChange={(e) =>
             change({ initialView: e.target.value === "3d" ? "3d" : "2d" })
           }
@@ -77,6 +78,7 @@ export function Settings({
       <label>
         3D scene
         <select
+          disabled={transparent}
           value={options.scene3D ?? "auto"}
           onChange={(e) =>
             change({ scene3D: viewerScenes.find((s) => s === e.target.value) })
@@ -117,6 +119,7 @@ export function Settings({
           {(
             [
               ["showViewControls", "View switch"],
+              ["show3DAxes", "3D axes"],
               ["showCameraControls", "Camera buttons"],
               ["showScenePicker", "Scene picker"],
               ["showRaceLineCurtain", "Race line curtain"],
@@ -128,30 +131,41 @@ export function Settings({
               {label}
               <input
                 type="checkbox"
+                disabled={
+                  transparent &&
+                  (field === "showCameraControls" ||
+                    field === "showScenePicker")
+                }
                 checked={
                   options[field] ??
-                  (field === "showViewControls" ||
-                    field === "showRaceLineCurtain")
+                  (!transparent &&
+                    (field === "showViewControls" ||
+                      field === "showRaceLineCurtain" ||
+                      field === "show3DAxes"))
                 }
                 onChange={(e) => change({ [field]: e.target.checked })}
               />
             </label>
           ))}
           <h3>Fly-through</h3>
-          <label>
-            Enable flight
-            <input
-              type="checkbox"
-              checked={!!flight}
-              onChange={(e) =>
-                change({
-                  flyThrough: e.target.checked
-                    ? startingOptions.flyThrough
-                    : undefined,
-                })
-              }
-            />
-          </label>
+          {transparent ? (
+            <p>Choose a framed preset for scenes, camera buttons and flight.</p>
+          ) : (
+            <label>
+              Enable flight
+              <input
+                type="checkbox"
+                checked={!!flight}
+                onChange={(e) =>
+                  change({
+                    flyThrough: e.target.checked
+                      ? startingOptions.flyThrough
+                      : undefined,
+                  })
+                }
+              />
+            </label>
+          )}
           {flight && (
             <>
               {(
