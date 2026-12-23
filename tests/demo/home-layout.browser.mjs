@@ -31,6 +31,13 @@ export async function checkHomeLayout(page) {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width
     );
+    // The smaller footer artwork from #116 supersedes the original mockups.
+    assert.equal(
+      await page
+        .locator(".portal-footer.trail")
+        .evaluate((el) => getComputedStyle(el, "::after").height),
+      phone ? "150px" : "250px"
+    );
     const bounds = async (selector, expected) => {
       const box = await page.locator(selector).boundingBox();
       assert.ok(box, selector);

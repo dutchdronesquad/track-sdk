@@ -21,6 +21,9 @@
 }
 .portal {
   min-height: 100vh;
+}
+.portal-nav,
+.portal-home main {
   -webkit-font-smoothing: antialiased;
 }
 .portal-width {
@@ -81,9 +84,14 @@
 .portal-brand {
   display: block;
   background: var(--td-logo) left center/contain no-repeat;
+  width: 200px;
+  height: 24px;
+  flex-shrink: 0;
+}
+:where(.portal-nav) .portal-brand {
+  width: auto;
   aspect-ratio: 1822/200;
   height: 22px;
-  flex-shrink: 0;
 }
 .portal-nav nav {
   margin-left: 12px;
@@ -221,6 +229,7 @@
     justify-content: space-between;
   }
   .portal-brand {
+    width: 182px;
     height: 20px;
   }
   .menu-toggle {
