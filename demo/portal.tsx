@@ -1,3 +1,4 @@
+import { Backend, LivePinned, RestApi } from "./backend-guides";
 import { CustomControls, Methods, Events } from "./control-guides";
 import {
   Configuration,
@@ -71,47 +72,6 @@ function QuickStart() {
     </section>
   );
 }
-function Backend() {
-  return (
-    <section>
-      <Heading page="backend" index={0} />
-      <p>
-        Use the same <a href="/docs/events#events">SDK preview build</a> and the
-        server entry in an authenticated backend. Select a project after
-        checking CMS permissions. The API key and team selection stay on the
-        server.
-      </p>
-
-      <Code
-        value={
-          'import { createTrackDrawClient, resolvePresentation } from "@trackdraw/viewer/server";\nimport { parsePresentation } from "@trackdraw/schema/presentation";\n\nconst client = createTrackDrawClient({\n  apiKey: process.env.TRACKDRAW_API_KEY,\n  teamId: process.env.TRACKDRAW_TEAM_ID,\n});\nconst page = await client.projects.list({ limit: 25 });\nconst record = parsePresentation(savedEvent.presentation);\nconst options = await resolvePresentation(record, {\n  project: client.projects.viewerSnapshot,\n  snapshot: id => eventStorage.loadSnapshot(id),\n});'
-        }
-      />
-      <Heading page="backend" index={1} />
-      <p>
-        Return only the resolved options for an authorized event. Pin the
-        approved snapshot in event storage to keep it unchanged. A live link can
-        expose unpublished changes.
-      </p>
-      <Code
-        value={
-          '// Return the resolved options from the authorized event route.\nreturn Response.json(options, { headers: { "Cache-Control": "no-store" } });'
-        }
-      />
-      <Heading page="backend" index={2} />
-      <p>
-        Use the <a href="/docs/quick-start#mount">Quick start import</a> and
-        replace the sample with your event endpoint.
-      </p>
-      <Code
-        value={
-          '// Frontend with the Quick start mountTrack import\nconst response = await fetch("/events/final/viewer");\nif (!response.ok) throw new Error("Track unavailable");\nconst viewer = await mountTrack("#track", await response.json());'
-        }
-      />
-      <a href="/cms">Compare both policies →</a>
-    </section>
-  );
-}
 function Snapshots() {
   return (
     <section>
@@ -128,7 +88,7 @@ function Snapshots() {
         Save a new file under a unique URL and update the page that should use
         it. Leave existing files in place for historical results. To follow
         edits automatically, use a{" "}
-        <a href="/docs/backend#publish">live project on the server</a>.
+        <a href="/docs/live-or-pinned">live project on the server</a>.
       </p>
     </section>
   );
@@ -227,7 +187,7 @@ function Overview() {
             "API keys, projects and publishing",
           ],
           [
-            "/docs/backend#publish",
+            "/docs/live-or-pinned",
             "Publish a track",
             "Live projects and pinned snapshots",
           ],
@@ -272,6 +232,8 @@ const articles = {
   methods: Methods,
   events: Events,
   backend: Backend,
+  "live-or-pinned": LivePinned,
+  "rest-api": RestApi,
   snapshots: Snapshots,
   troubleshooting: Troubleshooting,
 };

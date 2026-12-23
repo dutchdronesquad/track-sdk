@@ -236,25 +236,74 @@ export const guides = {
     group: "Backend",
     title: "Connect your backend",
     description:
-      "Connect an authenticated Backend to a public Frontend with the SDK preview.",
+      "Let organisers choose a track in your CMS and publish an approved copy to the event page.",
     sections: [
       [
         "backend",
-        "Backend integration",
-        "Resolve a saved presentation on the server.",
-        "createTrackDrawClient parsePresentation resolvePresentation apiKey CMS projects.list viewerSnapshot",
+        "Store the key",
+        "Restrict access to selected projects.",
+        "tracks:read team_id apiKey",
+      ],
+      [
+        "projects",
+        "List projects",
+        "Build a paginated project picker.",
+        "createTrackDrawClient projects.list cursor Laravel",
       ],
       [
         "publish",
-        "Live or pinned",
-        "Choose when visitors see project changes.",
-        "publishing snapshot",
+        "Publish a copy",
+        "Review and pin the selected revision.",
+        "viewerSnapshot CMS",
       ],
       [
         "frontend",
-        "Frontend",
-        "Mount the authorized options on your event page.",
-        "fetch mountTrack integrations",
+        "Serve the frontend",
+        "Authorise the event before mounting the viewer.",
+        "mountTrack fetch",
+      ],
+      ["failures", "When a request fails", "Keep the last approved copy."],
+    ],
+  },
+  "live-or-pinned": {
+    group: "Backend",
+    title: "Live or pinned",
+    description:
+      "Choose when an edit in Studio reaches visitors. For public event pages, publish a pinned copy.",
+    sections: [
+      [
+        "compare",
+        "When edits appear",
+        "Compare a live link with a published snapshot.",
+      ],
+      [
+        "pin",
+        "Publish a pinned copy",
+        "Validate a presentation and store its snapshot privately.",
+        "parsePresentation resolvePresentation",
+      ],
+      [
+        "refresh",
+        "Check for changes",
+        "Review new revisions and handle access loss.",
+      ],
+    ],
+  },
+  "rest-api": {
+    group: "Backend",
+    title: "REST API",
+    description:
+      "Four read requests for a server integration. Each response uses fictional data from the race event.",
+    sections: [
+      ["identity", "Check the key", "GET /me"],
+      ["list", "List projects", "GET /projects"],
+      ["details", "Project details", "GET /projects/{id}"],
+      ["snapshot", "Viewer snapshot", "GET /projects/{id}/viewer-snapshot"],
+      [
+        "errors",
+        "Errors",
+        "Handle problem details and rate limits.",
+        "Retry-After 429",
       ],
     ],
   },
