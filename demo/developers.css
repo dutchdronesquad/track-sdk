@@ -191,9 +191,13 @@
   background: var(--td-race-line);
 }
 .portal-footer.trail:after {
-  mask-image: linear-gradient(transparent, black 46%);
-  height: min(35vw, 550px);
-  background: var(--td-foot) center bottom/cover no-repeat;
+  mask:
+    linear-gradient(transparent, black 26%) intersect,
+    linear-gradient(90deg, transparent, black 14% 86%, transparent);
+  max-width: 1560px;
+  aspect-ratio: 144 / 25;
+  margin-inline: auto;
+  background: var(--td-foot) 38% bottom/cover no-repeat;
 }
 
 @media (max-width: 900px) {
@@ -222,6 +226,7 @@
     grid-column: 1/-1;
   }
   .portal-footer.trail:after {
-    height: 85vw;
+    aspect-ratio: auto;
+    height: 150px;
   }
 }
