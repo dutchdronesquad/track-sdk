@@ -34,6 +34,7 @@ import { Route as DocsScenesRouteImport } from './routes/docs_.scenes'
 import { Route as DocsSnapshotsRouteImport } from './routes/docs_.snapshots'
 import { Route as DocsTransparentRouteImport } from './routes/docs_.transparent'
 import { Route as DocsTroubleshootingRouteImport } from './routes/docs_.troubleshooting'
+import { Route as DocsVersionsRouteImport } from './routes/docs_.versions'
 import { Route as IntegrationsRaceEventRouteImport } from './routes/integrations_.race-event'
 
 const IndexRoute = IndexRouteImport.update({
@@ -161,6 +162,11 @@ const DocsTroubleshootingRoute = DocsTroubleshootingRouteImport.update({
   path: '/docs/troubleshooting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocsVersionsRoute = DocsVersionsRouteImport.update({
+  id: '/docs_/versions',
+  path: '/docs/versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IntegrationsRaceEventRoute = IntegrationsRaceEventRouteImport.update({
   id: '/integrations_/race-event',
   path: '/integrations/race-event',
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/docs/snapshots': typeof DocsSnapshotsRoute
   '/docs/transparent': typeof DocsTransparentRoute
   '/docs/troubleshooting': typeof DocsTroubleshootingRoute
+  '/docs/versions': typeof DocsVersionsRoute
   '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRoutesByTo {
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/docs/snapshots': typeof DocsSnapshotsRoute
   '/docs/transparent': typeof DocsTransparentRoute
   '/docs/troubleshooting': typeof DocsTroubleshootingRoute
+  '/docs/versions': typeof DocsVersionsRoute
   '/integrations/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRoutesById {
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/docs_/snapshots': typeof DocsSnapshotsRoute
   '/docs_/transparent': typeof DocsTransparentRoute
   '/docs_/troubleshooting': typeof DocsTroubleshootingRoute
+  '/docs_/versions': typeof DocsVersionsRoute
   '/integrations_/race-event': typeof IntegrationsRaceEventRoute
 }
 export interface FileRouteTypes {
@@ -280,6 +289,7 @@ export interface FileRouteTypes {
     | '/docs/snapshots'
     | '/docs/transparent'
     | '/docs/troubleshooting'
+    | '/docs/versions'
     | '/integrations/race-event'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/docs/snapshots'
     | '/docs/transparent'
     | '/docs/troubleshooting'
+    | '/docs/versions'
     | '/integrations/race-event'
   id:
     | '__root__'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/docs_/snapshots'
     | '/docs_/transparent'
     | '/docs_/troubleshooting'
+    | '/docs_/versions'
     | '/integrations_/race-event'
   fileRoutesById: FileRoutesById
 }
@@ -365,6 +377,7 @@ export interface RootRouteChildren {
   DocsSnapshotsRoute: typeof DocsSnapshotsRoute
   DocsTransparentRoute: typeof DocsTransparentRoute
   DocsTroubleshootingRoute: typeof DocsTroubleshootingRoute
+  DocsVersionsRoute: typeof DocsVersionsRoute
   IntegrationsRaceEventRoute: typeof IntegrationsRaceEventRoute
 }
 
@@ -545,6 +558,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsTroubleshootingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/docs_/versions': {
+      id: '/docs_/versions'
+      path: '/docs/versions'
+      fullPath: '/docs/versions'
+      preLoaderRoute: typeof DocsVersionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/integrations_/race-event': {
       id: '/integrations_/race-event'
       path: '/integrations/race-event'
@@ -581,6 +601,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsSnapshotsRoute: DocsSnapshotsRoute,
   DocsTransparentRoute: DocsTransparentRoute,
   DocsTroubleshootingRoute: DocsTroubleshootingRoute,
+  DocsVersionsRoute: DocsVersionsRoute,
   IntegrationsRaceEventRoute: IntegrationsRaceEventRoute,
 }
 export const routeTree = rootRouteImport

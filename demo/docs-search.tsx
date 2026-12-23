@@ -15,9 +15,11 @@ const OpenSearch = createContext(() => {});
 export function SearchButton({
   onOpen,
   header,
+  missing,
 }: {
   onOpen?: () => void;
   header?: boolean;
+  missing?: boolean;
 }) {
   const open = useContext(OpenSearch);
   return (
@@ -30,10 +32,33 @@ export function SearchButton({
         open();
       }}
     >
-      {header ? <HeaderIcon name="search" size={16} /> : <Search size={16} />}
-      <span>Search</span>
-      <kbd>/</kbd>
+      {header || missing ? (
+        <HeaderIcon name="search" size={missing ? 19 : 16} />
+      ) : (
+        <Search size={16} />
+      )}
+      {missing ? (
+        <span>Search docs and SDK names</span>
+      ) : (
+        <>
+          <span>Search</span>
+          <kbd>/</kbd>
+        </>
+      )}
     </button>
+  );
+}
+function settingTitle(title: string, query: string) {
+  const key = query.trim().toLowerCase();
+  const start = title.toLowerCase().indexOf(key);
+  if (!key || start < 0) return title;
+  const end = start + key.length;
+  return (
+    <>
+      {title.slice(0, start)}
+      <mark>{title.slice(start, end)}</mark>
+      {title.slice(end)}
+    </>
   );
 }
 export function SearchProvider({ children }: { children: ReactNode }) {
@@ -92,7 +117,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           >
             <Dialog.Title className="visually-hidden">Search docs</Dialog.Title>
             <div>
-              <Search size={19} />
+              <HeaderIcon name="search" size={20} />
               <input
                 aria-label="Search docs"
                 role="combobox"
@@ -144,8 +169,14 @@ export function SearchProvider({ children }: { children: ReactNode }) {
                   onClick={() => setOpen(false)}
                 >
                   <span>
-                    <strong>{r.title}</strong>
-                    {r.description}
+                    <strong>
+                      {r.source === "Setting" ? (
+                        <code>{settingTitle(r.title, query)}</code>
+                      ) : (
+                        r.title
+                      )}
+                    </strong>
+                    <span>{r.description}</span>
                   </span>
                   <small>{r.source}</small>
                 </a>
@@ -155,7 +186,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
               <p>No results. Try a setting or method name.</p>
             )}
             <div>
-              <span>Arrow keys to choose　 Enter to open</span>
+              <span>Arrow keys to choose</span>
+              <span>Enter to open</span>
               <span role="status">
                 {results.length} result{results.length === 1 ? "" : "s"}
               </span>

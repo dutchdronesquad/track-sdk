@@ -25,8 +25,7 @@
   font: 12px var(--td-font-code);
   margin-left: auto;
 }
-.portal-menu button.docs-search,
-.guide-missing button.docs-search {
+.portal-menu button.docs-search {
   width: 100%;
   margin-top: 24px;
   min-height: 50px;
@@ -36,91 +35,176 @@
   position: fixed;
   z-index: 2000;
 }
+
 .search-overlay {
   inset: 0;
-  background: #0f121670;
+  background: light-dark(rgba(15, 20, 28, 0.45), rgba(0, 0, 0, 0.6));
 }
 .search-panel {
-  top: min(12vh, 110px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(680px, 100% - 28px);
+  top: min(14vh, 110px);
+  left: max(14px, 50% - 340px);
+  width: min(682px, 100% - 28px);
   display: flex;
   flex-direction: column;
   max-height: 80dvh;
   background: var(--td-surface);
   color: var(--td-text);
   border-radius: 16px;
-  box-shadow: 0 16px 70px #0004;
+  border: 1px solid var(--td-border-strong);
+  box-shadow: 0 24px 70px rgba(5, 10, 18, 0.35);
   overflow: hidden;
-  font: 15px/1.5 var(--td-font);
+  font: 16px/1.5 var(--td-font);
+  -webkit-font-smoothing: antialiased;
 }
-.search-panel > div:not([role]),
-.search-panel a {
+.search-panel > div:not([role]) {
   display: flex;
   align-items: center;
-  gap: 16px;
-  justify-content: space-between;
-  padding: 15px 22px;
+  color: var(--td-text-muted);
+  flex: none;
 }
 .search-panel > div:first-of-type {
+  gap: 14px;
+  height: 67px;
+  padding: 0 22px;
   border-bottom: 1px solid var(--td-border);
 }
 .search-panel > div:last-child {
+  gap: 22px;
+  padding: 14px 22px;
   border-top: 1px solid var(--td-border);
   font-size: 14px;
-  color: var(--td-text-muted);
+}
+.search-panel [role="status"] {
+  margin-left: auto;
 }
 .search-panel input,
 .search-panel button {
-  border: none;
-  background: none;
+  border: 0;
+  background: transparent;
   color: inherit;
-  padding: 5px 0;
 }
 .search-panel input {
-  min-width: 0;
   flex: 1;
-  font-size: 19px;
+  min-width: 0;
+  font: 500 19px var(--td-font);
+  color: var(--td-text);
   outline: none;
+  padding: 1px 2px;
 }
-.search-panel input:focus-visible {
-  caret-color: var(--td-link);
-  box-shadow: 0 2px var(--td-link);
+.search-panel > div:first-of-type svg {
+  color: var(--td-text);
 }
 .search-panel button {
-  min-width: 38px;
+  padding: 0;
+  font: 13px/1.5 var(--td-font-code);
 }
 .search-panel [role="listbox"] {
   overflow: auto;
-  overscroll-behavior: contain;
+  padding: 8px 0;
 }
 .search-panel a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 20px;
+  align-items: center;
+  padding: 14px 22px;
   color: var(--td-text-muted);
   text-decoration: none;
 }
-.search-panel [aria-selected="true"] {
+.search-panel a[aria-selected="true"] {
   background: var(--td-fill);
 }
 .search-panel strong {
   display: block;
   color: var(--td-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.search-panel code {
+  font-family: var(--td-font-code);
   font-size: 16px;
+}
+.search-panel mark {
+  background: transparent;
+  color: var(--td-link);
+  text-decoration: underline;
+}
+.search-panel a span span {
+  font-size: 15px;
+}
+.search-panel small {
+  font-size: 14px;
+  text-align: right;
 }
 .search-panel p {
   padding: 10px 22px;
 }
-.guide,
 .guide-missing {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  gap: 80px;
+  padding-block: 120px 40px;
+  -webkit-font-smoothing: antialiased;
+}
+.portal .guide-missing h1 {
+  font-size: 46px;
+  font-weight: 640;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  font-stretch: 112%;
+}
+.guide-missing p {
+  font-size: 18px;
+  line-height: 1.55;
+  margin: 18px 0 28px;
+}
+.guide-missing button.docs-search {
+  width: 100%;
+  height: 54px;
+  padding: 0 14px;
+  gap: 12px;
+  border-radius: 9px;
+  border-color: var(--td-border-strong);
+  font-size: 16px;
+}
+.guide-missing button span {
+  color: var(--td-text);
+}
+.guide-missing nav {
+  padding-top: 6px;
+}
+.guide-missing nav a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--td-border);
+  text-decoration: none;
+  color: var(--td-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+.guide-missing nav span {
+  font-size: 16px;
+  font-weight: 440;
+  color: var(--td-text-muted);
+  text-align: right;
+}
+.guide-missing nav a:hover {
+  color: var(--td-link);
+}
+@media (max-width: 1179px) {
+  .guide-missing {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+}
+.guide {
   display: grid;
   grid-template-columns: 212px minmax(0, 1fr);
   gap: 60px;
   align-items: start;
-}
-.guide-missing {
-  grid-template-columns: 1fr 1fr;
-  padding-block: 110px;
-  gap: 10%;
 }
 .guide {
   -webkit-font-smoothing: antialiased;
@@ -195,15 +279,6 @@
   font-size: 42px;
   line-height: 1.06;
   font-weight: 640;
-}
-.guide-missing h1 {
-  font-size: clamp(34px, 4vw, 44px);
-  line-height: 1.16;
-  margin-top: 8px;
-}
-.guide-missing p {
-  font-size: 18px;
-  margin: 10px 0 32px;
 }
 .guide h2 {
   margin: 38px 0 14px;
@@ -549,6 +624,9 @@
   }
   .guide aside nav {
     padding: 6px 8px;
+  }
+  .portal .guide-missing h1 {
+    font-size: 34px;
   }
   .guide-missing > div {
     padding-block: 46px;

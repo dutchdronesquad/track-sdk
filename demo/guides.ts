@@ -372,25 +372,76 @@ export const guides = {
   troubleshooting: {
     group: "Help",
     title: "Troubleshooting",
-    description: "Find out why a track is blank or a control is unavailable.",
+    description:
+      "Pick the symptom. Every answer starts with something you can check.",
     sections: [
       [
         "blank",
-        "Blank viewer",
-        "Check the container and the snapshot response.",
-        "missing track height 404",
+        "The page stays empty",
+        "Check the container and the browser console.",
+        "blank height missing viewer",
       ],
       [
         "controls",
-        "Disabled controls",
-        "Check the view and SDK version.",
-        "flight camera",
+        "Buttons look broken",
+        "Check the viewer stylesheet and package versions.",
+        "disabled controls css",
       ],
       [
-        "versions",
-        "Versions",
-        "Choose between npm and the SDK preview.",
-        "release",
+        "loading",
+        "The track does not load",
+        "Check the response and the snapshot format.",
+        "404 fetch",
+      ],
+      ["2d", "Only 2D is shown", "Check the view and WebGL support."],
+      [
+        "flight",
+        "The flight does not start",
+        "The play button is missing, or flight.play() returns false. Check these in order.",
+        "flyThrough flightAvailable",
+      ],
+      [
+        "fit",
+        "The course does not fit in view",
+        "Check the opening camera and the size of the viewer.",
+      ],
+      [
+        "artwork",
+        "Obstacles have no artwork",
+        "Check the image requests and archive assets.",
+        "textures",
+      ],
+      [
+        "react",
+        "Two viewers appear in React",
+        "Check the effect cleanup.",
+        "destroy StrictMode",
+      ],
+      [
+        "scroll",
+        "The page will not scroll over the viewer",
+        "Check which element receives wheel and touch input.",
+      ],
+    ],
+  },
+  versions: {
+    group: "Help",
+    title: "Versions",
+    description:
+      "What you get from npm, what is only in the preview build, and what will still change.",
+    sections: [
+      ["features", "What is where", "Compare SDK features by version."],
+      [
+        "install",
+        "Install the release",
+        "Use the same version of both packages.",
+      ],
+      ["preview", "Preview build", "Build from the main branch for testing."],
+      [
+        "planned",
+        "Planned",
+        "Check upcoming changes to preview names.",
+        "migration",
       ],
     ],
   },
@@ -413,7 +464,14 @@ export function guideHead(page: Guide) {
     ],
   };
 }
-const entries = pages.flatMap((page) => {
+type SearchEntry = {
+  title: string;
+  description: string;
+  source: string;
+  href: string;
+  aliases: string;
+};
+const entries = pages.flatMap<SearchEntry>((page) => {
   const { title, description, sections } = guides[page];
   const href = guideUrl(page);
   return [
@@ -435,9 +493,12 @@ const entries = pages.flatMap((page) => {
       ? settings.flatMap(({ items }) =>
           items.map(([name, , , description]) => ({
             title: name,
-            description,
+            description:
+              name === "showRaceLineCurtain"
+                ? "The translucent sheet between the Race Line and the floor."
+                : description,
             href: href + "#" + settingId(name),
-            source: title,
+            source: "Setting",
             aliases: name === "showRaceLineCurtain" ? "height curtain" : "",
           }))
         )
@@ -451,6 +512,23 @@ const entries = pages.flatMap((page) => {
     })),
   ];
 });
+entries.push(
+  {
+    title: "Hide the curtain in a scene",
+    description:
+      "The same track in Grid and Sportpaleis, with and without curtain.",
+    source: "Guide",
+    href: "/docs/configuration#hide-curtain",
+    aliases: "",
+  },
+  {
+    title: "Blog article",
+    description: "A calm track without the height curtain.",
+    source: "Example",
+    href: "/develop?recipe=embed",
+    aliases: "",
+  }
+);
 const normalize = (value: string) =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
 export function searchGuides(query: string) {

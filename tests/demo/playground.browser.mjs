@@ -102,8 +102,49 @@ try {
     .getByRole("heading", { name: "This page has moved or never existed" })
     .waitFor();
   assert.equal(page.url(), base + "/missing/page");
-  await page.locator('.guide-missing a[href="/docs"]').click();
-  await page.waitForURL(base + "/docs");
+  assert.deepEqual(
+    await page
+      .locator(".guide-missing nav a")
+      .evaluateAll((links) => links.map((a) => a.pathname)),
+    [
+      "/docs/quick-start",
+      "/playground",
+      "/docs/configuration",
+      "/docs/troubleshooting",
+    ]
+  );
+  await page.locator(".guide-missing .docs-search").click();
+  const search = page.getByRole("combobox", { name: "Search docs" });
+  await search.fill("curtain");
+  assert.deepEqual(
+    await page.locator("#guide-results small").allTextContents(),
+    ["Setting", "Guide", "Example"]
+  );
+  assert.equal(
+    await page.locator("#guide-results mark").innerText(),
+    "Curtain"
+  );
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await page.waitForURL(base + "/docs/configuration#hide-curtain");
+  await page.locator("#hide-curtain").waitFor();
+  await page.goto(base + "/docs/troubleshooting#blank");
+  await page.locator("#blank[aria-current]").waitFor();
+  await page.locator("#controls").click();
+  await page.locator("#controls[aria-current]").waitFor();
+  assert.match(
+    await page.locator(".symptoms section").innerText(),
+    /stylesheet/
+  );
+  await page.goto(base + "/docs/troubleshooting#versions");
+  await page.waitForURL(base + "/docs/versions");
+  await page.locator("#features").waitFor();
+  assert.equal(await page.locator("#features [role=row]").count(), 7);
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390
+  );
+  await page.goto(base + "/docs");
   await page.waitForLoadState("networkidle");
   await checkDocsLayout(page, base);
   await click("Docs Overview");
