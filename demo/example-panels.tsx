@@ -4,12 +4,15 @@ import { CopyButton } from "./portal-viewer";
 import "./example-panels.css";
 
 function highlight(code: string) {
-  if (code.startsWith("npm "))
-    return (
-      <>
-        <span style={{ color: "#c0a6ff" }}>npm</span>
-        {code.slice(3)}
-      </>
+  if (code.startsWith("npm ") || code.startsWith("git clone "))
+    return code.split(/^(npm|cd)\b/gm).map((token, i) =>
+      i % 2 === 0 ? (
+        token
+      ) : (
+        <span key={i} style={{ color: "#c0a6ff" }}>
+          {token}
+        </span>
+      )
     );
   return code
     .split(

@@ -213,20 +213,26 @@ export function MissingPage() {
     <Portal page="/404">
       <main className="portal-width guide-missing">
         <div>
-          <strong>404 · Page not found</strong>
           <h1>This page has moved or never existed</h1>
-          <p>Search the docs or start again from one of these pages.</p>
-          <SearchButton />
+          <p>
+            Old links from the previous site still work. For anything else,
+            search or pick a place to start.
+          </p>
+          <SearchButton missing />
         </div>
-        <nav aria-label="Suggested pages">
+        <nav aria-label="Places to start">
           {[
-            ["/", "Home", "TrackDraw Developers"],
-            links[3],
-            ["/docs/quick-start", "Quick start", "Show a track in four steps"],
-            ...links.slice(0, 3),
+            ["/docs/quick-start", "Quick start", "Your first track"],
+            ["/playground", "Playground", "Configure and copy the code"],
+            ["/docs/configuration", "Configuration", "Every setting"],
+            [
+              "/docs/troubleshooting",
+              "Troubleshooting",
+              "Start from what you see",
+            ],
           ].map(([href, title, hint]) => (
-            <a className="task-link" key={href} href={href}>
-              <strong>{title}</strong>
+            <a key={href} href={href}>
+              {title}
               <span>{hint}</span>
             </a>
           ))}

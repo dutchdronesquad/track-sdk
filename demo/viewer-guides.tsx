@@ -131,7 +131,7 @@ export function Configuration() {
             </section>
           ))}
         </div>
-        <div className="settings-example">
+        <div className="settings-example" id="hide-curtain">
           <h2>Try it</h2>
           <p>
             Use the <a href="/docs/quick-start#snapshot">Quick start files</a>.

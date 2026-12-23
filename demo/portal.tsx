@@ -1,3 +1,4 @@
+import { Troubleshooting, Versions } from "./help-guides";
 import sampleTrack from "./assets/portal/qs-light.webp";
 import { Snapshots, Archives } from "./data-guides";
 import { Backend, LivePinned, RestApi } from "./backend-guides";
@@ -89,31 +90,6 @@ function QuickStart() {
         <a href="/docs/loading-tracks">Fetch tracks from your server</a>
       </div>
     </div>
-  );
-}
-function Troubleshooting() {
-  return (
-    <section>
-      <Heading page="troubleshooting" index={0} />
-      <p>
-        Give the container a height before mounting. Open the snapshot URL in
-        your browser and check that it returns JSON. If the file loads but the
-        controls look wrong, check the{" "}
-        <a href="/docs/quick-start#mount">stylesheet import</a>.
-      </p>
-      <Heading page="troubleshooting" index={1} />
-      <p>
-        Switch to 3D and wait for the camera. Check{" "}
-        <a href="/docs/events#state">getState()</a> for flight availability
-        before starting playback.
-      </p>
-      <Heading page="troubleshooting" index={2} />
-      <p>
-        The <a href="/docs/quick-start">Quick start</a> uses npm version 1.3.0
-        of the viewer. For commands, events and server integrations, follow the{" "}
-        <a href="/docs/events#events">SDK preview setup</a>.
-      </p>
-    </section>
   );
 }
 const legacy: Record<string, Guide> = {
@@ -217,11 +193,7 @@ function Overview() {
           ["/docs/configuration", "Configuration", "Every setting and default"],
           ["/docs/methods", "Methods", "mountTrack() to destroy()"],
           ["/docs/events", "Events and state", "on() and getState()"],
-          [
-            "/docs/troubleshooting#versions",
-            "Versions",
-            "npm, preview and planned",
-          ],
+          ["/docs/versions", "Versions", "npm, preview and planned"],
         ].map(([href, title, hint]) => (
           <div key={href}>
             <a href={href}>{title}</a>
@@ -249,6 +221,7 @@ const articles = {
   snapshots: Snapshots,
   archives: Archives,
   troubleshooting: Troubleshooting,
+  versions: Versions,
 };
 export function Docs({ page }: { page: Guide }) {
   const [expanded, setExpanded] = useState(false);
@@ -270,7 +243,8 @@ export function Docs({ page }: { page: Guide }) {
             onClick={() => setExpanded(!expanded)}
           >
             <span>
-              <span>Docs</span>&nbsp; <strong>{title}</strong>
+              <span>{guides[page].group === "Help" ? "Help" : "Docs"}</span>
+              &nbsp; <strong>{title}</strong>
             </span>
             <ChevronDown size={18} aria-hidden />
           </button>
@@ -292,7 +266,6 @@ export function Docs({ page }: { page: Guide }) {
                 </div>
               );
             })}
-            <a href="/docs/troubleshooting#versions">Versions</a>
           </nav>
         </aside>
         <article
@@ -301,10 +274,18 @@ export function Docs({ page }: { page: Guide }) {
               ? "overview"
               : page === "configuration"
                 ? "lab-docs settings-page"
-                : "lab-docs"
+                : guides[page].group === "Help"
+                  ? "help-guide"
+                  : "lab-docs"
           }
         >
-          <h1>{page === "overview" ? "Docs" : title}</h1>
+          <h1>
+            {page === "overview"
+              ? "Docs"
+              : page === "troubleshooting"
+                ? "What do you see?"
+                : title}
+          </h1>
           <p>{description}</p>
           <Article />
         </article>
