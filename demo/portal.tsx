@@ -254,14 +254,14 @@ export function Docs({ page }: { page: Guide }) {
   const [expanded, setExpanded] = useState(false);
   const { title, description, sections } = guides[page];
   const Article = articles[page];
-  const long =
-    page !== "overview" &&
-    page !== "configuration" &&
-    page !== "quick-start" &&
-    sections.length >= 3;
+  const showContents =
+    sections.length >= 3 &&
+    !["overview", "configuration", "quick-start", "troubleshooting"].includes(
+      page
+    );
   return (
     <Portal page="/docs">
-      <main className={"portal-width guide" + (long ? " long" : "")}>
+      <main className={"portal-width guide" + (showContents ? " long" : "")}>
         <aside>
           <button
             aria-label={"Docs " + title}
@@ -308,7 +308,7 @@ export function Docs({ page }: { page: Guide }) {
           <p>{description}</p>
           <Article />
         </article>
-        {long && (
+        {showContents && (
           <nav aria-label="On this page">
             <strong>On this page</strong>
             {sections.map(([id, label]) => (
