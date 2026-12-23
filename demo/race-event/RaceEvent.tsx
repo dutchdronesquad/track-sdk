@@ -245,9 +245,13 @@ function Frontend({
     </section>
   );
 }
-export function RaceEvent() {
+export function RaceEvent({
+  initialView = "Management",
+}: {
+  initialView?: View;
+}) {
   const [race, setRace] = useState(initialRace);
-  const [view, setView] = useState<View>("Management");
+  const [view, setView] = useState<View>(initialView);
   const [round, setRound] = useState<Round>("Final");
   const [visitor, setVisitor] = useState<Round>("Qualifying");
   const entry = race.entries[round];
