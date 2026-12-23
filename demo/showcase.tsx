@@ -11,10 +11,7 @@ import {
 } from "../packages/viewer/src/lib/track/elements/catalog";
 import { scenarios } from "./scenarios";
 import { Preview } from "./preview";
-import { DemoNavigation } from "./navigation";
 import "./showcase.css";
-import logoDark from "./assets/trackdraw-logo-color-darkbg.svg";
-import logoLight from "./assets/trackdraw-logo-color-lightbg.svg";
 import { eventTracks } from "./examples";
 
 const circuit = scenarios.find((scene) => scene.id === "circuit")!.design;
@@ -118,25 +115,6 @@ export function Showcase() {
   };
   return (
     <div className="showcase">
-      <header className="showcase-nav">
-        <a href="/" className="showcase-brand">
-          <img src={logoDark} alt="TrackDraw" width={180} height={35} />
-        </a>
-        <DemoNavigation
-          label="Showcase"
-          badge={<span className="demo-badge">Demo</span>}
-          links={[
-            { href: "#track", label: "The track" },
-            { href: "#details", label: "The details" },
-            { href: "/", label: "Developers" },
-            {
-              href: "https://github.com/dutchdronesquad/track-sdk",
-              label: "GitHub ↗",
-              external: true,
-            },
-          ]}
-        />
-      </header>
       <main>
         <section className="showcase-hero" aria-labelledby="hero-title">
           <div className="hero-orbit" aria-hidden="true" />
@@ -470,13 +448,6 @@ export function Showcase() {
           </a>
         </section>
       </main>
-      <footer className="showcase-footer">
-        <a href="/" className="showcase-brand">
-          <img src={logoLight} alt="TrackDraw" width={180} height={35} />
-        </a>
-        <p>Demo for @trackdraw/viewer · Fictional events and sample tracks</p>
-        <a href="#hero-title">Back to top ↑</a>
-      </footer>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Home, Portal } from "../../portal";
+import { Home } from "../../home";
+import { Portal } from "../../portal-shell";
 import { useEffect } from "react";
 
 export const Route = createFileRoute("/")({

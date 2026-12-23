@@ -1,0 +1,209 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Menu, Moon, Sun } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "./components/ui/sheet";
+import "./navigation.css";
+import "./tokens.css";
+import "./portal.css";
+import "./developers.css";
+
+export const github = "https://github.com/dutchdronesquad/track-sdk";
+const links = [
+  ["/playground", "Playground", "Configure a viewer and copy the code"],
+  ["/cms", "Integrations", "From your backend to your visitors"],
+  ["/develop", "Examples", "Finished pages to start from"],
+  ["/docs", "Docs", "Guides, settings, controls and help"],
+];
+const groups: [string, string[][]][] = [
+  ["Build", [["/docs", "Quick start"], links[0], links[2], links[1]]],
+  [
+    "Look it up",
+    [
+      ["/playground", "Configuration"],
+      ["/explorer", "Your own controls"],
+      ["/docs#snapshot", "Snapshots"],
+      ["/showcase", "Showcase"],
+    ],
+  ],
+  [
+    "SDK",
+    [
+      [github + "/releases", "Versions"],
+      ["https://www.npmjs.com/package/@trackdraw/viewer", "npm"],
+      [github, "GitHub"],
+      [github + "/issues/new", "Report a problem"],
+    ],
+  ],
+  [
+    "TrackDraw",
+    [
+      ["https://trackdraw.app/studio", "TrackDraw Studio"],
+      ["https://dutchdronesquad.nl", "Dutch Drone Squad"],
+    ],
+  ],
+];
+function Brand() {
+  return (
+    <a
+      className="portal-brand"
+      href="/"
+      aria-label="TrackDraw Developers home"
+    />
+  );
+}
+function Theme() {
+  function toggle() {
+    const root = document.documentElement;
+    const next =
+      getComputedStyle(root).colorScheme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("trackdraw.developers.theme", next);
+    } catch {
+      /* The choice still applies while storage is blocked. */
+    }
+  }
+  return (
+    <button className="theme-toggle" onClick={toggle}>
+      <span>
+        <Moon size={18} aria-hidden />
+        <span>Dark theme</span>
+      </span>
+      <span>
+        <Sun size={18} aria-hidden />
+        <span>Light theme</span>
+      </span>
+    </button>
+  );
+}
+function Header({ page }: { page: string }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 901px)");
+    const close = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+  const nav = (mobile = false) => (
+    <nav aria-label="Developer navigation">
+      {links.map(([href, title, hint]) => (
+        <a
+          key={href}
+          href={href}
+          aria-current={
+            (page === "/explorer" ? "/playground" : page) === href
+              ? "page"
+              : undefined
+          }
+          onClick={() => setOpen(false)}
+        >
+          {title}
+          {mobile && <small>{hint}</small>}
+        </a>
+      ))}
+    </nav>
+  );
+  return (
+    <header className="portal-nav">
+      <div className="portal-width">
+        <Brand />
+        {nav()}
+        <a className="repo-link" href={github}>
+          GitHub
+        </a>
+        <Theme />
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <button className="menu-toggle" aria-label="Open navigation">
+              <Menu size={21} />
+            </button>
+          </SheetTrigger>
+          <SheetContent
+            className="portal-menu"
+            closeLabel="Close navigation"
+            aria-describedby={undefined}
+          >
+            <SheetTitle className="visually-hidden">
+              Developer navigation
+            </SheetTitle>
+            <Brand />
+            {nav(true)}
+            <div className="lab-between">
+              <Theme />
+              <a href={github}>GitHub</a>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+    </header>
+  );
+}
+function Footer({ short }: { short: boolean }) {
+  return (
+    <footer className={short ? "portal-footer compact" : "portal-footer trail"}>
+      <div className="portal-width">
+        <div>
+          <Brand />
+          <div>Open source, Apache 2.0</div> npm 1.3.0
+        </div>
+        {groups.map(([label, items]) => (
+          <div key={label}>
+            <strong>{label}</strong>
+            {items.map(([href, title]) => (
+              <a href={href} key={href}>
+                {title}
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </footer>
+  );
+}
+export function Portal({
+  page,
+  children,
+}: {
+  page: string;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (location.hash)
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [page]);
+  return (
+    <div className="portal">
+      <Header page={page} />
+      {children}
+      <Footer
+        short={["/playground", "/explorer", "/docs", "/showcase"].includes(
+          page
+        )}
+      />
+    </div>
+  );
+}
+export function MissingPage() {
+  return (
+    <Portal page="/404">
+      <main className="portal-width guide-missing">
+        <h1>Page not found</h1>
+        <p>This link may be out of date.</p>
+        <div className="lab-actions">
+          <a className="lab-button hot" href="/">
+            Back home
+          </a>
+          <a href="/docs" className="lab-button">
+            Quick start
+          </a>
+        </div>
+      </main>
+    </Portal>
+  );
+}

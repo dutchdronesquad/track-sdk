@@ -1,54 +1,9 @@
-import { useEffect, type ReactNode } from "react";
+import { github } from "./portal-shell";
 import { Download } from "lucide-react";
-import { useNarrow } from "./portal-settings";
-import { quickStart, wideCamera, narrowCamera } from "./portal-model";
-import { DemoNavigation } from "./navigation";
-import logo from "./assets/trackdraw-logo-color-lightbg.svg";
-import darkLogo from "./assets/trackdraw-logo-color-darkbg.svg";
-import hero from "./assets/course/hero.svg";
-import heroDark from "./assets/course/hero-dk.svg";
-import mobileHero from "./assets/course/hero-p.svg";
-import mobileHeroDark from "./assets/course/hero-p-dk.svg";
-import ways from "./assets/course/ways.svg";
-import waysDark from "./assets/course/ways-dk.svg";
+import { quickStart } from "./portal-model";
 import { downloadSample } from "./examples";
-import { Screen, Code, useViewer } from "./portal-viewer";
-import "./portal.css";
-import "./developers.css";
-
-const github = "https://github.com/dutchdronesquad/track-sdk";
-const links = [
-  { href: "/playground", label: "Playground" },
-  { href: "/cms", label: "Integrations" },
-  { href: "/develop", label: "Examples" },
-  { href: "/docs", label: "Docs" },
-];
-const { track, preview, playground, code } = quickStart;
-const mobilePreview = { ...preview, camera3D: narrowCamera };
-const desktopPreview = { ...preview, camera3D: wideCamera };
-const tools = [
-  [
-    playground,
-    "Embed a track",
-    "Choose a scene and copy the settings for your site.",
-  ],
-  [
-    "/explorer",
-    "Build your own controls",
-    "Try camera and flight commands and inspect the events.",
-  ],
-  [
-    "/cms",
-    "Connect your backend",
-    "Compare a saved race layout with a live project.",
-  ],
-  [
-    "/develop",
-    "Explore examples",
-    "See how a track fits into a pilot briefing or event screen.",
-  ],
-];
-
+import { Code } from "./portal-viewer";
+const { track, playground, code } = quickStart;
 function Sample() {
   return (
     <button className="lab-button" onClick={() => downloadSample(track.design)}>
@@ -57,107 +12,6 @@ function Sample() {
     </button>
   );
 }
-export function Home() {
-  const narrow = useNarrow();
-  const viewer = useViewer(narrow ? mobilePreview : desktopPreview);
-  return (
-    <>
-      <section className="course-hero">
-        <picture>
-          <source
-            media="(max-width: 700px) and (prefers-color-scheme: dark)"
-            srcSet={mobileHeroDark}
-          />
-          <source media="(max-width: 700px)" srcSet={mobileHero} />
-          <source media="(prefers-color-scheme: dark)" srcSet={heroDark} />
-          <img alt="" src={hero} />
-        </picture>
-        <div className="portal-width">
-          <h1>Put a race track in your own site or app</h1>
-          <p>
-            Show TrackDraw courses in 2D and 3D. Start with the built-in
-            controls or connect your own buttons to the viewer.
-          </p>
-          <div className="lab-actions">
-            <a className="lab-button hot" href={playground}>
-              Open playground
-            </a>
-            <a href="/docs" className="lab-button">
-              Quick start
-            </a>
-          </div>
-        </div>
-      </section>
-      <section
-        className="portal-width live-demo"
-        aria-label="Interactive track"
-      >
-        <div className="course-gate">
-          <Screen
-            host={viewer.host}
-            error={viewer.error}
-            state={viewer.state}
-          />
-        </div>
-        <div className="embed-guide">
-          <div>
-            <h2>Try the flight circuit</h2>
-            <p>
-              Switch to 2D for a map or fly a lap in 3D. Open this same track in
-              the playground to change the scene and controls.
-            </p>
-            <div className="lab-actions">
-              <a className="lab-button hot" href={playground}>
-                Open playground
-              </a>
-              <a className="lab-button" href="/docs">
-                Quick start
-              </a>
-            </div>
-            <p>
-              Flight controls use the <a href="/docs#events">SDK preview</a>.
-              The starter code loads the same course with viewer 1.3.0.
-            </p>
-          </div>
-          <Code value={code} />
-        </div>
-      </section>
-      <section className="course-ways">
-        <div className="portal-width">
-          <h2>Four ways to get started</h2>
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcSet={waysDark} />
-            <img src={ways} loading="lazy" alt="" width="1440" height="340" />
-          </picture>
-          <div>
-            {tools.map(([href, title, text]) => (
-              <a key={href} href={href}>
-                <strong>{title}</strong>
-                {text}
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="course-night">
-        <div className="portal-width">
-          <h2>From TrackDraw to your page</h2>
-          <p>
-            Start with the sample track or export a viewer snapshot from
-            TrackDraw Studio.
-          </p>
-          <div className="lab-actions">
-            <Sample />
-            <a href="/docs" className="lab-button hot">
-              Follow the quick start
-            </a>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
 export function Docs() {
   return (
     <main className="portal-width guide">
@@ -189,7 +43,7 @@ export function Docs() {
               "npm init -y\nnpm install @trackdraw/viewer@1.3.0\nnpm install -D vite@8"
             }
           />
-          <h2>2. Add the track and page</h2>
+          <h2 id="snapshot">2. Add the track and page</h2>
           <p>
             Save <code>track.snapshot.json</code> in the project folder. Next to
             it, create <code>index.html</code> with a height for the viewer.
@@ -273,51 +127,5 @@ export function Docs() {
         </section>
       </div>
     </main>
-  );
-}
-export function Portal({
-  page,
-  children,
-}: {
-  page: string;
-  children: ReactNode;
-}) {
-  useEffect(() => {
-    if (location.hash)
-      document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }, [page]);
-  return (
-    <div className={page !== "/cms" ? "portal reading" : "portal"}>
-      <header className="portal-nav">
-        <div className="portal-width">
-          <a className="portal-brand" href="/">
-            <picture>
-              <source media="(prefers-color-scheme: dark)" srcSet={darkLogo} />
-              <img src={logo} width="134" height="26" alt="TrackDraw" />
-            </picture>
-            <span>Developers</span>
-          </a>
-          <DemoNavigation
-            breakpoint={1040}
-            label="Developer navigation"
-            links={links.map((item) => ({
-              ...item,
-              current:
-                item.href === page ||
-                (page === "/explorer" && item.href === "/playground"),
-            }))}
-          />
-        </div>
-      </header>
-      {children}
-      <footer className="portal-width lab-between">
-        <span>Made by the people behind TrackDraw Studio</span>
-        <div className="lab-actions">
-          <a href="/showcase">Showcase</a>
-          <a href="https://www.npmjs.com/package/@trackdraw/viewer">npm</a>
-          <a href={github}>GitHub ↗</a>
-        </div>
-      </footer>
-    </div>
   );
 }

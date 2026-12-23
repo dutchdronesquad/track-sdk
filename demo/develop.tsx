@@ -5,9 +5,7 @@ import type {
   MeasurementUnitSystem,
 } from "@trackdraw/viewer";
 import { Preview } from "./preview";
-import { DemoNavigation } from "./navigation";
 import { recipes, recipeCode, downloadSample, eventTracks } from "./examples";
-import logo from "./assets/trackdraw-logo-color-darkbg.svg";
 import "./develop.css";
 
 export function Develop() {
@@ -47,28 +45,6 @@ export function Develop() {
   }
   return (
     <div className="developer">
-      <header className="developer-nav">
-        <div className="developer-nav-inner">
-          <a href="/">
-            <img src={logo} alt="TrackDraw" width={180} height={35} />
-          </a>
-          <DemoNavigation
-            label="Developer navigation"
-            links={[
-              { href: "/", label: "Developers" },
-              { href: "/playground", label: "Playground" },
-
-              { href: "/cms", label: "Integrations" },
-              { href: "/docs", label: "Docs" },
-              {
-                href: "https://github.com/dutchdronesquad/track-sdk",
-                label: "GitHub ↗",
-                external: true,
-              },
-            ]}
-          />
-        </div>
-      </header>
       <main className="developer-main">
         <div className="developer-intro">
           <p className="dev-eyebrow">BUILD WITH TRACKDRAW</p>

@@ -133,7 +133,7 @@ export function eventSnapshot(
   const replacement = layouts.find((layout) => layout.id !== saved.track.id)!;
   return samples.get(replacement.design)!;
 }
-export function snippets(options: PresentationOptions) {
+export function snippets(options: PresentationOptions, compact = false) {
   const json = JSON.stringify(options, null, 2);
   const imports =
     'import { mountTrack } from "@trackdraw/viewer";\nimport "@trackdraw/viewer/static/trackdraw-viewer.css";';
@@ -145,9 +145,11 @@ export function snippets(options: PresentationOptions) {
   return {
     JavaScript:
       imports +
-      '\n\n// <div id="track" style="height: 480px"></div>\nconst viewer = await mountTrack("#track", ' +
+      (compact ? "" : '\n\n// <div id="track" style="height: 480px"></div>') +
+      '\nconst viewer = await mountTrack("#track", ' +
       config +
-      ");\n\n// On removal, call viewer.destroy()",
+      ");" +
+      (compact ? "" : "\n\n// On removal, call viewer.destroy()"),
     React:
       'import { useEffect, useRef } from "react";\n' +
       imports +
@@ -174,6 +176,7 @@ const interactiveOptions = {
   showCameraControls: true,
   flyThrough: { showControls: true, loop: false },
 };
+const starter = snippets({ ...starterOptions, camera3D: wideCamera });
 export const quickStart = {
   track: starterTrack,
   preview: {
@@ -181,5 +184,6 @@ export const quickStart = {
     ...interactiveOptions,
   },
   playground: playgroundPath(starterTrack.id, interactiveOptions),
-  code: snippets({ ...starterOptions, camera3D: wideCamera }).JavaScript,
+  code: starter.JavaScript,
+  starter: snippets({ initialView: "3d" }, true),
 };

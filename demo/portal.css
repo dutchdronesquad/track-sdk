@@ -1,22 +1,3 @@
-.portal {
-  --ink: #14242e;
-  --accent: #ffa65d;
-  --paper: #f8f8f5;
-  --line: #d5dcde;
-  background: var(--paper);
-  color: var(--ink);
-  font:
-    15px/1.5 system-ui,
-    sans-serif;
-  min-height: 100vh;
-}
-.portal-width {
-  width: min(90%, 1380px);
-  margin: auto;
-}
-.portal-nav > div,
-.portal-brand,
-.portal-nav nav,
 .lab-between,
 .lab-actions,
 .lab-tabs,
@@ -25,7 +6,6 @@
   align-items: center;
   gap: 14px;
 }
-.portal-nav > div,
 .lab-between,
 .lab-main > header {
   justify-content: space-between;
@@ -36,27 +16,10 @@
 .lab-main > header {
   flex-wrap: wrap;
 }
-.portal-nav > div {
-  min-height: 76px;
-}
-.portal-nav nav {
-  gap: clamp(16px, 2.1vw, 38px);
-  font-size: 14px;
-  font-weight: 550;
-}
-.portal-nav nav a:hover,
-.portal-nav nav [aria-current] {
-  color: var(--accent);
-}
-.portal-nav .demo-nav-toggle {
-  display: none;
-}
 .lab-caption {
-  font:
-    650 12px/1.6 ui-monospace,
-    monospace;
+  font: 650 12px/1.6 var(--td-font-code);
   letter-spacing: 0.1em;
-  color: #a6480c;
+  color: var(--td-text-muted);
 }
 .portal h1,
 .portal h2 {
@@ -64,16 +27,15 @@
   line-height: 1.08;
 }
 .portal .lab-button,
-.portal .lab-tabs button,
-.portal .demo-nav-toggle {
+.portal .lab-tabs button {
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  font: 600 14px system-ui;
+  font: 600 14px var(--td-font);
   color: inherit;
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--td-border);
   border-radius: 8px;
   padding: 10px 15px;
 }
@@ -86,26 +48,20 @@
   cursor: default;
 }
 .portal .lab-button.hot {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink);
+  background: var(--td-primary);
+  border-color: var(--td-primary);
+  color: var(--td-on-primary);
 }
 .portal .lab-button:hover:not(:disabled),
 .portal .lab-tabs button:hover:not(:disabled) {
-  border-color: #df762f;
-  box-shadow: 0 0 0 1px #df762f;
+  border-color: var(--td-link);
+  box-shadow: 0 0 0 1px var(--td-link);
 }
 .lab-main p {
-  color: #526570;
+  color: var(--td-text-muted);
   margin: 8px 0 16px;
 }
-.portal footer {
-  margin-top: 42px;
-  padding-block: 24px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: #506572;
-}
+
 .lab-main > header {
   margin: 32px 0 24px;
 }
@@ -119,10 +75,8 @@
 }
 .lab-main h3 {
   margin: 14px 0 0;
-  font:
-    650 12px ui-monospace,
-    monospace;
-  color: #96501b;
+  font: 650 12px var(--td-font-code);
+  color: var(--td-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -136,7 +90,7 @@
   display: grid;
   gap: 9px;
   padding-right: 24px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--td-border);
   min-width: 0;
 }
 .lab-form label {
@@ -152,14 +106,14 @@
 .lab-form select {
   width: 100%;
   padding: 8px;
-  border: 1px solid #c5cfd2;
-  color: var(--ink);
-  background: white;
+  border: 1px solid var(--td-border);
+  color: var(--td-text);
+  background: var(--td-surface);
   min-height: 42px;
   border-radius: 6px;
 }
 .lab-form input {
-  accent-color: #b95412;
+  accent-color: var(--td-primary);
   cursor: pointer;
 }
 .lab-form input[type="checkbox"] {
@@ -174,7 +128,7 @@
   font-size: 14px;
 }
 .lab-main a:not(.lab-button) {
-  color: #95420d;
+  color: var(--td-link);
   text-decoration: underline;
   text-underline-offset: 4px;
   padding-block: 8px;
@@ -191,8 +145,8 @@
   padding: 8px 12px;
 }
 .portal .lab-tabs button[aria-pressed="true"] {
-  background: var(--ink);
-  color: white;
+  background: var(--td-text);
+  color: var(--td-background);
 }
 .lab-screen {
   height: clamp(370px, 54vh, 670px);
@@ -200,15 +154,15 @@
   overflow: hidden;
   border-radius: 12px;
   margin: 10px 0 16px;
-  background: #dfe6e7;
+  background: var(--td-viewer-background);
 }
 .lab-screen > small,
 .lab-screen > p {
   position: absolute;
   bottom: 6px;
   left: 8px;
-  background: var(--ink);
-  color: white;
+  background: var(--td-text);
+  color: var(--td-background);
   padding: 6px;
 }
 .phone-preview {
@@ -220,8 +174,8 @@
 }
 .lab-output pre,
 .lab-code pre {
-  background: #172a35;
-  color: #edf4f7;
+  background: var(--td-code-background);
+  color: var(--td-code-text);
   line-height: 1.65;
   font-size: 13px;
   overflow: auto;
@@ -229,15 +183,23 @@
   tab-size: 2;
 }
 .lab-code pre {
-  padding-right: 135px;
+  padding: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.lab-code .lab-button {
+.lab-code pre:before {
+  content: "";
+  float: right;
+  width: 115px;
+  height: 40px;
+}
+.portal .lab-code .lab-button {
   position: absolute;
   right: 9px;
   top: 8px;
-  color: white;
-  background: #203945;
-  border-color: #516773;
+  color: var(--td-code-text);
+  background: var(--td-code-bar);
+  border-color: var(--td-code-border);
   min-height: 36px;
   font-size: 12px;
 }
@@ -257,14 +219,7 @@
   margin-bottom: 42px;
   scroll-margin-top: 14px;
 }
-@media (max-width: 1040px) {
-  .portal-nav .demo-navigation {
-    display: none;
-  }
-  .portal-nav .demo-nav-toggle {
-    display: flex;
-  }
-}
+
 @media (max-width: 800px) {
   .lab-layout,
   .inspect-grid {
@@ -290,37 +245,17 @@
   .lab-screen {
     height: 420px;
   }
-  .portal-brand img {
-    width: 120px;
-    height: auto;
-  }
-  .portal-brand span {
-    padding-left: 8px;
-    font-size: 12px;
-  }
-  .portal-brand,
-  .lab-actions {
-    gap: 8px;
-  }
-  .portal .demo-nav-toggle {
-    padding: 6px 9px;
-  }
+
   .lab-code pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     padding: 60px 14px 16px;
   }
-  .portal-width {
-    width: 92%;
-  }
-  .portal-nav > div {
-    min-height: 64px;
+  .lab-code pre:before {
+    display: none;
   }
 }
 @media (max-width: 365px) {
-  .portal-brand span {
-    display: none;
-  }
   .portal .lab-button {
     font-size: 13px;
     padding: 9px;
@@ -375,13 +310,13 @@
 
 .event-banner {
   padding: 18px 22px;
-  background: #113345;
-  color: white;
-  border-left: 5px solid #abe669;
+  background: var(--td-code-background);
+  color: var(--td-code-text);
+  border-left: 5px solid var(--td-code-property);
   border-radius: 8px;
 }
 .event-banner .lab-caption {
-  color: #c3fd84;
+  color: var(--td-code-property);
 }
 .event-banner h2 {
   margin: 6px 0;
@@ -390,7 +325,7 @@
 }
 .event-banner span {
   font-size: 13px;
-  color: #cfdee5;
+  color: var(--td-code-text);
 }
 @media (max-width: 800px) {
   .lab-form > a,

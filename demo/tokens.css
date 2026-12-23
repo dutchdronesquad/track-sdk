@@ -1,0 +1,109 @@
+/* TrackDraw Developers. Dark applies with data-theme="dark", or when the system asks for it and no theme was chosen. */
+:root {
+  color-scheme: light;
+  --td-logo: url("./assets/portal/logo-light.svg");
+  --td-foot: url("./assets/portal/foot-light.webp");
+  --td-ways: url("./assets/portal/ways-light.webp");
+  --td-code-wide: url("./assets/portal/code-wide-light.webp");
+  --td-code-tall: url("./assets/portal/code-tall-light.webp");
+  --td-switch-light: none;
+  --td-switch-dark: inline-flex;
+  --td-background: #fafafa;
+  --td-text: #0f1216;
+  --td-surface: #ffffff;
+  --td-text-muted: #555555;
+  --td-fill: #eef0f3;
+  --td-border: #d7d7d7;
+  --td-border-strong: #b4b8be;
+  --td-primary: #005bdb;
+  --td-on-primary: #ffffff;
+  --td-link: #005bdb;
+  --td-preview: #b84e00;
+  --td-error: #b3261e;
+  --td-error-background: #fdeeec;
+  --td-success: #0b6b43;
+  --td-background-quiet: #f3f3f3;
+  --td-viewer-background: #dfe3e8;
+
+  /* Code panels stay dark in both themes */
+  --td-code-background: #0c1219;
+  --td-code-bar: #141c26;
+  --td-code-border: #253140;
+  --td-code-text: #eaf0f7;
+  --td-code-text-muted: #9aa8b8;
+  --td-code-property: #8cc6f0;
+  --td-code-string: #8fe0b4;
+  --td-code-number: #f0a066;
+  --td-code-keyword: #c0a6ff;
+  --td-code-comment: #8b99aa;
+
+  --td-race-line: linear-gradient(
+    90deg,
+    #2f6bff,
+    #8b5cf6 38%,
+    #ff7a2f 62%,
+    #8b5cf6 80%,
+    #2f6bff
+  );
+  --td-font: Archivo, system-ui, sans-serif;
+  --td-font-code:
+    "JetBrains Mono", ui-monospace, Menlo, monospace; /* turn ligatures off */
+  --td-heading-stretch: 112%;
+  --td-radius-control: 8px;
+  --td-radius-panel: 12px;
+  --td-radius-viewer: 14px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --td-logo: url("./assets/portal/logo-dark.svg");
+  --td-foot: url("./assets/portal/foot-dark.webp");
+  --td-ways: url("./assets/portal/ways-dark.webp");
+  --td-code-wide: url("./assets/portal/code-wide-dark.webp");
+  --td-code-tall: url("./assets/portal/code-tall-dark.webp");
+  --td-switch-dark: none;
+  --td-switch-light: inline-flex;
+  --td-background: #080d11;
+  --td-text: #f0f2f4;
+  --td-surface: #11181e;
+  --td-text-muted: #9ea6ad;
+  --td-fill: #182027;
+  --td-border: #252f38;
+  --td-border-strong: #434f59;
+  --td-primary: #f5f5f5;
+  --td-on-primary: #05080b;
+  --td-link: #8cc6f0;
+  --td-preview: #f0a066;
+  --td-error: #ff9d94;
+  --td-error-background: #331a1c;
+  --td-success: #7fdcae;
+  --td-background-quiet: #030608;
+  --td-viewer-background: #020304;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --td-logo: url("./assets/portal/logo-dark.svg");
+    --td-foot: url("./assets/portal/foot-dark.webp");
+    --td-ways: url("./assets/portal/ways-dark.webp");
+    --td-code-wide: url("./assets/portal/code-wide-dark.webp");
+    --td-code-tall: url("./assets/portal/code-tall-dark.webp");
+    --td-switch-dark: none;
+    --td-switch-light: inline-flex;
+    --td-background: #080d11;
+    --td-text: #f0f2f4;
+    --td-surface: #11181e;
+    --td-text-muted: #9ea6ad;
+    --td-fill: #182027;
+    --td-border: #252f38;
+    --td-border-strong: #434f59;
+    --td-primary: #f5f5f5;
+    --td-on-primary: #05080b;
+    --td-link: #8cc6f0;
+    --td-preview: #f0a066;
+    --td-error: #ff9d94;
+    --td-error-background: #331a1c;
+    --td-success: #7fdcae;
+    --td-background-quiet: #030608;
+    --td-viewer-background: #020304;
+  }
+}

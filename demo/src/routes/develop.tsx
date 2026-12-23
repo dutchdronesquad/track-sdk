@@ -1,3 +1,4 @@
+import { Portal } from "../../portal-shell";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { Develop } from "../../develop";
 export const Route = createFileRoute("/develop")({
@@ -6,9 +7,11 @@ export const Route = createFileRoute("/develop")({
   }),
   component: function Page() {
     return (
-      <ClientOnly fallback={<main>Loading Developer examples…</main>}>
-        <Develop />
-      </ClientOnly>
+      <Portal page="/develop">
+        <ClientOnly fallback={<main>Loading Developer examples…</main>}>
+          <Develop />
+        </ClientOnly>
+      </Portal>
     );
   },
 });
