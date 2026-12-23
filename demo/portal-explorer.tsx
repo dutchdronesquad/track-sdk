@@ -8,14 +8,21 @@ import type { useViewer } from "./portal-viewer";
 
 type Viewer = ReturnType<typeof useViewer>;
 
-function playbackHint({ state, error }: Viewer, options: PresentationOptions) {
+export function playbackHint(
+  { state, error }: Viewer,
+  options: PresentationOptions
+) {
   if (error) return error;
   if (!state) return "Loading the viewer…";
   if (!state.available3D) return "3D is unavailable. The map still works.";
+  if (options.presentation === "transparent")
+    return "Select a framed preset in Configure to fly.";
   if (state.view === "2d") return "Switch to 3D to fly.";
   if (!options.flyThrough) return "Enable flight in Configure.";
   if (!state.cameraReady) return "Preparing the camera…";
-  return state.flightAvailable ? "" : "This track has no playable race line.";
+  return state.flightAvailable
+    ? ""
+    : "No playable race line. Explore the overview or choose Flight circuit.";
 }
 
 export function Explorer({
@@ -30,7 +37,8 @@ export function Explorer({
   record: (command: string) => void;
 }) {
   const { state, handle } = viewer;
-  const curtain = options.showRaceLineCurtain ?? true;
+  const transparent = options.presentation === "transparent";
+  const curtain = options.showRaceLineCurtain ?? !transparent;
   const ready = !!state?.cameraReady;
   const mode = state?.cameraMode;
   const reason = playbackHint(viewer, options);
@@ -52,11 +60,7 @@ export function Explorer({
             disabled={view === "3d" && !state?.available3D}
             onClick={() =>
               run('update({ view: "' + view + '" })', () =>
-                handle.current?.update({
-                  view,
-                  onViewChange: () =>
-                    handle.current?.update({ view: undefined }),
-                })
+                change({ initialView: view })
               )
             }
           >
@@ -67,7 +71,7 @@ export function Explorer({
       <label>
         Scene
         <select
-          disabled={!ready}
+          disabled={!ready || transparent}
           value={state?.scene ?? options.scene3D ?? "auto"}
           onChange={(e) => {
             const scene3D = viewerScenes.find((s) => s === e.target.value);

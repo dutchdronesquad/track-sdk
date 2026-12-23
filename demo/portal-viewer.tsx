@@ -68,6 +68,9 @@ export function useViewer(
 ) {
   const latest = useRef(options);
   // The explorer applies scenes through update() to retain the event log.
+  // Controlled view switches update in place so the explorer keeps its log.
+  const initialViewKey =
+    options.view === undefined ? options.initialView : undefined;
   const sceneKey = inspect ? undefined : options.scene3D;
   const cameraKey = JSON.stringify(options.camera3D);
   const host = useRef<HTMLDivElement>(null);
@@ -128,14 +131,7 @@ export function useViewer(
       handle.current = null;
       if (last) queueMicrotask(() => last.destroy());
     };
-  }, [
-    options.source,
-    options.initialView,
-    sceneKey,
-    cameraKey,
-    inspect,
-    revision,
-  ]);
+  }, [options.source, initialViewKey, sceneKey, cameraKey, inspect, revision]);
   return { host, handle, state, error, log, clear: () => setLog([]) };
 }
 

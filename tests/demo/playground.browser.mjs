@@ -1,3 +1,4 @@
+import { checkPresets } from "./presets.browser.mjs";
 import { checkDataGuides } from "./data-guides.browser.mjs";
 import { controlExamples, checkToolbar } from "./control-guides.browser.mjs";
 import { guideExamples } from "./viewer-guides.browser.mjs";
@@ -161,6 +162,7 @@ try {
   await click("Fly the lap");
   await click("Stop flight");
   const eventExample = await checkRace(page, base);
+  await checkPresets(page, base);
   await page.goto(base + "/explorer");
   await page.getByRole("heading", { name: "Viewer state" }).waitFor();
   for (const width of [390, 1440]) {
@@ -250,6 +252,13 @@ try {
     };
   });
   await checkToolbar(page, base, toolbars, true);
+  await page.goto(base + "/playground");
+  await click("Event screen");
+  await page
+    .locator(".playback-hint")
+    .filter({ hasText: "3D is unavailable. The map still works." })
+    .waitFor();
+  await page.locator(".lab-screen canvas:visible").first().waitFor();
   for (const [label, group] of [
     ["Playground", examples],
     ["Race event", { Inertia: eventExample }],

@@ -58,7 +58,19 @@ function differences<T extends object>(value: T, base: T): T {
   return result;
 }
 export function displayOptions(options: PresentationOptions) {
-  const result = differences(options, defaults);
+  const result = differences<PresentationOptions>(
+    options,
+    options.presentation === "transparent"
+      ? {
+          ...defaults,
+          initialView: "3d",
+          showViewControls: false,
+          showRaceLineCurtain: false,
+          show3DAxes: false,
+          showResetControl: true,
+        }
+      : defaults
+  );
   if (options.flyThrough)
     result.flyThrough = differences(options.flyThrough, {
       showControls: true,
@@ -81,8 +93,7 @@ export function readPlayground(search: string) {
         source: { type: "project", projectId: layout.id },
         options: JSON.parse(raw),
       });
-      if (options.presentation === undefined)
-        return { layout, options, invalid: false };
+      return { layout, options, invalid: false };
     } catch {
       /* fall back to a known configuration */
     }
