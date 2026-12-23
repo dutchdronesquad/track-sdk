@@ -165,10 +165,10 @@ export function CustomControls() {
       <Code value={mountExample} />
       <h2 id="commands">2. Send commands and follow the state</h2>
       <p>
-        Replace main.js with the JavaScript example or mount the React component
-        in your app. Both include the mount step and create the play button.
-        Read cameraMode from the viewer so a finished lap or a built-in control
-        can change the label.
+        Save the sample as track.snapshot.json. Replace src/main.ts with the
+        JavaScript example or mount the React component in your app. Both
+        include the mount step and create the play button. Read cameraMode from
+        the viewer so a finished lap or a built-in control can change the label.
       </p>
       <Examples complete />
       <p>

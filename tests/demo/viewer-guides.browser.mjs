@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { transform } from "esbuild";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
@@ -64,9 +66,43 @@ export async function guideExamples(page, base) {
     'import "./overlay.css";',
     `document.head.appendChild(document.createElement("style")).textContent = ${JSON.stringify(css)};`
   );
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + "/docs/quick-start", { waitUntil: "networkidle" });
+  const [sample] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator(".download-track").click(),
+  ]);
+  assert.equal(sample.suggestedFilename(), "harbour.snapshot.json");
+  assert.deepEqual(
+    JSON.parse(await readFile(await sample.path(), "utf8")),
+    JSON.parse(await readFile("demo/race-event/harbour.snapshot.json", "utf8"))
+  );
+  const modulePanel = page
+    .locator(".steps .example-code")
+    .filter({ hasText: "await mountTrack" });
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedModule = text;
+        },
+      },
+    })
+  );
+  await modulePanel.getByRole("button", { name: "Copy" }).click();
+  output.QuickStart = await page.evaluate(() => window.copiedModule);
+  assert.match(output.QuickStart, /static\/trackdraw-viewer.css/);
+  assert.match(output.QuickStart, /harbour.snapshot.json/);
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    390
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + "/docs/frameworks#vue");
-  await page.locator(".framework-links #vue[aria-current]").waitFor();
-  const { descriptor } = parse(await code());
+  const component = page.locator("#component pre");
+  await page.locator("#vue[aria-pressed=true]").waitFor();
+  const { descriptor } = parse(await component.textContent());
   const vue = compileScript(descriptor, {
     id: "track",
     inlineTemplate: true,
@@ -75,14 +111,26 @@ export async function guideExamples(page, base) {
   output.Vue =
     vue.content +
     '\nimport {createApp} from "vue"; createApp(Track).mount("#track");';
-  await page.locator(".framework-links #svelte").press("Enter");
-  await page.locator(".framework-links #svelte[aria-current]").waitFor();
-  const svelte = compile(await code(), {
+  await page.locator("#svelte").press("Enter");
+  await page.locator("#svelte[aria-pressed=true]").waitFor();
+  const svelte = compile(await component.textContent(), {
     filename: "Track.svelte",
     generate: "client",
   });
   output.Svelte =
     svelte.js.code +
     '\nimport {mount} from "svelte"; mount(Track,{target:document.querySelector("#track")});';
+  await page.locator("#react").click();
+  await page.locator("#react[aria-pressed=true]").waitFor();
+  output.Component =
+    (
+      await transform(await component.textContent(), {
+        loader: "tsx",
+        jsx: "automatic",
+      })
+    ).code +
+    '\nimport { createRoot } from "react-dom/client";createRoot(document.querySelector("#track")).render(<Track source="/harbour.snapshot.json"/>);';
+  output.HTML = await page.locator("section:has(#html) pre").textContent();
+  await page.setViewportSize(viewport);
   return output;
 }

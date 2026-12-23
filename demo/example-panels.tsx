@@ -1,5 +1,5 @@
 import { HeaderIcon } from "./header-icon";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CopyButton } from "./portal-viewer";
 import "./example-panels.css";
 
@@ -45,30 +45,51 @@ export function ExampleCode({
   const [active, set] = useState(names[0]);
   const code = files[active];
   return (
+    <CodePanel
+      text={(active === "JavaScript" ? copyPrefix : "") + code}
+      heading={
+        active &&
+        (names.length === 1 ? (
+          <code>{active}</code>
+        ) : (
+          names.map((name) => (
+            <button
+              key={name}
+              aria-pressed={name === active}
+              onClick={() => set(name)}
+            >
+              {name}
+            </button>
+          ))
+        ))
+      }
+    >
+      {highlight(code)}
+    </CodePanel>
+  );
+}
+export function CodePanel({
+  text,
+  heading,
+  children,
+}: {
+  text: string;
+  heading: ReactNode;
+  children: ReactNode;
+}) {
+  return (
     <div className="example-code">
-      {active && (
+      {heading && (
         <div>
-          {names.length === 1 ? (
-            <code>{active}</code>
-          ) : (
-            names.map((name) => (
-              <button
-                key={name}
-                aria-pressed={name === active}
-                onClick={() => set(name)}
-              >
-                {name}
-              </button>
-            ))
-          )}
+          {heading}
           <CopyButton
             icon={<HeaderIcon name="copy" size={15} />}
-            text={(active === "JavaScript" ? copyPrefix : "") + code}
+            text={text}
             label="Copy"
           />
         </div>
       )}
-      <pre>{highlight(code)}</pre>
+      <pre>{children}</pre>
     </div>
   );
 }

@@ -61,6 +61,15 @@ try {
       return route.fulfill({
         path: "demo/race-event/breakwater.snapshot.json",
       });
+    if (path === "/harbour.snapshot.json")
+      return route.fulfill({ path: "demo/race-event/harbour.snapshot.json" });
+    if (
+      path === "/vendor/trackdraw-viewer.css" ||
+      path === "/vendor/trackdraw-viewer.global.js"
+    )
+      return route.fulfill({
+        path: published + "/dist/static/" + path.slice("/vendor/".length),
+      });
     if (path === "/track.snapshot.json")
       return route.fulfill({ path: snapshot });
     if (path.startsWith("/trackdraw-viewer."))

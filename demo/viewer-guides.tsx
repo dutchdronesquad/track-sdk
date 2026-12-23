@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { hostOnly, previewOnly, settings, settingId } from "./viewer-settings";
 import {
   quickStart,
@@ -135,7 +135,8 @@ export function Configuration() {
           <h2>Try it</h2>
           <p>
             Use the <a href="/docs/quick-start#snapshot">Quick start files</a>.
-            Replace main.js to open Sportpaleis with the curtain hidden.
+            Save the sample as track.snapshot.json and replace src/main.ts to
+            open Sportpaleis with the curtain hidden.
           </p>
           <Code value={snippets(sport, true).JavaScript} />
           <div className="scene-pair">
@@ -198,114 +199,8 @@ export function Configuration() {
   );
 }
 
-const mountBody = `const abort = new AbortController();
-  const pending = mountTrack(host, {
-    source: "./track.snapshot.json",
-    initialView: "3d",
-    signal: abort.signal
-  }).catch(error => {
-    if (!abort.signal.aborted) console.error(error);
-  });
-  return () => {
-    abort.abort();
-    pending.then(viewer => viewer?.destroy());
-  };`;
 const imports =
   'import { mountTrack } from "@trackdraw/viewer";\nimport "@trackdraw/viewer/static/trackdraw-viewer.css";';
-const examples: Record<string, string> = {
-  react: quickStart.starter.React,
-  vue: `<script setup>
-import { ref, onMounted, onUnmounted } from "vue";
-${imports}
-const element = ref(null);
-let cleanup;
-function start(host) {
-  ${mountBody}
-}
-onMounted(() => { cleanup = start(element.value); });
-onUnmounted(() => cleanup?.());
-</script>
-
-<template>
-  <div ref="element" style="height: 480px"></div>
-</template>`,
-  svelte: `<script>
-import { onMount } from "svelte";
-${imports}
-let host;
-onMount(() => {
-  ${mountBody}
-});
-</script>
-
-<div bind:this={host} style="height: 480px"></div>`,
-  javascript: quickStart.starter.JavaScript,
-};
-export function Frameworks() {
-  const [selected, setSelected] = useState("react");
-  useEffect(() => {
-    function sync() {
-      const id = location.hash.slice(1);
-      if (Object.hasOwn(examples, id)) setSelected(id);
-    }
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
-  return (
-    <>
-      <p>
-        Install <code>@trackdraw/viewer@1.3.0</code> and serve the{" "}
-        <a href="/docs/quick-start#snapshot">sample snapshot</a> alongside the
-        page. Use a component in React, Vue 3 or Svelte 5. For JavaScript, start
-        with the Quick start HTML.
-      </p>
-      <div className="framework-code">
-        <div className="framework-links">
-          {guides.frameworks.sections
-            .filter(([id]) => Object.hasOwn(examples, id))
-            .map(([id, title]) => (
-              <a
-                id={id}
-                href={"#" + id}
-                key={id}
-                aria-current={selected === id ? "true" : undefined}
-              >
-                {title}
-              </a>
-            ))}
-        </div>
-        <Code key={selected} value={examples[selected]} />
-      </div>
-      <h2 id="server">Server rendering</h2>
-      <p>
-        Render a container with a height on the server. Mount only in the
-        browser, inside the effect or mount hook. To defer the bundle, load the
-        viewer with a dynamic import inside that hook. Abort pending loads on
-        unmount and destroy a completed viewer.
-      </p>
-      <h2 id="html">HTML without a build</h2>
-      <p>
-        Copy trackdraw-viewer.css and trackdraw-viewer.global.js from{" "}
-        <code>node_modules/@trackdraw/viewer/dist/static</code> next to the HTML
-        and snapshot. Serve the folder over HTTP.
-      </p>
-      <Code value={quickStart.starter.HTML} />
-      <h2 id="browsers">Browsers</h2>
-      <p>
-        3D requires WebGL 2. When it is unavailable the viewer shows a 2D plan.
-        Use <code>onViewStateChange</code> to check the effective view before
-        enabling 3D controls.
-      </p>
-      <Next
-        hint="Choose where your track comes from."
-        href="/docs/loading-tracks"
-        label="Loading tracks"
-      />
-    </>
-  );
-}
-
 export function LoadingTracks() {
   return (
     <>
@@ -353,9 +248,10 @@ export function LoadingTracks() {
         ))}
       </div>
       <p>
-        Start with the Quick start page. Replace main.js with this example. The
-        host owns the status message while the promise is pending. A failed
-        initial load rejects before the viewer mounts.
+        Start with the Quick start page. Save the sample as track.snapshot.json
+        and replace src/main.ts with this example. The host owns the status
+        message while the promise is pending. A failed initial load rejects
+        before the viewer mounts.
       </p>
       <Code
         value={`${imports}
@@ -476,9 +372,10 @@ export function Transparent() {
         </div>
       </div>
       <p>
-        Replace main.js in the <a href="/docs/quick-start">Quick start</a>. To
-        give visitors your own reset button, call{" "}
-        <code>viewer.resetOverview()</code> when they press it.
+        Save the sample as track.snapshot.json and replace src/main.ts in the{" "}
+        <a href="/docs/quick-start">Quick start</a>. To give visitors your own
+        reset button, call <code>viewer.resetOverview()</code> when they press
+        it.
       </p>
       <Code value={snippets(transparent, true).JavaScript} />
       <h2 id="changes">What changes</h2>
