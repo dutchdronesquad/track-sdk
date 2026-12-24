@@ -277,8 +277,12 @@ test("schema alone installs, imports all entries and typechecks without renderer
       `
       import { validateViewerDesignSnapshot, getViewerSnapshotId, getRequiredViewer, createViewerArchive, readViewerArchive, type ViewerDesignSnapshot } from "@trackdraw/schema";
       import { getRaceLineMetrics, polylineLength3D } from "@trackdraw/schema/geometry/race-line-metrics";
+      import { getPolyline2DPoints, smoothPolyline3D } from "@trackdraw/schema/geometry/race-line-smoothing";
       const line = [{x:0,y:0},{x:3,y:4,z:12}] as const;
       if (getRaceLineMetrics(line).totalLength2D !== 5 || polylineLength3D(line) !== 13) throw Error("Unexpected Race Line length");
+      const lap = [...line, {x: 6, y: 1}] as const;
+      const options = {closed: true, samplesPerSegment: 18};
+      if (getPolyline2DPoints(lap, options).length !== 53 || smoothPolyline3D(lap, options).at(-1)?.z !== 0) throw Error("Unexpected closed Race Line");
       const snapshot: ViewerDesignSnapshot = validateViewerDesignSnapshot(${fixture});
       void getRequiredViewer(snapshot.design.shapes);
       if (getViewerSnapshotId(snapshot) !== snapshot.snapshotId) throw new Error("Legacy identity changed");

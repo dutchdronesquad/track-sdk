@@ -53,6 +53,25 @@ const length = polylineLength3D(points); // 13 m
 
 All distances are in metres. Missing heights default to zero. A vertical segment keeps both elevations at the same horizontal distance. Use `distance2D(a, b)` or `distance3D(a, b)` for a single segment. The helpers measure consecutive points as supplied. Repeat the first point at the end to include the closing segment.
 
+## Race Line smoothing
+
+```ts
+import {
+  getPolyline2DPoints,
+  smoothPolyline3D,
+} from "@trackdraw/schema/geometry/race-line-smoothing";
+
+const options = { closed: line.closed, samplesPerSegment: 18 };
+const plan = getPolyline2DPoints(line.points, {
+  ...options,
+  smooth: line.smooth,
+});
+const flight =
+  line.smooth === false ? line.points : smoothPolyline3D(line.points, options);
+```
+
+The viewer samples Catmull–Rom curves with 18 samples per segment. The helpers default to 8. Use a positive integer. Closed curves return to the first point. For separate segments with both endpoints, use `getPolylineSegment2DPoints` or `getPolylineSegment3DPoints`. The 3D helpers include elevation when measuring distances between control points and default missing heights to zero.
+
 ## Geometry fixtures for Node.js tests
 
 Import `geometryFixtures` and `poseSettings` from `@trackdraw/schema/testing/geometry` in a test runner. The package root and the viewer do not import these fixtures. Browser resolution of this subpath is disabled.

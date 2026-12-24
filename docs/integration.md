@@ -205,6 +205,8 @@ Archives require each requested appearance to be resolved and its portable permi
 
 Use `getRaceLineMetrics(line.points)` from `@trackdraw/schema/geometry/race-line-metrics` for the horizontal distance and elevation samples. Use `polylineLength3D(line.points)` to include changes in height. These functions measure only the supplied segments. They do not smooth the path, close the lap or add a lead-in. For playback timing, read `viewer.getState().durationSeconds` once the flight is available.
 
+For a smoothed preview, import `getPolyline2DPoints` and `smoothPolyline3D` from `@trackdraw/schema/geometry/race-line-smoothing`. Pass `{ closed: line.closed, samplesPerSegment: 18 }` to match the viewer. If `line.smooth === false`, pass `smooth: false` to the 2D helper and use the supplied 3D points directly to preserve pre-sampled bends.
+
 ## Comparing geometry with Studio
 
 The SDK test suite checks three fictional courses from `@trackdraw/schema/testing/geometry`. These Node.js fixtures stay out of browser builds. To compare a trusted Studio checkout with dependencies installed, run the following from the SDK root.
@@ -213,6 +215,6 @@ The SDK test suite checks three fictional courses from `@trackdraw/schema/testin
 TRACKDRAW_STUDIO=../trackdraw npx vitest run tests/geometry/studio-parity.test.ts
 ```
 
-The command runs both implementations against the same fixed expectations. Studio and the SDK use different distance tables, so the Studio comparison allows 2 mm in flight length, 1 mm per camera coordinate, 0.001 per up-vector component and 0.0001 radians of bank. Both check smoothed points, planar length and Alkmaar dimensions. The viewer also checks centring and overflow when adapting a course to Alkmaar. Studio uses native venue coordinates.
+The command runs both implementations against the same fixed expectations. Studio and the SDK use different distance tables, so the Studio comparison allows 2 mm in flight length, 1 mm per camera coordinate, 0.001 per up-vector component and 0.0001 radians of bank. The comparison checks all smoothed 2D and 3D points, elevation samples, planar length and Alkmaar dimensions. The viewer also checks centring and overflow when adapting a course to Alkmaar. Studio uses native venue coordinates.
 
 When a comparison fails, inspect the input geometry and sampling before changing expected values. The reference values come from the SDK at `26f69d3` and were checked against Studio at `9103432d`.

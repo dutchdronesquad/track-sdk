@@ -3,8 +3,8 @@ import {
   getPolyline2DPoints,
   getPolylineSegment2DPoints,
   getPolylineSegment3DPoints,
-  getPolylineArrowMarkers,
-} from "./geometry";
+} from "@trackdraw/schema/geometry/race-line-smoothing";
+import { getPolylineArrowMarkers } from "./geometry";
 import { getDesignShapes } from "./design";
 import type { PolylinePoint, PolylineShape, TrackDesign } from "../types";
 import { DEFAULT_POLYLINE_STROKE_WIDTH } from "./constants";

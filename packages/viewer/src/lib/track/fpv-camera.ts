@@ -1,6 +1,6 @@
 // Camera pose and transported horizon adapted from TrackDraw Studio.
 import * as THREE from "three";
-import { smoothPolyline3D } from "./geometry";
+import { smoothPolyline3D } from "@trackdraw/schema/geometry/race-line-smoothing";
 import type { PolylineShape } from "../types";
 import type { FpvSettings } from "./fpv-settings";
 

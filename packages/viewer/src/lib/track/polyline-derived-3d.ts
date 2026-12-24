@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { getAdaptiveCurveSegments, smoothPolyline3D } from "./geometry";
+import { getAdaptiveCurveSegments } from "./geometry";
+import { smoothPolyline3D } from "@trackdraw/schema/geometry/race-line-smoothing";
 import type { PolylinePoint, PolylineShape } from "../types";
 
 type PolylineCurve3Data = {
