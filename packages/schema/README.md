@@ -82,6 +82,22 @@ const segmentCount = getAdaptiveCurveSegments(flight, 12);
 
 Pass the sampled 3D points from the smoothing example above. The viewer uses a density of 12 segments per metre. The helper defaults to 6 and accepts finite, non-negative densities. It accounts for 3D length, the number of input points and changes of direction. Fewer than two points return zero. Otherwise the result stays between 32 and 360 segments.
 
+## Race Line arrows
+
+```ts
+import { getPolylineArrowMarkers } from "@trackdraw/schema/geometry/race-line-arrows";
+
+const markers = getPolylineArrowMarkers(line.points, line.arrowSpacing ?? 15, {
+  closed: line.closed,
+  smooth: line.smooth,
+  samplesPerSegment: 18,
+});
+```
+
+Each marker gives `x` and `y` in metres and `angle` in radians from the positive x-axis. If you already have sampled plan points, use `arrowMarkersAlongCurve(plan, spacing, closed)` and include the closing edge for a lap. The plan omits arrows when the line is shorter than one interval.
+
+Use `arrowDistances(length, spacing, closed)` to iterate distances along your own curve. Open lines start one interval from the beginning and closed laps start half an interval in. The endpoint is excluded. The helpers distribute at most 1,000 arrows along a line.
+
 ## Geometry fixtures for Node.js tests
 
 Import `geometryFixtures` and `poseSettings` from `@trackdraw/schema/testing/geometry` in a test runner. The package root and the viewer do not import these fixtures. Browser resolution of this subpath is disabled.

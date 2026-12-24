@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from "vitest";
-import { getPolylineArrowMarkers } from "../../packages/viewer/src/lib/track/geometry";
+import { getPolylineArrowMarkers } from "@trackdraw/schema/geometry/race-line-arrows";
 import { createTextTexture } from "../../packages/viewer/src/components/canvas/preview3d/items/texture-cache";
 
 it("bounds arrow generation for tiny positive spacing", () => {

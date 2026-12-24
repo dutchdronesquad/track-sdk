@@ -68,6 +68,10 @@
       "types": "./dist/geometry/frame-gate.d.ts",
       "import": "./dist/geometry/frame-gate.js"
     },
+    "./geometry/race-line-arrows": {
+      "types": "./dist/geometry/race-line-arrows.d.ts",
+      "import": "./dist/geometry/race-line-arrows.js"
+    },
     "./geometry/race-line-metrics": {
       "types": "./dist/geometry/race-line-metrics.d.ts",
       "import": "./dist/geometry/race-line-metrics.js"

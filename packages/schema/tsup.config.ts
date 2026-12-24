@@ -7,6 +7,7 @@ export default defineConfig({
     presentation: "src/presentation.ts",
     "appearance/registry": "src/appearance/registry.ts",
     "geometry/frame-gate": "src/geometry/frame-gate.ts",
+    "geometry/race-line-arrows": "src/geometry/race-line-arrows.ts",
     "geometry/race-line-metrics": "src/geometry/race-line-metrics.ts",
     "geometry/race-line-segments": "src/geometry/race-line-segments.ts",
     "geometry/race-line-smoothing": "src/geometry/race-line-smoothing.ts",

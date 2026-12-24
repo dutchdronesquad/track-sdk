@@ -92,6 +92,12 @@ if (studio) {
   ]);
   it.each(geometryFixtures)("Studio follows $line.id", (fixture) => {
     const { line, placement } = fixture;
+    for (const arrowSpacing of [2.5, 15]) {
+      const marked = { ...line, showArrows: true, arrowSpacing };
+      const arrows = getPolyline2DDerived(marked).arrowMarkers;
+      expect(arrows.length).toBeGreaterThan(0);
+      expect(arrows).toEqual(lines.getPolyline2DDerived(marked).arrowMarkers);
+    }
     const derived = lines.getPolyline2DDerived(line);
     checkLine(fixture, derived);
     const options = { closed: line.closed, samplesPerSegment: 18 };

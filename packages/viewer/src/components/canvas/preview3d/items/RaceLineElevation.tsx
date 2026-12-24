@@ -1,3 +1,4 @@
+import { arrowDistances } from "@trackdraw/schema/geometry/race-line-arrows";
 import { SceneLabel } from "../SceneLabel";
 import { RaceLabels } from "../../../../i18n/race-labels";
 import { createLeadIn3D } from "../../../../lib/track/lead-in-3d";
@@ -98,15 +99,11 @@ export function RaceLineElevation({
     );
     const arrows = new THREE.BufferGeometry();
     const vertices: number[] = [];
-    const length = curve.getLength(),
-      spacing = Math.max(1, length / 1000, shape.arrowSpacing ?? 15);
-    const size = Math.max(0.22, radius * 3);
     if (shape.showArrows) {
-      for (
-        let d = shape.closed ? spacing * 0.5 : spacing;
-        d < length;
-        d += spacing
-      ) {
+      const length = curve.getLength();
+      const spacing = Math.max(1, shape.arrowSpacing ?? 15);
+      const size = Math.max(0.22, radius * 3);
+      for (const d of arrowDistances(length, spacing, shape.closed ?? false)) {
         const center = curve.getPointAt(d / length);
         center.y += radius + 0.015;
         const forward = curve.getTangentAt(d / length);
