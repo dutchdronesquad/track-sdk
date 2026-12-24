@@ -1,11 +1,12 @@
 "use client";
 
 import type { Controller, ViewerLayers } from "./controller";
-import { ViewerIcon } from "./components/ViewerIcon";
+import { ViewerToolbar } from "./components/ViewerToolbar";
 import { AppearanceProvider } from "./appearance/context";
 import { getScenePlacement } from "./viewer-3d/scene-placement";
 import {
   useMemo,
+  useRef,
   lazy,
   Suspense,
   useLayoutEffect,
@@ -17,7 +18,9 @@ import { useWebglSupport } from "./capabilities/useWebglSupport";
 import { Viewer3DBoundary } from "./capabilities/Viewer3DBoundary";
 import { TooltipProvider } from "./components/AppTooltip";
 import { ViewerContainerContext } from "./components/viewer-container";
-import TrackViewer2D from "./viewer-2d/TrackViewer2D";
+import TrackViewer2D, {
+  type TrackViewer2DHandle,
+} from "./viewer-2d/TrackViewer2D";
 import { RaceLabels } from "./i18n/race-labels";
 import { mergeViewerLabels, DEFAULT_VIEWER_LABELS } from "./i18n/labels";
 import { viewerScenes, type TrackDrawViewerOptions } from "./viewer-options";
@@ -34,12 +37,12 @@ export function TrackViewer({
   view = "2d",
   showViewControls = presentation !== "transparent",
   onViewStateChange,
-  onViewChange,
+  scenes,
   assetsBaseUrl,
   assetResolver,
   scene3D = "auto",
   showScenePicker = false,
-  onSceneChange,
+
   showSafetyNets,
   camera3D,
   flight: flyThrough,
@@ -51,7 +54,7 @@ export function TrackViewer({
   show3DAxes = false,
   gateBackColors,
   unitSystem,
-  theme = "light",
+  theme: requestedTheme = "light",
   labels,
   forceWebglUnsupported = false,
 }: Omit<TrackDrawViewerOptions, "layers"> & {
@@ -59,10 +62,30 @@ export function TrackViewer({
   showCameraControls: boolean;
   showFlightControls: boolean;
   resetRevision?: number;
-  controller?: Controller;
+  controller: Controller;
 }) {
   const transparent = presentation === "transparent";
-  const [localReset, setLocalReset] = useState(0);
+  const plan = useRef<TrackViewer2DHandle>(null);
+  useLayoutEffect(
+    () =>
+      controller.bindPlan(() => {
+        if (!plan.current) return false;
+        plan.current.fitToWindow();
+        return true;
+      }),
+    [controller]
+  );
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    if (requestedTheme !== "auto") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => setDark(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [requestedTheme]);
+  const theme =
+    requestedTheme === "auto" ? (dark ? "dark" : "light") : requestedTheme;
   const webgl = useWebglSupport(forceWebglUnsupported);
   const [failed3D, setFailed3D] = useState(false);
 
@@ -74,31 +97,27 @@ export function TrackViewer({
   );
   const available3D = webgl === "supported" && !failed3D;
   const active3D = available3D && view === "3d";
-  const cameraUI =
-    !transparent &&
-    !!(showCameraControls || (flyThrough && showFlightControls));
-  const picker = showScenePicker && active3D && !transparent;
   const scene = scene3D === "auto" ? (design.field.venue ?? "grid") : scene3D;
   const placement = useMemo(
     () => getScenePlacement(design, transparent ? "grid" : scene),
     [design, transparent, scene]
   );
   const handle3DFailure = () => {
-    controller?.error("webgl-lost", "The 3D renderer is unavailable.");
+    controller.error("webgl-lost", "The 3D renderer is unavailable.");
     setFailed3D(true);
   };
   if (view === "3d" && !has3DLoaded) {
     setHas3DLoaded(true);
   }
   useLayoutEffect(() => {
-    controller?.update({
+    controller.update({
       view: active3D ? "3d" : "2d",
       available3D,
       scene: scene3D,
       layers,
       sceneFit: placement.tooLarge ? "too-large" : "fits",
     });
-    if (!available3D) controller?.clear();
+    if (!available3D) controller.clear();
   }, [controller, active3D, available3D, scene3D, layers, placement]);
   useEffect(() => {
     if (webgl === "pending") return;
@@ -111,11 +130,6 @@ export function TrackViewer({
       className="trackdraw-viewer"
       data-interaction={mode}
       data-theme={theme}
-      data-camera-ui={cameraUI || undefined}
-      data-floating={
-        (cameraUI && active3D && (showViewControls || picker)) || undefined
-      }
-      data-scene-picker={(cameraUI && picker) || undefined}
       data-presentation={presentation}
       style={{
         background: transparent ? "transparent" : undefined,
@@ -133,61 +147,22 @@ export function TrackViewer({
             value={mergeViewerLabels({ canvasOverlay: labels }).canvasOverlay}
           >
             <TooltipProvider>
-              {(showViewControls && available3D) || picker ? (
-                <div
-                  data-viewer-toolbar
-                  role="group"
-                  aria-label="View"
-                  className="border-border bg-card flex shrink-0 flex-wrap items-center gap-1 border-b p-2"
-                >
-                  {showViewControls && (
-                    <div className="viewer-views">
-                      {(["2d", "3d"] as const).map((next) => (
-                        <button
-                          key={next}
-                          type="button"
-                          aria-pressed={(active3D ? "3d" : "2d") === next}
-                          onClick={() => {
-                            onViewChange?.(next);
-                          }}
-                          className="border-border text-foreground hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-primary min-h-11 min-w-12 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-                        >
-                          {next.toUpperCase()}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {picker && (
-                    <div className={cameraUI ? "viewer-scene" : "contents"}>
-                      {cameraUI && <ViewerIcon name="scene" />}
-                      <select
-                        aria-label={
-                          labels?.scenePicker ??
-                          DEFAULT_VIEWER_LABELS.canvasOverlay.scenePicker
-                        }
-                        value={scene3D}
-                        className="border-border bg-card text-foreground focus-visible:outline-primary ml-auto min-h-11 max-w-full min-w-0 rounded-md border px-2 text-sm font-medium focus-visible:outline-2"
-                        onChange={(event) => {
-                          const next = viewerScenes.find(
-                            (value) => value === event.currentTarget.value
-                          );
-                          if (next) onSceneChange?.(next);
-                        }}
-                      >
-                        {viewerScenes.map((value) => (
-                          <option key={value} value={value}>
-                            {labels?.scenes?.[value] ??
-                              DEFAULT_VIEWER_LABELS.canvasOverlay.scenes?.[
-                                value
-                              ]}
-                          </option>
-                        ))}
-                      </select>
-                      {cameraUI && <ViewerIcon name="down" />}
-                    </div>
-                  )}
-                </div>
-              ) : null}
+              <ViewerToolbar
+                api={controller.api}
+                container={container}
+                camera={showCameraControls}
+                view={showViewControls}
+                reset={showResetControl}
+                flight={showFlightControls}
+                fullscreen={
+                  Array.isArray(controls) && controls.includes("fullscreen")
+                }
+                scenes={
+                  showScenePicker && !transparent
+                    ? [...new Set(scenes ?? viewerScenes)]
+                    : undefined
+                }
+              />
               <div
                 onWheelCapture={onWheelCapture}
                 data-viewer-canvas
@@ -198,7 +173,7 @@ export function TrackViewer({
                   className="absolute inset-0"
                 >
                   <TrackViewer2D
-                    showFit={controls === undefined || showCameraControls}
+                    ref={plan}
                     interaction={mode}
                     design={design}
                     unitSystem={unitSystem}
@@ -232,10 +207,10 @@ export function TrackViewer({
                           showGrid={layers.grid}
                           showRaceLine={layers.raceLine}
                           autoCurtain={layers.curtain === "auto"}
-                          showFlightControls={showFlightControls}
+
                           safetyNets={showSafetyNets}
                           presentation={transparent}
-                          resetRevision={`${resetRevision}:${localReset}`}
+                          resetRevision={String(resetRevision)}
                           design={design}
                           theme={theme}
                           assetsBaseUrl={assetsBaseUrl}
@@ -243,9 +218,7 @@ export function TrackViewer({
                           camera={camera3D}
                           flyThrough={transparent ? undefined : flyThrough}
                           autoRotate={camera?.rotate}
-                          showCameraControls={
-                            !transparent && showCameraControls
-                          }
+
                           showGizmo={show3DAxes}
                           gateBackColors={gateBackColors}
                           active={active3D}
@@ -272,17 +245,6 @@ export function TrackViewer({
                     {labels?.unavailable3D ??
                       DEFAULT_VIEWER_LABELS.canvasOverlay.unavailable3D}
                   </div>
-                ) : null}
-                {showResetControl && active3D ? (
-                  <button
-                    type="button"
-                    data-viewer-reset=""
-                    onClick={() => setLocalReset((value) => value + 1)}
-                    className={`border-border bg-card text-foreground focus-visible:outline-primary absolute ${!transparent && (flyThrough || showCameraControls) ? "top-2 left-2" : "right-2 bottom-2"} min-h-11 rounded-md border px-3 py-2 focus-visible:outline-2`}
-                  >
-                    {labels?.resetOverview ??
-                      DEFAULT_VIEWER_LABELS.canvasOverlay.resetOverview}
-                  </button>
                 ) : null}
               </div>
             </TooltipProvider>

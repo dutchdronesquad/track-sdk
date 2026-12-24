@@ -171,7 +171,13 @@ const viewer = await mountTrack("#track", {
 });
 ```
 
-For an interactive embed, set `flight: { loop: true }` and `controls: "auto"`. Visitors can start, pause, resume or stop a flight, toggle top view and rotate the overview. The controls only appear in framed 3D. Drag the timeline or use the arrow keys to pause at a specific point, then press Resume. The built-in 3D toolbar floats over the course when camera or flight controls are enabled. Compact embeds show icons for top view and rotation. Set `camera: { rotate: true }` to orbit the current target once per minute, including in transparent presentations. All motion is opt-in. When both modes are requested, a playable flight takes priority.
+The floating toolbar stays in place when you switch views. Use **More options** to fit the track in either view or choose a top view or slow rotation in 3D. Set `controls: ["flight", "view", "camera", "scene", "fullscreen"]` to include the optional scene and fullscreen controls. Limit the scene list with `scenes: ["auto", "grid", "hall"]`. Fullscreen requires browser and embed permission.
+
+Choose **Fly** to start a flight. Arrow keys on the timeline pause and seek by half a second. Escape closes the menu or stops the flight. **If you enable autoplay with `controls: false`, you must provide your own pause control** that calls `viewer.flight.pause()`.
+
+Set `theme: "auto"` to follow the system colour scheme. The toolbar has light and dark defaults. Override `--trackdraw-surface`, `--trackdraw-text`, `--trackdraw-border`, `--trackdraw-active` and `--trackdraw-accent` on the viewer container to match your site.
+
+Set `camera: { rotate: true }` to orbit the current target once per minute, including in transparent presentations. A playable autoplay flight takes priority.
 
 - A single flight starts at the pads when the closed route has an approach. A looping flight skips the approach and repeats only the closed lap. Open lines always finish at the final waypoint. The camera returns to the previous orbit on stop or completion.
 - The first usable Race Line is selected unless `flight.raceLineId` names a specific line. Missing or stationary routes leave the overview available. By default the height curtain stays hidden during flight and pause. Switching to 2D pauses playback until explicitly resumed. Call `viewer.resetOverview()` to exit playback or rotation.

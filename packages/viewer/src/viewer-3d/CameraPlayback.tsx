@@ -1,10 +1,9 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls } from "three-stdlib";
 import { PRESENTATION_FOV } from "./presentation-camera";
-import { ViewerIcon } from "../components/ViewerIcon";
-import { RaceLabels } from "../i18n/race-labels";
+
 import { createFpvFlightPath } from "../lib/track/fpv-camera";
 import {
   advanceFpvProgress,
@@ -110,7 +109,7 @@ export function useCameraPlayback(
   useLayoutEffect(() => {
     if (!flying) {
       timeline.takeSeek();
-      timeline.update(0, 0);
+      timeline.update(0);
     }
   }, [timeline, flying, path]);
   return {
@@ -127,155 +126,24 @@ export function useCameraPlayback(
 }
 type Playback = ReturnType<typeof useCameraPlayback>;
 
-export function CameraButtons({
-  playback,
-  showCameraControls,
-  showFlightControls,
-}: {
-  playback: Playback;
-  showCameraControls: boolean;
-  showFlightControls: boolean;
-}) {
-  const labels = useContext(RaceLabels);
-  const {
-    mode,
-    setMode,
-    flying,
-    path,
-    timeline: { slider, elapsed, seek },
-  } = playback;
-  if (
-    flying
-      ? !showFlightControls
-      : !showCameraControls && !(path && showFlightControls)
-  )
-    return null;
-  const paused = mode === "paused";
-  const duration = path ? path.playbackLength / playback.settings.speedMps : 0;
-  return (
-    <div data-camera-controls="" data-flight={flying || undefined}>
-      {flying ? (
-        <>
-          <button
-            key="play"
-            className="viewer-play"
-            type="button"
-            title={paused ? labels.resumeFlight : labels.pauseFlight}
-            onClick={() => setMode(paused ? "flight" : "paused")}
-          >
-            <ViewerIcon name={paused ? "play" : "pause"} />
-            <span className="sr-only">
-              {paused ? labels.resumeFlight : labels.pauseFlight}
-            </span>
-          </button>
-          <span className="viewer-clock">
-            <span ref={elapsed}>0:00</span>
-            <span className="viewer-duration"> / {clock(duration)}</span>
-          </span>
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.001"
-            defaultValue="0"
-            aria-label={labels.flightPosition}
-            ref={slider}
-            onInput={(event) => {
-              seek(event.currentTarget.valueAsNumber);
-              setMode("paused");
-            }}
-          />
-          <button
-            type="button"
-            title={labels.stopFlight}
-            onClick={() => setMode("orbit")}
-          >
-            <ViewerIcon name="stop" />
-            <span className="sr-only">{labels.stopFlight}</span>
-          </button>
-        </>
-      ) : (
-        <>
-          {showCameraControls &&
-            (["top", "rotate"] as const).map((value) => {
-              const label = value === "top" ? labels.topView : labels.rotate;
-              return (
-                <button
-                  type="button"
-                  key={value}
-                  title={label}
-                  aria-label={label}
-                  aria-pressed={mode === value}
-                  onClick={() => setMode(mode === value ? "orbit" : value)}
-                >
-                  <ViewerIcon name={value} />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          {showFlightControls && path && (
-            <button
-              key="play"
-              className="viewer-play"
-              type="button"
-              onClick={() => setMode("flight")}
-            >
-              <ViewerIcon name="play" />
-              <span>{labels.flyThrough}</span>
-            </button>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-function clock(seconds: number) {
-  return (
-    Math.floor(seconds / 60) +
-    ":" +
-    String(Math.floor(seconds % 60)).padStart(2, "0")
-  );
-}
-
-// The DOM controls and the WebGL canvas are separate React roots. Keep
-// playback time local to one viewer without rendering React on every frame.
 function createTimeline() {
-  let input: HTMLInputElement | null = null;
-  let label: HTMLSpanElement | null = null;
-  let requested: number | undefined;
-  let position = 0;
+  let position = 0,
+    requested: number | undefined;
   return {
     position: () => requested ?? position,
-    slider(node: HTMLInputElement | null) {
-      input = node;
-    },
-    elapsed(node: HTMLSpanElement | null) {
-      label = node;
-    },
     seek(value: number) {
       requested = value;
     },
     takeSeek() {
-      const position = requested;
+      const next = requested;
       requested = undefined;
-      return position;
+      return next;
     },
-    update(progress: number, duration: number) {
-      position = progress;
-      if (!input || !label) return;
-      const time = clock(progress * duration);
-      if (label.textContent !== time) label.textContent = time;
-      if (input.getAttribute("aria-valuetext") !== time)
-        input.setAttribute("aria-valuetext", time);
-      const rounded = progress.toFixed(3);
-      if (input.valueAsNumber !== Number(rounded)) input.value = rounded;
-      const fill = Number(rounded) * 100 + "%";
-      if (input.style.getPropertyValue("--played") !== fill)
-        input.style.setProperty("--played", fill);
+    update(value: number) {
+      position = value;
     },
   };
 }
-
 const vertical = new THREE.Vector3(0, 1, 0);
 export function CameraPlayback({
   playback,
@@ -303,7 +171,7 @@ export function CameraPlayback({
     progress.current = 0;
     bank.current = 0;
     lastReport.current = -Infinity;
-    timeline.update(0, 0);
+    timeline.update(0);
   }, [path, flying, timeline]);
   useLayoutEffect(() => {
     first.current = true;
@@ -362,7 +230,7 @@ export function CameraPlayback({
         loop && path.closed
       );
     }
-    timeline.update(progress.current, path.playbackLength / settings.speedMps);
+    timeline.update(progress.current);
     if (playback.controller) {
       const now = performance.now();
       if (

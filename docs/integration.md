@@ -69,13 +69,14 @@ These names describe the development build. The [React example](../demo/control-
 | `onViewStateChange`               | Reports effective `{ view, available3D }` after WebGL detection and fallback.                                                                                                                                                |
 | `scene`, `onSceneChange`          | Use `"auto"` for the saved venue or grid. Choose `"grid"`, `"daylight"`, `"hall"` or `"alkmaar"` explicitly. The callback receives scene selections.                                                                         |
 | `background`                      | `"framed"` starts in 2D. `"transparent"` starts in 3D with a bounded course and no surrounding scenery.                                                                                                                      |
-| `controls`                        | `false` hides buttons. `"auto"` enables view, camera and available flight controls. An array selects from `"view"`, `"scene"`, `"camera"` and `"flight"`. Fullscreen, sharing and track information belong to the host.      |
+| `controls`                        | `false` hides buttons. `"auto"` enables view, camera and available flight controls. An array selects from `"view"`, `"scene"`, `"camera"`, `"flight"` and `"fullscreen"`.                                                    |
+| `scenes`                          | Scenes to offer when the scene picker is enabled. Defaults to all scenes.                                                                                                                                                    |
 | `layers`                          | Partial object with boolean `raceLine`, `obstacleNumbers`, `grid` and boolean or `"auto"` `curtain`. Auto hides the curtain during playback and pause. Hiding the line leaves playback available.                            |
 | `interaction`                     | `"page"` shares gestures, `"full"` captures gestures and `"none"` disables course input.                                                                                                                                     |
 | `camera3D`, `camera`              | Override the framed overview with `position`, `target` and optional positive `minDistance` in metres. Use `camera: { rotate: true }` to start rotating.                                                                      |
 | `flight`                          | Pass `{}` to enable framed playback. Options are `autoplay`, `loop` (closed laps only), `speed` (1–40 m/s, default 7), `raceLineId` (first flyable line by default), `fov` (40–120°), `uptilt` (0–60°) and `bankingEnabled`. |
 | `show3DAxes`, `showSafetyNets`    | Enable the orientation overlay or toggle the Alkmaar safety nets.                                                                                                                                                            |
-| `theme`, `unitSystem`             | Light or dark theme and metric or imperial display units.                                                                                                                                                                    |
+| `theme`, `unitSystem`             | Light, dark or automatic theme and metric or imperial display units.                                                                                                                                                         |
 | `labels`                          | Override individual strings or the grid label formatter.                                                                                                                                                                     |
 | `assetsBaseUrl`, `gateBackColors` | Resolve catalog assets against a base URL or supply transient panel back colours by shape ID.                                                                                                                                |
 | `forceWebglUnsupported`           | Simulate the 2D fallback in tests.                                                                                                                                                                                           |
@@ -102,6 +103,12 @@ State includes `view`, `available3D`, `scene`, `sceneFit` (`"fits"` or `"too-lar
 | `error`          | Runtime `{ code, message }` with `"asset-failed"` or `"webgl-lost"`. Initial load errors reject the mount promise. A failed replacement also rejects `setSource()`. |
 
 By default a wheel or vertical swipe scrolls the page. Hold Ctrl or Cmd while scrolling to zoom, swipe horizontally to pan in 2D or orbit in 3D, or use two fingers to zoom and pan. Override `labels.wheelHint` to translate the zoom hint. Fullscreen automatically captures gestures in page mode. Built-in buttons still work with `interaction: "none"`.
+
+The floating toolbar stays in place when you switch views. Use **More options** to fit the track in either view or choose a top view or slow rotation in 3D. Set `controls: ["flight", "view", "camera", "scene", "fullscreen"]` to include the optional scene and fullscreen controls. Limit the scene list with `scenes: ["auto", "grid", "hall"]`. Fullscreen requires browser and embed permission.
+
+Choose **Fly** to start a flight. Arrow keys on the timeline pause and seek by half a second. Escape closes the menu or stops the flight. **If you enable autoplay with `controls: false`, you must provide your own pause control** that calls `viewer.flight.pause()`.
+
+Set `theme: "auto"` to follow the system colour scheme. The toolbar has light and dark defaults. Override `--trackdraw-surface`, `--trackdraw-text`, `--trackdraw-border`, `--trackdraw-active` and `--trackdraw-accent` on the viewer container to match your site.
 
 ## Portable track contract
 

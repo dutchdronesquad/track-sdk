@@ -5,6 +5,14 @@
 import type { ViewerScene } from "../viewer-options";
 export interface TrackViewerLabels {
   canvasOverlay: {
+    view?: string;
+    view2D?: string;
+    view3D?: string;
+    moreOptions?: string;
+    fitTrack?: string;
+    fullscreen?: string;
+    exitFullscreen?: string;
+    flightTime?: (elapsed: number, duration: number) => string;
     topView?: string;
     rotate?: string;
     flyThrough?: string;
@@ -28,13 +36,20 @@ export interface TrackViewerLabels {
 
 export const DEFAULT_VIEWER_LABELS: TrackViewerLabels = {
   canvasOverlay: {
-    topView: "Top view",
-    rotate: "Rotate",
-    flyThrough: "Fly through",
+    view: "View",
+    view2D: "2D",
+    view3D: "3D",
+    moreOptions: "More options",
+    fitTrack: "Fit track",
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
+    topView: "View from above",
+    rotate: "Rotate slowly",
+    flyThrough: "Fly",
     flightPosition: "Flight position",
     pauseFlight: "Pause",
     resumeFlight: "Resume",
-    stopFlight: "Stop",
+    stopFlight: "Stop flight",
     scenePicker: "3D scene",
     scenes: {
       auto: "Auto",

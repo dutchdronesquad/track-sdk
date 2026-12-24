@@ -1,3 +1,4 @@
+import { checkCompactToolbar } from "./toolbar.browser.mjs";
 import { checkEmbed } from "./embed.browser.mjs";
 import { checkExamples } from "./examples.browser.mjs";
 import { checkDocsLayout } from "./docs-layout.browser.mjs";
@@ -25,6 +26,7 @@ const browser = await chromium.launch({
 });
 try {
   await checkEmbed(browser);
+  await checkCompactToolbar(browser);
   const page = await browser.newPage({
     viewport: { width: 1024, height: 740 },
   });

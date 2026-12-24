@@ -535,6 +535,10 @@ export function searchGuides(query: string) {
     )
     .sort(
       (a, b) =>
-        Number(normalize(b.title) === key) - Number(normalize(a.title) === key)
+        Number(normalize(b.title) === key) -
+          Number(normalize(a.title) === key) ||
+        (normalize(a.title) === key && normalize(b.title) === key
+          ? Number(b.source === "Setting") - Number(a.source === "Setting")
+          : 0)
     );
 }

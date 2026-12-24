@@ -169,214 +169,197 @@
   }
 }
 
-.trackdraw-viewer .viewer-views {
-  display: contents;
+.trackdraw-viewer {
+  container: td-viewer / size;
+  --bar-surface: var(--trackdraw-surface, #fff);
+  --bar-text: var(--trackdraw-text, #142335);
+  --bar-border: var(--trackdraw-border, #748396);
+  --bar-active: var(--trackdraw-active, #dae5f2);
+  --bar-accent: var(--trackdraw-accent, #075bbd);
+  --bar-size: 36px;
 }
-.trackdraw-viewer[data-camera-ui] {
-  container: td-camera / inline-size;
-  --control-fill: color-mix(in srgb, var(--card) 95%, transparent);
-  --control-shadow: 0 2px 6px #071a3014, 0 6px 22px #071a3029;
-  --action: #0964d9;
-  --ink: color-mix(in srgb, var(--foreground) 83%, #42638d);
+.trackdraw-viewer[data-theme="dark"] {
+  --bar-surface: var(--trackdraw-surface, #172230);
+  --bar-text: var(--trackdraw-text, #f4f7fb);
+  --bar-border: var(--trackdraw-border, #90a2b8);
+  --bar-active: var(--trackdraw-active, #394e67);
+  --bar-accent: var(--trackdraw-accent, #8ac5ff);
 }
-.trackdraw-viewer[data-floating] [data-viewer-toolbar] {
+@media (pointer: coarse) {
+  .trackdraw-viewer {
+    --bar-size: 44px;
+  }
+}
+.trackdraw-viewer [data-viewer-toolbar],
+.trackdraw-viewer .viewer-options {
   position: absolute;
-  inset: 12px 12px auto;
-  z-index: 25;
-  pointer-events: none;
-  padding: 0;
-  border: none;
-  background: transparent;
-  flex-wrap: nowrap;
-  gap: 8px;
-}
-.trackdraw-viewer[data-camera-ui] .viewer-views,
-.trackdraw-viewer .viewer-scene,
-.trackdraw-viewer [data-camera-controls] {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   padding: 4px;
-  pointer-events: auto;
-  border-radius: 16px;
-  background: var(--control-fill);
-  box-shadow: var(--control-shadow);
-  backdrop-filter: blur(14px);
-  color: var(--ink);
-  font:
-    600 14px/1.2 system-ui,
-    sans-serif;
+  border: 1px solid var(--bar-border);
+  border-radius: 15px;
+  box-shadow: 0 2px 8px #08152929;
+  background: var(--bar-surface);
+  color: var(--bar-text);
+  font: 600 14px/1.2 var(--font-sans);
 }
-.trackdraw-viewer[data-camera-ui]:not([data-floating]) .viewer-views {
-  background: var(--muted);
-  box-shadow: none;
-}
-.trackdraw-viewer[data-camera-ui] .viewer-views button,
-.trackdraw-viewer [data-camera-controls] button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  font: inherit;
-  color: inherit;
-  white-space: nowrap;
-  background: transparent;
-}
-.trackdraw-viewer[data-camera-ui] .viewer-views button:hover,
-.trackdraw-viewer [data-camera-controls] button:hover {
-  background: var(--muted);
-}
-.trackdraw-viewer[data-camera-ui] .viewer-views [aria-pressed="true"],
-.trackdraw-viewer [data-camera-controls] .viewer-play {
-  background: var(--action);
-  color: white;
-}
-.trackdraw-viewer [data-camera-controls] .viewer-play:hover,
-.trackdraw-viewer[data-camera-ui] .viewer-views [aria-pressed="true"]:hover {
-  background: #0754ba;
-}
-.trackdraw-viewer [data-camera-controls] [aria-pressed="true"] {
-  background: #dfedff;
-  color: #074da6;
-}
-.trackdraw-viewer[data-camera-ui] :is(button, input, select):focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 1px;
-}
-.trackdraw-viewer .viewer-scene {
-  position: relative;
-  margin-left: auto;
-  min-width: 0;
-  padding: 4px;
-}
-.trackdraw-viewer .viewer-scene svg {
-  position: absolute;
-  left: 14px;
-  pointer-events: none;
-}
-.trackdraw-viewer .viewer-scene svg:last-child {
-  left: auto;
-  right: 11px;
-  width: 16px;
-}
-.trackdraw-viewer .viewer-scene select {
-  appearance: none;
-  cursor: pointer;
-  background: transparent;
-  border: 0;
-  border-radius: 12px;
-  padding: 0 30px 0 36px;
-  min-width: 0;
-  min-height: 44px;
-  color: inherit;
-  font: inherit;
-  text-overflow: ellipsis;
-}
-.trackdraw-viewer .viewer-scene option {
-  background: var(--card);
-  color: var(--foreground);
-}
-.trackdraw-viewer[data-scene-picker] [data-axis-overlay] {
-  top: 72px;
-}
-.trackdraw-viewer[data-floating] [data-viewer-reset] {
-  top: 72px;
-  bottom: auto;
-}
-.trackdraw-viewer [data-camera-controls] {
-  position: absolute;
-  bottom: 14px;
+.trackdraw-viewer [data-viewer-toolbar] {
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(100% - 24px);
+  z-index: 35;
   width: max-content;
+  max-width: calc(100% - 16px);
+}
+.trackdraw-viewer [data-viewer-toolbar] :is(button, label) {
+  display: flex;
+  align-items: center;
   justify-content: center;
-}
-.trackdraw-viewer [data-camera-controls] button span:not(.sr-only) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.trackdraw-viewer [data-camera-controls] svg {
+  gap: 6px;
   flex: none;
-}
-.trackdraw-viewer [data-camera-controls] .viewer-play {
-  padding-inline: 16px;
-}
-.trackdraw-viewer [data-camera-controls][data-flight] {
-  width: 380px;
-  gap: 10px;
-}
-.trackdraw-viewer [data-flight] button.viewer-play {
-  padding: 0;
-}
-.trackdraw-viewer [data-flight] button:last-child {
-  padding: 0;
-}
-.trackdraw-viewer .viewer-clock {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  min-width: var(--bar-size);
+  height: var(--bar-size);
+  padding: 0 7px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
   white-space: nowrap;
 }
-.trackdraw-viewer .viewer-duration {
-  color: var(--muted-foreground);
-  font-weight: 500;
+.trackdraw-viewer [data-viewer-toolbar] svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
-.trackdraw-viewer [data-flight] input {
-  flex: 1;
+.trackdraw-viewer .viewer-views {
+  display: flex;
+  gap: 2px;
+}
+.trackdraw-viewer
+  [data-viewer-toolbar]
+  button:is([aria-pressed="true"], [aria-expanded="true"], :enabled:hover),
+.trackdraw-viewer .viewer-options label:hover {
+  background: var(--bar-active);
+}
+.trackdraw-viewer [data-viewer-toolbar] button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--bar-text);
+}
+.trackdraw-viewer
+  [data-viewer-toolbar]
+  :is(button, input, select):focus-visible {
+  outline: 2px solid var(--bar-text);
+  outline-offset: 1px;
+}
+.trackdraw-viewer [data-viewer-toolbar] :disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.trackdraw-viewer [data-viewer-toolbar] .viewer-fly,
+.trackdraw-viewer [data-viewer-toolbar] .viewer-fly:enabled:hover {
+  background: var(--bar-accent);
+  color: var(--bar-surface);
+  padding: 0 11px 0 8px;
+}
+.trackdraw-viewer .viewer-fly span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(100px, calc(100cqw - 230px));
+}
+.trackdraw-viewer .viewer-options {
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  align-items: stretch;
+  width: max-content;
+  min-width: min(200px, 90cqw);
+  max-width: calc(100cqw - 16px);
+  max-height: calc(100cqh - var(--bar-size) - 40px);
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.trackdraw-viewer .viewer-options[hidden] {
+  display: none;
+}
+.trackdraw-viewer .viewer-options :is(button, label) {
+  justify-content: flex-start;
+  padding-inline: 10px;
+  gap: 10px;
+  white-space: normal;
+  text-align: left;
+}
+.trackdraw-viewer .viewer-options select {
   min-width: 0;
+  flex: 1;
+  height: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+.trackdraw-viewer .viewer-options option {
+  color: var(--bar-text);
+  background: var(--bar-surface);
+}
+.trackdraw-viewer [data-viewer-toolbar][data-flight] {
+  width: min(560px, calc(100% - 24px));
+  gap: 8px;
+}
+.trackdraw-viewer .viewer-clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.trackdraw-viewer [data-viewer-toolbar] input {
   appearance: none;
-  cursor: pointer;
-  height: 44px;
-  margin: 0;
+  min-width: 0;
+  flex: 1;
+  height: var(--bar-size);
   background: linear-gradient(
       to right,
-      var(--action) var(--played, 0%),
-      color-mix(in srgb, var(--foreground) 18%, transparent) 0
+      var(--bar-accent) var(--played),
+      var(--bar-border) 0
     )
-    center / 100% 5px no-repeat;
+    center / 100% 4px no-repeat;
 }
-.trackdraw-viewer [data-flight] input::-webkit-slider-thumb {
+.trackdraw-viewer [data-viewer-toolbar] input::-webkit-slider-thumb {
   appearance: none;
-  width: 15px;
-  height: 15px;
-  background: var(--action);
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
+  background: var(--bar-text);
 }
-.trackdraw-viewer [data-flight] input::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
-  background: var(--action);
-  border-radius: 50%;
+.trackdraw-viewer [data-viewer-toolbar] input::-moz-range-thumb {
   border: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bar-text);
 }
-@container td-camera (max-width: 410px) {
-  .trackdraw-viewer [data-camera-controls] [aria-pressed] span {
-    display: none;
-  }
-  .trackdraw-viewer [data-camera-controls] [aria-pressed] {
-    padding: 0;
-  }
-  .trackdraw-viewer .viewer-scene svg:first-child {
-    display: none;
-  }
-  .trackdraw-viewer .viewer-scene select {
-    padding-left: 10px;
-  }
-  .trackdraw-viewer[data-floating] [data-viewer-toolbar] {
-    inset: 8px 8px auto;
-  }
+.trackdraw-viewer [data-viewer-toolbar][data-idle] {
+  opacity: 0;
+  pointer-events: none;
 }
-@container td-camera (max-width: 295px) {
+.trackdraw-viewer .viewer-progress {
+  position: absolute;
+  z-index: 35;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--bar-accent);
+  pointer-events: none;
+}
+@container td-viewer (width < 380px) {
   .trackdraw-viewer .viewer-duration {
     display: none;
   }
-  .trackdraw-viewer [data-camera-controls][data-flight] {
-    gap: 4px;
+}
+@container td-viewer (width < 260px) {
+  .trackdraw-viewer [data-viewer-toolbar] .viewer-fly span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 }
 

@@ -32,6 +32,7 @@ export function PreviewNotice({
             change({
               camera: undefined,
               controls: undefined,
+              scenes: undefined,
               flight: undefined,
             })
           }
