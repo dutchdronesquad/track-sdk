@@ -62,6 +62,7 @@ export interface ProjectPage {
   hasMore: boolean;
 }
 export interface ClientOptions {
+  /** Server-side bearer credential. Never send this to the browser or store it in a presentation. */
   apiKey: string;
   /** Must match the team bound to the bearer key. Omit for personal keys. */
   teamId?: string;
