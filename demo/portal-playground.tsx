@@ -169,6 +169,11 @@ export function Playground({
     (narrow ? "m" : "") +
     "-" +
     (options.theme === "dark" ? "dark" : "light");
+  const pictureUrl = local.breakwater
+    ? options.theme === "dark"
+      ? liveDark
+      : liveLight
+    : pictures[picture];
   const flightPreview =
     poster && controls && state?.cameraReady && state.flightAvailable;
   useEffect(() => {
@@ -318,31 +323,13 @@ export function Playground({
               (transparent ? " checkerboard" : "")
             }
           >
-            <div
-              onPointerMove={() => engage(true)}
-              onPointerDown={() => engage(true)}
-              onFocus={() => engage(true)}
-              onWheel={() => engage(true)}
-            >
-              <Screen
-                host={viewer.host}
-                error={viewer.error}
-                state={viewer.state}
-              />
-              {poster && (
-                <img
-                  className="pg-poster"
-                  alt=""
-                  src={
-                    local.breakwater
-                      ? options.theme === "dark"
-                        ? liveDark
-                        : liveLight
-                      : pictures[picture]
-                  }
-                />
-              )}
-            </div>
+            <Screen
+              host={viewer.host}
+              error={viewer.error}
+              state={viewer.state}
+              poster={poster ? pictureUrl : undefined}
+              onPosterDismiss={() => engage(true)}
+            />
             {!narrow && local.alert}
           </div>
           {controls ? (

@@ -555,14 +555,6 @@
 .pg-stage {
   position: relative;
 }
-.pg-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
 .pg-timeline {
   position: relative;
   display: flex;
@@ -634,8 +626,8 @@
 .playground .pg-formats .lab-button {
   border-bottom: 0;
 }
-.pg-stage:has(.pg-poster) .lab-screen {
-  opacity: 0;
+.pg-stage:has(.viewer-poster) {
+  overflow: hidden;
 }
 @media (max-width: 800px) {
   .playground .pg-settings summary {

@@ -2,13 +2,26 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 export async function checkPresets(page, base) {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.mouse.move(0, 0);
   await page.goto(base + "/playground");
+  const poster = page.locator(".pg-stage .viewer-poster");
+  await poster.waitFor();
+  await poster.evaluate((image) => image.decode());
+  assert.deepEqual(
+    await poster.boundingBox(),
+    await page.locator(".pg-stage .viewer-mount").boundingBox()
+  );
+  await page.locator(".pg-stage").hover();
+  await poster.waitFor({ state: "detached" });
+  await page.mouse.move(0, 0);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const press = (name) => button(name).press("Enter");
   const options = () => new URL(page.url()).searchParams;
   const track = page.locator(".pg-track>button");
   const code = async () =>
     JSON.parse(await page.locator(".pg-code code").first().innerText());
+  await press("Reset");
+  await poster.waitFor();
   await track.click();
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
@@ -27,7 +40,7 @@ export async function checkPresets(page, base) {
   await upload("private.json");
   await page.getByText("private.json", { exact: true }).waitFor();
   await page.locator(".pg-stage canvas:visible").first().waitFor();
-  assert.equal(await page.locator(".pg-poster").count(), 0);
+  assert.equal(await poster.count(), 0);
   await track.click();
   delete valid.design.shapes;
   await upload("invalid.json");
