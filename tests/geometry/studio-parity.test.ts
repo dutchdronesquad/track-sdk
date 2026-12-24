@@ -1,3 +1,5 @@
+import { getAdaptiveCurveSegments } from "@trackdraw/schema/geometry/race-line-segments";
+import { getPolylineCurve3Derived } from "../../packages/viewer/src/lib/track/polyline-derived-3d";
 import { getRaceLineMetrics } from "@trackdraw/schema/geometry/race-line-metrics";
 import {
   getPolyline2DPoints,
@@ -81,11 +83,12 @@ if (studio) {
     import(
       /* @vite-ignore */ path.resolve(studio, "src/lib/track", name + ".ts")
     );
-  const [lines, camera, locations, geometry] = await Promise.all([
+  const [lines, camera, locations, geometry, curves] = await Promise.all([
     load("polyline-derived"),
     load("fpvCamera"),
     load("locations"),
     load("geometry"),
+    load("polyline-derived-3d"),
   ]);
   it.each(geometryFixtures)("Studio follows $line.id", (fixture) => {
     const { line, placement } = fixture;
@@ -97,6 +100,15 @@ if (studio) {
     );
     expect(smoothPolyline3D(line.points, options)).toEqual(
       geometry.smoothPolyline3D(line.points, options)
+    );
+    // Also compare the control points before smoothing hits the segment cap.
+    for (const density of [2, 6, 12]) {
+      expect(getAdaptiveCurveSegments(line.points, density)).toBe(
+        geometry.getAdaptiveCurveSegments(line.points, density)
+      );
+    }
+    expect(getPolylineCurve3Derived(line)?.segmentCount).toBe(
+      curves.getPolylineCurve3Derived(line).segmentCount
     );
     checkFlight(
       fixture,

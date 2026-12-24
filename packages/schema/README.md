@@ -72,6 +72,16 @@ const flight =
 
 The viewer samples Catmull–Rom curves with 18 samples per segment. The helpers default to 8. Use a positive integer. Closed curves return to the first point. For separate segments with both endpoints, use `getPolylineSegment2DPoints` or `getPolylineSegment3DPoints`. The 3D helpers include elevation when measuring distances between control points and default missing heights to zero.
 
+## 3D Race Line segment counts
+
+```ts
+import { getAdaptiveCurveSegments } from "@trackdraw/schema/geometry/race-line-segments";
+
+const segmentCount = getAdaptiveCurveSegments(flight, 12);
+```
+
+Pass the sampled 3D points from the smoothing example above. The viewer uses a density of 12 segments per metre. The helper defaults to 6 and accepts finite, non-negative densities. It accounts for 3D length, the number of input points and changes of direction. Fewer than two points return zero. Otherwise the result stays between 32 and 360 segments.
+
 ## Geometry fixtures for Node.js tests
 
 Import `geometryFixtures` and `poseSettings` from `@trackdraw/schema/testing/geometry` in a test runner. The package root and the viewer do not import these fixtures. Browser resolution of this subpath is disabled.
