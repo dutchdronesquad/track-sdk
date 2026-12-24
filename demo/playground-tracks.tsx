@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { HeaderIcon } from "./header-icon";
 import { playgroundTracks as layouts } from "./portal-model";
+import breakwater from "./race-event/breakwater.snapshot.json";
 import { checkFile } from "./track-check";
 import "./playground-tracks.css";
 
@@ -17,7 +18,7 @@ const samples = [
 ];
 
 export function useLocalTrack() {
-  const [file, setFile] = useState<File>();
+  const [loaded, setFile] = useState<{ file: File; breakwater: boolean }>();
   const [problem, report] = useState<Problem>();
   const request = useRef(0);
   function clear() {
@@ -43,7 +44,12 @@ export function useLocalTrack() {
       return false;
     }
     report(undefined);
-    setFile(next);
+    // Only the unchanged sample can use its bundled preview. A filename or a
+    // claimed snapshot ID alone cannot identify the contents of a local file.
+    const sample =
+      !next.name.toLowerCase().endsWith(".zip") &&
+      JSON.stringify(JSON.parse(text)) === JSON.stringify(breakwater);
+    setFile({ file: next, breakwater: sample });
     return true;
   }
   const alert = problem && (
@@ -64,7 +70,13 @@ export function useLocalTrack() {
       </button>
     </div>
   );
-  return { file, load, clear, alert };
+  return {
+    file: loaded?.file,
+    breakwater: loaded?.breakwater,
+    load,
+    clear,
+    alert,
+  };
 }
 
 export function TrackPicker({

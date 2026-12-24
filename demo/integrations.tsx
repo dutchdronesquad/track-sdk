@@ -79,7 +79,7 @@ function PublishingDemo() {
               onChange={() => select(p)}
             />
             {p.title}
-            <span>Rev. {p.revision}</span>
+            <span>{`Rev. ${p.revision}`}</span>
           </label>
         ))}
         <button disabled={saved === selected} onClick={() => publish(selected)}>

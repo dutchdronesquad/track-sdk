@@ -47,9 +47,7 @@
   font-size: 17px;
   margin-top: 8px;
 }
-.race-heading p span + span {
-  display: none;
-}
+
 .race-tabs {
   display: flex;
   gap: 2px;
@@ -477,15 +475,10 @@
 .race-notes p {
   margin-top: 4px;
 }
-.race-event details {
+.race-source {
   margin-top: 24px;
 }
-.race-event details summary {
-  color: var(--td-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-.race-event details summary span {
+.race-source h3 span {
   color: var(--td-preview);
 }
 @media (max-width: 1180px) {
@@ -537,14 +530,10 @@
   .portal .race-heading h1 {
     font-size: 30px;
   }
-  .race-heading h1 span,
-  .race-heading p span:first-child,
   .race-event .steps {
     display: none;
   }
-  .race-heading p span + span {
-    display: inline;
-  }
+
   .race-heading h1 + p {
     font-size: 15.5px;
     margin-top: 6px;
@@ -605,4 +594,30 @@
     inset: auto 6px 6px;
     gap: 4px;
   }
+}
+
+.race-event .source-toggle,
+.race-backend .race-code-toggle {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.race-event .source-toggle:hover,
+.race-backend .race-code-toggle:hover {
+  text-decoration: underline;
+}
+.race-backend .example-code:has([aria-expanded="true"]) pre {
+  max-height: none;
+}
+
+.race-backend .race-code-toggle {
+  display: flex;
+  align-items: center;
+}
+.race-backend .race-code-toggle code {
+  line-height: 1.5;
 }

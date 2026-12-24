@@ -22,6 +22,8 @@ import { PlaygroundOptions } from "./playground-options";
 import { PlaygroundCode, PreviewNotice } from "./playground-code";
 import { TrackPicker, useLocalTrack } from "./playground-tracks";
 
+import liveLight from "./assets/portal/live-light.webp";
+import liveDark from "./assets/portal/live-dark.webp";
 import pglight from "./assets/portal/pg-light.webp";
 import pgdark from "./assets/portal/pg-dark.webp";
 import pgmlight from "./assets/portal/pgm-light.webp";
@@ -159,7 +161,7 @@ export function Playground({
   const poster =
     !engaged &&
     preview &&
-    !local.file &&
+    (!local.file || (local.breakwater && !narrow && !controls)) &&
     !error &&
     (!state || state.available3D);
   const picture =
@@ -328,7 +330,17 @@ export function Playground({
                 state={viewer.state}
               />
               {poster && (
-                <img className="pg-poster" alt="" src={pictures[picture]} />
+                <img
+                  className="pg-poster"
+                  alt=""
+                  src={
+                    local.breakwater
+                      ? options.theme === "dark"
+                        ? liveDark
+                        : liveLight
+                      : pictures[picture]
+                  }
+                />
               )}
             </div>
             {!narrow && local.alert}

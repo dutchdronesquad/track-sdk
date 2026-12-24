@@ -156,6 +156,14 @@
   margin: 10px 0 16px;
   background: var(--td-viewer-background);
 }
+.viewer-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 .lab-screen > small,
 .lab-screen > p {
   position: absolute;

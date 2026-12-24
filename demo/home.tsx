@@ -1,6 +1,14 @@
+import raceImage from "./assets/portal/sh-race.webp";
+import articleImage from "./assets/portal/sh-article.webp";
+import screenImage from "./assets/portal/sh-screen.webp";
 import { useDarkTheme } from "./use-dark-theme";
 import { useMemo, useState } from "react";
-import { Play, Square } from "lucide-react";
+import { HeaderIcon } from "./header-icon";
+import liveLight from "./assets/portal/live-light.webp";
+import liveDark from "./assets/portal/live-dark.webp";
+import mobileLight from "./assets/portal/pgm-light.webp";
+import mobileDark from "./assets/portal/pgm-dark.webp";
+import { Square } from "lucide-react";
 import { projects } from "./race-event/model";
 import { playgroundPath, quickStart, wideCamera } from "./portal-model";
 import { useNarrow } from "./portal-settings";
@@ -26,6 +34,11 @@ const routes = [
     "Every obstacle and the Race Line as JSON.",
   ],
 ];
+const images: Record<string, string> = {
+  race: raceImage,
+  article: articleImage,
+  screen: screenImage,
+};
 const examples = [
   [
     "race",
@@ -51,13 +64,16 @@ function Starter() {
   const [format, setFormat] = useState<"JavaScript" | "React" | "HTML">(
     "JavaScript"
   );
-  const code =
+  const code = (
     format === "JavaScript"
       ? starter.JavaScript.replace(/"(source|initialView)":/g, "$1:").replace(
           '"3d"\n',
           '"3d",\n'
         )
-      : starter[format];
+      : starter[format]
+  )
+    .replaceAll("./track.snapshot.json", "/harbour.snapshot.json")
+    .replace("\nconst viewer", "\n\nconst viewer");
   return (
     <div className="starter">
       <div>
@@ -70,7 +86,11 @@ function Starter() {
             {f}
           </button>
         ))}
-        <CopyButton text={code} label="Copy" />
+        <CopyButton
+          icon={<HeaderIcon name="copy" size={15} />}
+          text={code}
+          label="Copy"
+        />
       </div>
       <pre>
         <code>
@@ -166,7 +186,22 @@ function LiveDemo() {
         <h2>Change a setting, see the result</h2>
         <a href={href}>Every setting in the Playground</a>
       </div>
-      <Screen host={host} state={state} error={error} />
+      <Screen
+        poster={
+          selected
+            ? undefined
+            : narrow
+              ? dark
+                ? mobileDark
+                : mobileLight
+              : dark
+                ? liveDark
+                : liveLight
+        }
+        host={host}
+        state={state}
+        error={error}
+      />
       <div className="lab-actions">
         <div className="lab-tabs">
           {choices.map(([value, name]) => (
@@ -195,7 +230,10 @@ function LiveDemo() {
               disabled={
                 !state || flying || (value === "3d" && !state.available3D)
               }
-              onClick={() => handle.current?.update({ view: value })}
+              onClick={() => {
+                select(scene);
+                handle.current?.update({ view: value });
+              }}
             >
               {value.toUpperCase()}
             </button>
@@ -207,11 +245,11 @@ function LiveDemo() {
             !flying &&
             (!state?.cameraReady || !state.flightAvailable || view === "2d")
           }
-          onClick={() =>
-            flying
-              ? handle.current?.flight.stop()
-              : handle.current?.flight.play()
-          }
+          onClick={() => {
+            select(scene);
+            if (flying) handle.current?.flight.stop();
+            else handle.current?.flight.play();
+          }}
         >
           {flying ? (
             <>
@@ -220,8 +258,8 @@ function LiveDemo() {
             </>
           ) : (
             <>
-              <Play size={15} fill="currentColor" />
-              Fly the lap<span className="mobile-preview"> (preview)</span>
+              <HeaderIcon name="play" size={15} />
+              {narrow ? "Fly the lap (preview)" : "Fly the lap"}
             </>
           )}
         </button>
@@ -230,7 +268,11 @@ function LiveDemo() {
         </a>
         <code>
           <span>{view === "2d" ? "initialView" : "scene3D"}</span>
-          {`: "${view === "2d" ? "2d" : scene}",`}
+          {": "}
+          <span className="scene-name">
+            {JSON.stringify(view === "2d" ? "2d" : scene)}
+          </span>
+          ,
         </code>
       </div>
     </section>
@@ -266,8 +308,10 @@ export function Home() {
         <div>
           {routes.map(([href, title, description]) => (
             <a href={href} key={title}>
-              <strong>{title}</strong>
-              {description}
+              <div>
+                <strong>{title}</strong>
+                {description}
+              </div>
             </a>
           ))}
         </div>
@@ -280,9 +324,13 @@ export function Home() {
         <div className="example-links">
           {examples.map(([image, href, title, description]) => (
             <a key={href} href={href}>
-              <span className={image} />
-              <strong>{title}</strong>
-              {description}
+              <span className={image}>
+                <img alt="" src={images[image]} />
+              </span>
+              <div>
+                <strong>{title}</strong>
+                {description}
+              </div>
             </a>
           ))}
         </div>
