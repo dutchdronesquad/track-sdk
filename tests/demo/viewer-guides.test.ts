@@ -23,7 +23,9 @@ describe("viewer reference", () => {
           "/docs/configuration#" + settingId(name)
         );
         expect(previewOnly(name)).toBe(
-          ["controls", "camera", "flight"].includes(name.split(".")[0])
+          ["controls", "scenes", "camera", "flight"].includes(
+            name.split(".")[0]
+          )
         );
       }
     expect(saved).toEqual(

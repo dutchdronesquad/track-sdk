@@ -102,9 +102,9 @@ export const settings = [
     items: [
       [
         "theme",
-        '"light" | "dark"',
+        '"light" | "dark" | "auto"',
         '"light"',
-        "Style the viewer independently of the page.",
+        "Use auto to follow the system colour scheme.",
       ],
       [
         "presentation",
@@ -184,7 +184,13 @@ export const settings = [
         "controls",
         '"auto" | false | string[]',
         "legacy defaults",
-        "Select view, scene, camera and flight buttons.",
+        "Select view, scene, camera, flight and fullscreen. Supply a pause button when you hide autoplay controls.",
+      ],
+      [
+        "scenes",
+        "ViewerScene[]",
+        "all scenes",
+        "Choose which scenes appear when scene controls are enabled.",
       ],
       [
         "showResetControl",
@@ -291,7 +297,12 @@ export const hostOnly = new Set<Setting>([
   "forceWebglUnsupported",
 ]);
 export function previewOnly(name: Setting) {
-  return name.startsWith("flight") || name === "camera" || name === "controls";
+  return (
+    name.startsWith("flight") ||
+    name === "camera" ||
+    name === "controls" ||
+    name === "scenes"
+  );
 }
 export const settingId = (name: Setting) =>
   name === "showRaceLineCurtain"

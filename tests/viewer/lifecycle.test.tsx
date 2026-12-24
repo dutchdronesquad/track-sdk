@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useLayoutEffect } from "react";
 import { act } from "react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createTrackDrawViewer } from "../../packages/viewer/src/mount";
@@ -16,19 +17,25 @@ vi.mock("../../packages/viewer/src/viewer-2d/TrackViewer2D", () => ({
   default: () => <div data-view="2d" />,
 }));
 vi.mock("../../packages/viewer/src/viewer-3d/TrackViewer3D", () => ({
-  default: ({
+  default: function MockViewer({
     active,
+    controller,
     environment,
     presentation,
     showRaceLineCurtain,
     resetRevision,
   }: {
     active: boolean;
+    controller: import("../../packages/viewer/src/controller").Controller;
     environment: string;
     presentation?: boolean;
     showRaceLineCurtain?: boolean;
     resetRevision?: string;
-  }) => {
+  }) {
+    useLayoutEffect(() => {
+      controller.update({ cameraReady: active });
+      if (active) return controller.bind(() => {});
+    }, [active, controller]);
     if (state.fail) throw new Error("WebGL initialization failed");
     return (
       <div
@@ -224,7 +231,7 @@ describe("transparent presentation", () => {
         presentation: "transparent",
       });
     });
-    expect(container.querySelector("[data-viewer-toolbar]")).toBeNull();
+    expect(container.querySelector("[data-viewer-reset]")).not.toBeNull();
     expect(
       container.querySelector<HTMLElement>(".trackdraw-viewer")?.style
         .background
@@ -311,7 +318,7 @@ describe("scene selection", () => {
     expect(container.querySelector("select")).toBeNull();
     await act(async () => viewer.destroy());
   });
-  it("uses the saved venue in auto and only offers the picker in active 3D", async () => {
+  it("uses the saved venue in auto and disables the picker in 2D", async () => {
     const { container, handle } = await mount("3d");
     expect(container.querySelector("select")).toBeNull();
     const design = snapshotFixture().design;
@@ -326,7 +333,7 @@ describe("scene selection", () => {
     await act(async () => {
       container.querySelector("button")!.click();
     });
-    expect(container.querySelector("select")).toBeNull();
+    expect(container.querySelector("select")?.disabled).toBe(true);
     await act(async () => handle.destroy());
   });
 });
@@ -336,12 +343,13 @@ it("keeps the existing toolbar for scene-only embeds and lets hosts hide all con
   const design = snapshotFixture().design;
   const viewer = container.querySelector(".trackdraw-viewer")!;
   await act(async () => handle.update({ design, showScenePicker: true }));
-  expect(viewer.hasAttribute("data-camera-ui")).toBe(false);
+
   expect(viewer.querySelector("select")).not.toBeNull();
   await act(async () =>
     handle.update({ design, controls: ["view", "camera", "flight"] })
   );
-  expect(viewer.hasAttribute("data-floating")).toBe(true);
+  expect(viewer.querySelector("[data-viewer-toolbar]")).not.toBeNull();
+  expect(viewer.querySelector("select")).toBeNull();
   await act(async () =>
     handle.update({
       design,
@@ -350,7 +358,7 @@ it("keeps the existing toolbar for scene-only embeds and lets hosts hide all con
       flight: { autoplay: true },
     })
   );
-  expect(viewer.hasAttribute("data-camera-ui")).toBe(false);
+
   expect(viewer.querySelector("[data-viewer-toolbar]")).toBeNull();
   await act(async () => handle.destroy());
 });

@@ -223,15 +223,23 @@ export const quickStart = {
   starter: snippets({ initialView: "3d" }, true),
 };
 
-const controlNames = ["view", "camera", "scene", "flight"] as const;
+const controlNames = [
+  "view",
+  "camera",
+  "scene",
+  "flight",
+  "fullscreen",
+] as const;
 type Control = (typeof controlNames)[number];
 export function hasControl(o: PresentationOptions, name: Control): boolean {
-  if (o.controls === "auto") return name !== "scene";
+  if (o.controls === "auto") return name !== "scene" && name !== "fullscreen";
   if (o.controls !== undefined)
     return !!o.controls && o.controls.includes(name);
   if (name === "view")
     return o.showViewControls ?? o.presentation !== "transparent";
   if (name === "scene") return !!o.showScenePicker;
+  if (name === "camera")
+    return o.presentation !== "transparent" && o.showViewControls !== false;
   return name === "flight";
 }
 export function toggleControl(

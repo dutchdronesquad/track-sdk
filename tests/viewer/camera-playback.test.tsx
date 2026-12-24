@@ -4,12 +4,12 @@ import {
   type Controller,
   type ViewerEvent,
 } from "../../packages/viewer/src/controller";
+import { ViewerToolbar } from "../../packages/viewer/src/components/ViewerToolbar";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { PerspectiveCamera, Vector3 } from "three";
 import { expect, it, vi, beforeEach, afterEach } from "vitest";
 import {
-  CameraButtons,
   CameraPlayback,
   useCameraPlayback,
 } from "../../packages/viewer/src/viewer-3d/CameraPlayback";
@@ -41,11 +41,11 @@ const shapes: PolylineShape[] = [
 ];
 function Viewer({
   route = shapes,
-  controller,
+  controller = local,
   options,
   active = true,
   rotate = false,
-  buttons = true,
+  buttons = controller === local,
   revision = "0",
 }: {
   rotate?: boolean;
@@ -74,59 +74,68 @@ function Viewer({
         center={[23, 21]}
         extent={{ width: 46, height: 42 }}
       />
-      <CameraButtons
-        playback={playback}
-        showCameraControls={!controller}
-        showFlightControls={!!options && buttons}
-      />
+      {buttons && (
+        <ViewerToolbar
+          container={container}
+          api={controller.api}
+          view={false}
+          camera={controller === local}
+          flight={!!options}
+          reset={false}
+          fullscreen={false}
+        />
+      )}
     </>
   );
 }
+let local: Controller;
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  local = createController(vi.fn());
+  local.update({ view: "3d", available3D: true });
   container = document.createElement("div");
   root = createRoot(container);
   camera.position.set(1, 18, 40);
   camera.lookAt(23, 0, 21);
 });
 afterEach(() => act(() => root.unmount()));
-function click(label: string) {
+async function click(label: string) {
   const button = Array.from(container.querySelectorAll("button")).find(
-    (b) => b.textContent === label
+    (b) => b.textContent === label || b.getAttribute("aria-label") === label
   )!;
-  act(() => button.click());
+  await act(async () => button.click());
 }
 function tick(n = 2) {
   act(() => {
     for (let i = 0; i < n; i++) frame({ camera }, 0.1);
   });
 }
-it("preserves the shifted flight pose on pause and across hidden frames, then restores orbit", () => {
+it("preserves the shifted flight pose on pause and across hidden frames, then restores orbit", async () => {
   const original = camera.clone();
-  act(() => root.render(<Viewer options={{}} />));
-  click("Fly through");
+  await act(async () => root.render(<Viewer options={{}} />));
+  await click("Fly");
   tick();
   expect(camera.position.x).toBeGreaterThan(23);
   expect(camera.position.z).toBeCloseTo(21);
   expect(camera.fov).toBe(72);
-  click("Pause");
+  await click("Pause");
   const paused = camera.clone();
   tick(8);
   expect(camera.position).toEqual(paused.position);
   expect(camera.quaternion.toArray()).toEqual(paused.quaternion.toArray());
-  click("Resume");
+  await click("Resume");
   act(() => root.render(<Viewer options={{}} active={false} />));
   tick(7);
   expect(camera.position).toEqual(paused.position);
-  act(() => root.render(<Viewer options={{}} />));
+  await act(async () => root.render(<Viewer options={{}} />));
   tick();
   expect(camera.position).toEqual(paused.position);
-  click("Resume");
+  await click("Resume");
   tick();
   expect(camera.position.x).toBeGreaterThan(paused.position.x);
-  click("Stop");
+  await click("Stop flight");
   tick();
   expect(camera.position).toEqual(original.position);
   expect(camera.quaternion.toArray()).toEqual(original.quaternion.toArray());
@@ -146,7 +155,9 @@ it("ends open routes even with loop enabled and exits top view on reset", () => 
   expect(container.childElementCount).toBe(0);
   tick(4);
   expect(camera.position).toEqual(original);
-  click("Top view");
+  act(() => {
+    local.api.camera.top();
+  });
   tick();
   expect(camera.getWorldDirection(new Vector3()).y).toBeCloseTo(-1);
   act(() => root.render(<Viewer options={options} revision="1" />));
@@ -156,29 +167,41 @@ it("keeps the orbit usable when the requested Race Line cannot fly", () => {
   for (const raceLineId of ["missing", "empty"]) {
     act(() => root.render(<Viewer options={{ autoplay: true, raceLineId }} />));
     tick();
-    expect(container.textContent).not.toContain("Fly through");
+    expect(container.textContent).not.toContain("Fly");
     expect(container.textContent).toContain("Rotate");
     expect(camera.fov).toBe(46);
   }
 });
-it("pauses at a chosen flight position, updates the time and resumes from there", () => {
+it("pauses at a chosen flight position, updates the time and resumes from there", async () => {
   act(() => root.render(<Viewer options={{ autoplay: true, speed: 1 }} />));
   tick();
   const slider =
     container.querySelector<HTMLInputElement>("input[type=range]")!;
   expect(slider.getAttribute("aria-label")).toBe("Flight position");
-  act(() => {
-    slider.value = "0.5";
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value"
+    )!.set!.call(slider, "5");
     slider.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  tick(6);
-  expect(slider.valueAsNumber).toBe(0.5);
-  expect(slider.getAttribute("aria-valuetext")).toBe("0:05");
+  await act(async () => tick(6));
+  expect(slider.valueAsNumber).toBe(5);
+  expect(slider.getAttribute("aria-valuetext")).toBe("0:05 / 0:10");
   expect(camera.position.x).toBeCloseTo(23 + 5 - 0.28);
-  click("Resume");
-  tick(3);
-  expect(slider.valueAsNumber).toBeGreaterThan(0.5);
-  click("Stop");
+  await click("Resume");
+  // Advance beyond the 100 ms public progress reporting interval.
+  let timestamp = performance.now();
+  const now = vi
+    .spyOn(performance, "now")
+    .mockImplementation(() => (timestamp += 100));
+  try {
+    await act(async () => tick(3));
+  } finally {
+    now.mockRestore();
+  }
+  expect(slider.valueAsNumber).toBeGreaterThan(5);
+  await click("Stop flight");
   expect(container.querySelector("input")).toBeNull();
 });
 
@@ -252,19 +275,21 @@ it("shares state between native buttons and host controls, suspending commands i
   controller.update({ view: "3d", available3D: true });
   const { api } = controller;
   await act(async () =>
-    root.render(<Viewer controller={controller} options={{}} />)
+    root.render(<Viewer buttons controller={controller} options={{}} />)
   );
-  click("Fly through");
+  await click("Fly");
   tick();
   expect(api.getState().cameraMode).toBe("flight");
   await act(async () => {
     api.flight.pause();
   });
-  expect(container.textContent).toContain("Resume");
-  click("Resume");
+  expect(container.querySelector('[aria-label="Resume"]')).not.toBeNull();
+  await click("Resume");
   expect(api.getState().cameraMode).toBe("flight");
   await act(async () =>
-    root.render(<Viewer controller={controller} options={{}} active={false} />)
+    root.render(
+      <Viewer buttons controller={controller} options={{}} active={false} />
+    )
   );
   expect(api.camera.fit()).toBe(false);
   expect(api.flight.stop()).toBe(false);

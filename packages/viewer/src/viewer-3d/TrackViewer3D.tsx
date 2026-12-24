@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  CameraButtons,
-  CameraPlayback,
-  useCameraPlayback,
-} from "./CameraPlayback";
+import { CameraPlayback, useCameraPlayback } from "./CameraPlayback";
 import { alkmaarViewSize } from "../lib/track/alkmaar";
 import { OrbitControls } from "@react-three/drei";
 import { RaceLineCurtainVisible } from "../components/canvas/preview3d/items/RaceLineElevation";
@@ -72,7 +68,7 @@ export interface TrackViewer3DProps {
   resetRevision?: string;
   unitSystem?: import("../types").MeasurementUnitSystem;
   environment?: Exclude<ViewerScene, "auto">;
-  showFlightControls?: boolean;
+
   showRaceLine?: boolean;
   autoCurtain?: boolean;
   showGrid?: boolean;
@@ -86,7 +82,7 @@ export interface TrackViewer3DProps {
   camera?: ViewerCamera3D;
   flyThrough?: ViewerFlyThrough;
   autoRotate?: boolean;
-  showCameraControls?: boolean;
+
   gateBackColors?: Readonly<Record<string, string>>;
   onUnavailable(): void;
 }
@@ -102,7 +98,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       showGrid,
       showRaceLine = true,
       autoCurtain = true,
-      showFlightControls = true,
+
       showRaceLineCurtain = true,
       safetyNets,
       controller,
@@ -115,7 +111,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       camera,
       flyThrough,
       autoRotate = false,
-      showCameraControls = false,
+
       gateBackColors,
       onUnavailable,
     },
@@ -401,14 +397,6 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
             active={active}
           />
         </Canvas>
-        {active && (
-          <CameraButtons
-            playback={playback}
-            showCameraControls={showCameraControls}
-            showFlightControls={!!flyThrough && showFlightControls}
-          />
-        )}
-
         <AxisGizmoOverlay
           axisQuaternion={axisQuaternion}
           showGizmo={showGizmo && !playback.locked}

@@ -54,7 +54,9 @@ export interface TrackDrawViewerOptions {
   flight?: ViewerFlyThrough;
   /** Start orbiting the current target in 3D. */
   camera?: { rotate?: boolean };
-  controls?: "auto" | false | ("view" | "camera" | "scene" | "flight")[];
+  controls?:
+    "auto" | false | ("view" | "camera" | "scene" | "flight" | "fullscreen")[];
+  scenes?: ViewerScene[];
   scene?: ViewerScene;
   background?: "framed" | "transparent";
   layers?: Partial<ViewerLayers>;
@@ -76,7 +78,7 @@ export interface TrackDrawViewerOptions {
   showSafetyNets?: boolean;
   /** Show the translucent surface under the Race Line. Defaults to off in transparent presentation and on in framed 3D. */
   showRaceLineCurtain?: boolean;
-  theme?: "light" | "dark";
+  theme?: "light" | "dark" | "auto";
   labels?: Partial<TrackViewerLabels["canvasOverlay"]>;
   showObstacleNumbers?: boolean;
   /** Test-only: force the WebGL-unsupported fallback path. */

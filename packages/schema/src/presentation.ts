@@ -18,7 +18,7 @@ export const presentationOptionsSchema = z
     interaction: z.enum(["page", "full", "none"]).optional(),
     initialView: z.enum(["2d", "3d"]).optional(),
     scene3D: z.enum(viewerScenes).optional(),
-    theme: z.enum(["light", "dark"]).optional(),
+    theme: z.enum(["light", "dark", "auto"]).optional(),
     presentation: z.enum(["framed", "transparent"]).optional(),
     unitSystem: z.enum(["metric", "imperial"]).optional(),
     view: z.enum(["2d", "3d"]).optional(),
@@ -33,11 +33,12 @@ export const presentationOptionsSchema = z
         obstacleNumbers: flag,
       })
       .optional(),
+    scenes: z.array(z.enum(viewerScenes)).optional(),
     controls: z
       .union([
         z.literal(false),
         z.literal("auto"),
-        z.array(z.enum(["flight", "camera", "view", "scene"])),
+        z.array(z.enum(["flight", "camera", "view", "scene", "fullscreen"])),
       ])
       .optional(),
     showViewControls: flag,

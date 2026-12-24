@@ -163,8 +163,7 @@ export function createDisplay() {
         scene3D: scene,
         presentation: config?.background,
         layers,
-        onSceneChange: setScene,
-        onViewChange: setView,
+
         showViewControls: enabled(
           "view",
           current.showViewControls ?? !transparent
@@ -174,7 +173,10 @@ export function createDisplay() {
           controls === undefined
             ? current.showResetControl
             : transparent && enabled("camera", false),
-        showCameraControls: enabled("camera", false),
+        showCameraControls: enabled(
+          "camera",
+          !transparent && current.showViewControls !== false
+        ),
         showFlightControls: enabled("flight", true),
       };
     },

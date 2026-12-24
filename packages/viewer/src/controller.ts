@@ -77,6 +77,7 @@ const flying = (mode: CameraMode) => mode === "flight" || mode === "paused";
 
 export function createController(reset: () => void) {
   const display = createDisplay();
+  let fitPlan: (() => boolean) | undefined;
   let poses: PoseBinding | undefined;
   let speed: ((value: number) => void) | undefined;
   let state: ViewerState = Object.freeze({
@@ -186,6 +187,7 @@ export function createController(reset: () => void) {
         return true;
       },
       fit() {
+        if (state.view === "2d") return fitPlan?.() ?? false;
         if (!command("orbit")) return false;
         reset();
         return true;
@@ -227,6 +229,12 @@ export function createController(reset: () => void) {
     error(code: ViewerEvents["error"]["code"], message: string) {
       emit("error", { code, message });
     },
+    bindPlan(fit: () => boolean) {
+      fitPlan = fit;
+      return () => {
+        if (fitPlan === fit) fitPlan = undefined;
+      };
+    },
     bindPose(binding: PoseBinding) {
       poses = binding;
       return () => {
@@ -258,6 +266,7 @@ export function createController(reset: () => void) {
       disposed = true;
       handler = undefined;
       display.detach();
+      fitPlan = undefined;
       poses = undefined;
       speed = undefined;
       Object.values(listeners).forEach((set) => set.clear());

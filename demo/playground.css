@@ -657,9 +657,7 @@
     margin-top: 30px;
   }
 }
-.playground:has(.pg-picker)
-  .pg-local
-  :is([data-viewer-toolbar], [data-camera-controls]) {
+.playground:has(.pg-picker) .pg-local [data-viewer-toolbar] {
   visibility: hidden;
 }
 /* Keep the live canvas out of the picker backdrop while the saved preview is shown. */
