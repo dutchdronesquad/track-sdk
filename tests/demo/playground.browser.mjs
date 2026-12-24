@@ -293,7 +293,7 @@ try {
   await page.locator(".live-demo code").filter({ hasText: "hall" }).waitFor();
   await click("Fly the lap (preview)");
   await click("Stop flight");
-  await checkExamples(page, base);
+  const article = await checkExamples(page, base);
   const eventExample = await checkRace(page, base);
   await checkPresets(page, base);
   await page.goto(base + "/explorer");
@@ -446,9 +446,10 @@ try {
     ["Playground", examples],
     ["Race event", { Inertia: eventExample }],
     ["Home", home],
+    ["Article", { JavaScript: article }],
     ["Guides", guides],
   ]) {
-    const usePublished = label === "Home" || label === "Guides";
+    const usePublished = ["Home", "Guides", "Article"].includes(label);
     if (usePublished) viewerDir = published;
     for (const [format, source] of Object.entries(group)) {
       if (format === "HTML") html = source;
