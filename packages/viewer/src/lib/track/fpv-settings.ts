@@ -33,7 +33,7 @@ export function normalizeFpvSettings(
   return {
     fov: number("fov"),
     uptilt: number("uptilt"),
-    speedMps: Math.round(number("speedMps")),
+    speedMps: number("speedMps"),
     bankingEnabled:
       typeof value?.bankingEnabled === "boolean"
         ? value.bankingEnabled

@@ -10,7 +10,6 @@ function sync(state) {
 button.onclick = () => {
   const mode = viewer.getState().cameraMode;
   if (mode === "flight") viewer.flight.pause();
-  else if (mode === "paused") viewer.flight.resume();
   else viewer.flight.play();
 };
 sync(viewer.getState());
@@ -22,9 +21,9 @@ ${buttonCode}
 export const controlOptions = {
   initialView: "3d",
   scene3D: "daylight",
-  showViewControls: false,
+  controls: false,
   show3DAxes: false,
-  flyThrough: { showControls: false },
+  flight: {},
 } as const;
 export const controlTrack = {
   source: quickStart.preview.source,
@@ -53,7 +52,6 @@ export const reactSubscription = `function FlightButton({ viewer }) {
   const mode = state.cameraMode;
   function toggle() {
     if (mode === "flight") viewer.flight.pause();
-    else if (mode === "paused") viewer.flight.resume();
     else viewer.flight.play();
   }
   return (

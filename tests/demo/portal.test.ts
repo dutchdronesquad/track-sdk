@@ -29,15 +29,15 @@ describe("developer portal", () => {
     expect(state.layout).toBe(track);
     expect(state.options).toEqual(displayOptions(options));
     expect(source.design.title).toBe(track.design.title);
-    expect(options.flyThrough.showControls).toBe(true);
+    expect(options.controls).toContain("flight");
     expect(code).toContain("trackdraw-viewer.css");
     expect(code).toContain("./track.snapshot.json");
-    expect(code).not.toMatch(/flyThrough|showCameraControls/);
+    expect(code).not.toMatch(/flight|showCameraControls/);
   });
   it("round-trips the chosen layout and settings without reviving disabled playback", () => {
     const options = {
       ...startingOptions,
-      flyThrough: undefined,
+      flight: undefined,
       showScenePicker: true,
       theme: "dark" as const,
     };
@@ -49,7 +49,7 @@ describe("developer portal", () => {
     expect(restored.invalid).toBe(false);
     expect(restored.layout).toBe(layouts[1]);
     expect(restored.options).toEqual(displayOptions(options));
-    expect(restored.options.flyThrough).toBeUndefined();
+    expect(restored.options.flight).toBeUndefined();
   });
   it("keeps explicit overrides and enabled flight while omitting framed defaults", () => {
     const compact = displayOptions({
@@ -57,13 +57,13 @@ describe("developer portal", () => {
       initialView: "2d",
       scene3D: "auto",
       showViewControls: false,
-      flyThrough: { showControls: true, speedMps: 7, loop: false },
+      flight: { speed: 7, loop: false },
     });
     expect(compact).toEqual({
       show3DAxes: false,
-      showCameraControls: true,
+      controls: ["view", "camera", "flight"],
       showViewControls: false,
-      flyThrough: {},
+      flight: {},
     });
     expect(
       readPlayground(
@@ -78,7 +78,7 @@ describe("developer portal", () => {
       "x".repeat(3001),
       '{"source":"https://example.com"}',
       '{"apiKey":"test"}',
-      '{"flyThrough":{"speedMps":90}}',
+      '{"flight":{"speed":90}}',
     ]) {
       const state = readPlayground("?options=" + encodeURIComponent(value));
       expect(state.invalid).toBe(true);
@@ -88,7 +88,7 @@ describe("developer portal", () => {
   it("generates valid framework, script and options examples for the same display", async () => {
     const options = {
       ...startingOptions,
-      flyThrough: { raceLineId: "</script>" },
+      flight: { raceLineId: "</script>" },
       showRaceLineCurtain: false,
     };
     const code = snippets(options);
@@ -159,15 +159,15 @@ describe("Playground presets", () => {
   it("counts independent playback edits and ignores defaults", () => {
     const edit = {
       ...startingOptions,
-      flyThrough: { autoplay: true, loop: true, speedMps: 10 },
+      flight: { autoplay: true, loop: true, speed: 10 },
     };
     expect(changedSettings(edit, startingOptions)).toBe(2);
     expect(
-      changedSettings({ ...edit, flyThrough: undefined }, startingOptions)
+      changedSettings({ ...edit, flight: undefined }, startingOptions)
     ).toBe(1);
     expect(
       changedSettings(
-        { ...startingOptions, flyThrough: { loop: true } },
+        { ...startingOptions, flight: { loop: true } },
         startingOptions
       )
     ).toBe(0);
@@ -193,7 +193,7 @@ describe("Playground presets", () => {
     expect(
       readPlayground(
         "?options=" +
-          encodeURIComponent(JSON.stringify({ ...options, flyThrough: {} }))
+          encodeURIComponent(JSON.stringify({ ...options, flight: {} }))
       ).invalid
     ).toBe(true);
   });

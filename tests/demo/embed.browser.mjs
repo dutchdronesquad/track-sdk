@@ -91,6 +91,60 @@ export async function checkEmbed(browser) {
         else assert.equal(await cancelled({}), mode === "full");
       }
     }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() =>
+      window.viewer.update({
+        ...window.options,
+        controls: false,
+        flight: { autoplay: true, loop: true },
+        camera: { rotate: true },
+      })
+    );
+    await page.waitForFunction(
+      () =>
+        window.viewer.getState().flightAvailable &&
+        window.viewer.camera.getPose()
+    );
+    assert.equal(
+      await page.evaluate(() => window.viewer.getState().cameraMode),
+      "orbit"
+    );
+    await page.evaluate(() => window.viewer.setLayers({ raceLine: false }));
+    await page.waitForFunction(() => !window.viewer.getState().layers.raceLine);
+    assert.equal(await page.evaluate(() => window.viewer.flight.play()), true);
+    await page.waitForFunction(() => window.viewer.getState().timeSeconds > 0);
+    await page.evaluate(() => window.viewer.setView("2d"));
+    await page.waitForFunction(() => window.viewer.getState().view === "2d");
+    const paused = await page.evaluate(() => window.viewer.getState());
+    assert.equal(paused.cameraMode, "paused");
+    await page.evaluate(() => window.viewer.setView("3d"));
+    await page.waitForFunction(() => window.viewer.getState().cameraReady);
+    assert.equal(
+      await page.evaluate(() => window.viewer.getState().timeSeconds),
+      paused.timeSeconds
+    );
+    const pose = { position: [10, 20, 30], target: [10, 0, 10] };
+    assert.equal(
+      await page.evaluate((p) => window.viewer.camera.setPose(p), pose),
+      true
+    );
+    await page.waitForFunction(
+      () => Math.abs(window.viewer.camera.getPose().position[1] - 20) < 0.001
+    );
+    assert.deepEqual(
+      await page.evaluate(() => window.viewer.camera.getPose().target),
+      pose.target
+    );
+    await page.evaluate(() => {
+      window.viewer.on("error", (event) => {
+        window.failure = event.code;
+      });
+      document
+        .querySelector(".viewer-orbit canvas")
+        .dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+    });
+    await page.waitForFunction(() => !window.viewer.getState().available3D);
+    assert.equal(await page.evaluate(() => window.failure), "webgl-lost");
   } finally {
     await page.close();
   }

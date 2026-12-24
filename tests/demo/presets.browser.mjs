@@ -105,18 +105,19 @@ export async function checkPresets(page, base) {
   await page.getByRole("button", { name: /No Race Line/ }).click();
   await page.getByText(/No playable race line/).waitFor();
   await press("Reset");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await press("Event screen");
   await press("Controls");
   await page
     .locator(".pg-state")
     .filter({ hasText: /cameraMode\s*"flight"/ })
     .waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await press("Configure");
   await press("JSON");
-  assert.deepEqual((await code()).flyThrough, {
+  assert.deepEqual((await code()).flight, {
     autoplay: true,
     loop: true,
-    showControls: false,
   });
   await track.click();
   await press("Sample tracks");
@@ -155,7 +156,7 @@ export async function checkPresets(page, base) {
   await press("Clean");
   assert.equal((await code()).showObstacleNumbers, undefined);
   await press("Analysis");
-  assert.equal((await code()).flyThrough.speedMps, 3);
+  assert.equal((await code()).flight.speed, 3);
   await press("Interactive");
   assert.equal((await code()).scene3D, "alkmaar");
   assert.equal(await track.innerText(), "Technical final");

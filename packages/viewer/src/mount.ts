@@ -5,6 +5,9 @@ export type {
   ViewerControls,
   ViewerState,
   ViewerEvent,
+  ViewerEvents,
+  ViewerCameraPose,
+  ViewerLayers,
   CameraMode,
 } from "./controller";
 export type TrackDrawViewerHandle = Renderer & ViewerControls;

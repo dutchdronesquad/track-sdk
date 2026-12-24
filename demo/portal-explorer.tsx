@@ -19,7 +19,7 @@ export function playbackHint(
   if (options.presentation === "transparent")
     return "Select a framed preset in Configure to fly.";
   if (state.view === "2d") return "Switch to 3D to fly.";
-  if (!options.flyThrough) return "Enable flight in Configure.";
+  if (!options.flight) return "Enable flight in Configure.";
   if (!state.cameraReady) return "Preparing the camera…";
   return state.flightAvailable
     ? ""
@@ -48,7 +48,7 @@ function pause(viewer: Viewer) {
 export function Playback({ viewer, options }: Props) {
   const { state } = viewer;
   const duration = state?.durationSeconds ?? 0,
-    progress = state?.progress ?? 0;
+    progress = duration ? (state?.timeSeconds ?? 0) / duration : 0;
   const running = state?.cameraMode === "flight";
   const hint = playbackHint(viewer, options);
   return (
@@ -73,8 +73,10 @@ export function Playback({ viewer, options }: Props) {
             disabled={!!hint}
             onChange={(event) => {
               const p = event.target.valueAsNumber;
-              invoke(viewer, "flight.seek(" + p + ")", () =>
-                viewer.handle.current?.flight.seek(p)
+              invoke(
+                viewer,
+                "flight.seek(" + (p * duration).toFixed(2) + ")",
+                () => viewer.handle.current?.flight.seek(p * duration)
               );
             }}
           />
@@ -103,8 +105,8 @@ export function Explorer({
     paused = mode === "paused";
   const transparent = options.presentation === "transparent";
   const flight = !playbackHint(viewer, options);
-  const pose = mode === "top" ? "orbit" : "top";
-  const rotate = mode === "rotate" ? "stopRotation" : "startRotation";
+  const pose = mode === "top" ? "fit" : "top";
+  const rotate = mode !== "rotate";
   function command(
     label: string,
     code: string,
@@ -130,7 +132,7 @@ export function Explorer({
     cameraReady: state?.cameraReady,
     cameraMode: mode,
     flightAvailable: state?.flightAvailable,
-    progress: state?.progress?.toFixed(2),
+    timeSeconds: state?.timeSeconds?.toFixed(2),
     durationSeconds: state?.durationSeconds?.toFixed(1),
   };
   return (
@@ -155,35 +157,35 @@ export function Explorer({
         Camera
         {command(
           mode === "top" ? "Orbit view" : "Top view",
-          'camera.setView("' + pose + '")',
+          "camera." + pose + "()",
           ready,
           () =>
-            invoke(viewer, 'camera.setView("' + pose + '")', () =>
-              handle.current?.camera.setView(pose)
+            invoke(viewer, "camera." + pose + "()", () =>
+              handle.current?.camera[pose]()
             )
         )}
-        {command("Reset camera", "camera.reset()", ready, () =>
-          invoke(viewer, "camera.reset()", () => handle.current?.camera.reset())
+        {command("Reset camera", "camera.fit()", ready, () =>
+          invoke(viewer, "camera.fit()", () => handle.current?.camera.fit())
         )}
         {command(
           mode === "rotate" ? "Stop rotation" : "Rotate",
-          "camera." + rotate + "()",
+          "camera.rotate(" + rotate + ")",
           ready,
           () =>
-            invoke(viewer, "camera." + rotate + "()", () =>
-              handle.current?.camera[rotate]()
+            invoke(viewer, "camera.rotate(" + rotate + ")", () =>
+              handle.current?.camera.rotate(rotate)
             )
         )}
       </div>
       <div className="pg-commands">
         View
         {(["2d", "3d"] as const).map((view) => {
-          const code = 'update({ view: "' + view + '" })';
+          const code = 'setView("' + view + '")';
           return command(
             view.toUpperCase(),
             code,
             view === "2d" || !!state?.available3D,
-            () => invoke(viewer, code, () => change({ initialView: view }))
+            () => invoke(viewer, code, () => handle.current?.setView(view))
           );
         })}
       </div>
@@ -195,7 +197,7 @@ export function Explorer({
             <code>
               {value === undefined
                 ? "—"
-                : name === "progress" || name === "durationSeconds"
+                : name === "timeSeconds" || name === "durationSeconds"
                   ? value
                   : JSON.stringify(value)}
             </code>

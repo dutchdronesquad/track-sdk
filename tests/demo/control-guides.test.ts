@@ -4,12 +4,7 @@ import type {
   TrackDrawViewerHandle,
   ViewerEvent,
 } from "@trackdraw/viewer";
-import {
-  methods,
-  mainEvents,
-  temporaryEvents,
-  methodId,
-} from "../../demo/control-reference";
+import { methods, mainEvents, methodId } from "../../demo/control-reference";
 import { searchGuides } from "../../demo/guides";
 import { controlOptions, controlsUrl } from "../../demo/control-examples";
 import { readPlayground, quickStart } from "../../demo/portal-model";
@@ -27,9 +22,7 @@ describe("host control guides", () => {
       | Commands<MountedTrack>
       | Commands<TrackDrawViewerHandle>
     >();
-    expectTypeOf<
-      keyof typeof mainEvents | keyof typeof temporaryEvents
-    >().toEqualTypeOf<ViewerEvent>();
+    expectTypeOf<keyof typeof mainEvents>().toEqualTypeOf<ViewerEvent>();
     for (const group of methods)
       for (const [name] of group.items) {
         expect(searchGuides(name + "()")[0].href).toBe(

@@ -16,13 +16,7 @@ import {
   reactExample,
   reactSubscription,
 } from "./control-examples";
-import {
-  methods,
-  methodId,
-  mainEvents,
-  temporaryEvents,
-  fields,
-} from "./control-reference";
+import { methods, methodId, mainEvents, fields } from "./control-reference";
 import "./control-guides.css";
 
 function clock(seconds: number) {
@@ -44,11 +38,15 @@ function LiveControls() {
     !started &&
     !error &&
     (!state || (state.available3D && (!ready || enabled)));
-  const progress = poster ? 0.18 : (state?.progress ?? 0);
+  const progress = poster
+    ? 0.18
+    : state?.durationSeconds
+      ? state.timeSeconds / state.durationSeconds
+      : 0;
   const seconds = poster ? 3 : progress * (state?.durationSeconds ?? 0);
   function toggle() {
     const flight = handle.current?.flight;
-    if (poster) flight?.seek(progress);
+    if (poster) flight?.seek(progress * (state?.durationSeconds ?? 0));
     start(true);
     if (playing) flight?.pause();
     else flight?.play();
@@ -106,7 +104,10 @@ function LiveControls() {
               disabled={!enabled}
               onChange={(event) => {
                 start(true);
-                handle.current?.flight.seek(event.currentTarget.valueAsNumber);
+                handle.current?.flight.seek(
+                  event.currentTarget.valueAsNumber *
+                    (state?.durationSeconds ?? 0)
+                );
               }}
             />
           </div>
@@ -119,7 +120,7 @@ function LiveControls() {
                 disabled={!state || (view === "3d" && !state.available3D)}
                 onClick={() => {
                   start(true);
-                  handle.current?.update({ view });
+                  handle.current?.setView(view);
                 }}
               >
                 {view.toUpperCase()}
@@ -158,14 +159,14 @@ export function CustomControls() {
       <LiveControls />
       <section>
         <h2 id="hide">1. Hide the built-in buttons</h2>
-        <p>Keep flyThrough, otherwise there is no flight to control.</p>
+        <p>Keep flight enabled when supplying your own buttons.</p>
         <Snippet
-          focus={/showViewControls|flyThrough/}
+          focus={/controls|flight/}
           code={`const viewer = await mountTrack("#track", {
   source: "/harbour.snapshot.json",
-  initialView: "3d",
-  showViewControls: false,
-  flyThrough: { showControls: false },
+  view: "3d",
+  controls: false,
+  flight: {},
 });`}
         />
       </section>
@@ -220,10 +221,10 @@ function SeekDetails() {
   return (
     <>
       <dl>
-        <dt>progress</dt>
-        <dd>0 at the start, 1 at the end of the lap</dd>
+        <dt>seconds</dt>
+        <dd>0 at the start, durationSeconds at the end</dd>
         <dt>Returns</dt>
-        <dd>false outside 0 to 1, or when there is no flight</dd>
+        <dd>false outside the lap duration, or when there is no flight</dd>
         <dt>Needs</dt>
         <dd>
           3D view and <code>flightAvailable</code>
@@ -232,12 +233,10 @@ function SeekDetails() {
         <dd>
           <code>flightprogress</code> and <code>statechange</code>
         </dd>
-        <dt>Will change</dt>
-        <dd>Takes seconds instead of a fraction</dd>
       </dl>
       <Snippet
         code={`// Halfway round the lap
-viewer.flight.seek(0.5);`}
+viewer.flight.seek(viewer.getState().durationSeconds / 2);`}
       />
     </>
   );
@@ -263,68 +262,61 @@ export function Methods() {
     <>
       <div className="method-note">
         Methods without a label are on npm. <b>Preview</b> methods need the
-        preview build, and some names will still change.{" "}
-        <a href="/docs/versions#planned">See what changes</a>
+        preview build. <a href="/docs/versions#planned">See what changes</a>
       </div>
       {methods.map((group) => (
         <section className="method-group" key={group.id}>
           <h2 id={group.id}>{group.title}</h2>
-          {group.items.map(
-            ([name, summary, signature, description, change]) => {
-              if (name === directViewer[0]) return null;
-              const preview =
-                name.startsWith("camera.") ||
-                name.startsWith("flight.") ||
-                name === "on" ||
-                name === "getState";
-              const seek = name === "flight.seek";
-              return (
-                <details key={name} id={methodId(name)} open={seek}>
-                  <summary>
-                    <code>{name}()</code>
-                    <span>{summary}</span>
-                    <b>{preview && "Preview"}</b>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m9 6 6 6-6 6" />
-                    </svg>
-                  </summary>
-                  <div className="method-body">
-                    <code>{signature}</code>
-                    {seek ? (
-                      <SeekDetails />
-                    ) : (
-                      <>
-                        <p>{description}</p>
-                        {change && (
-                          <p>
-                            <b>Planned in #83</b> · {change}
-                          </p>
-                        )}
-                        {name === "mountTrack" && (
-                          <>
-                            <code id={methodId(directViewer[0])}>
-                              {directViewer[2]}
-                            </code>
-                            <p>{directViewer[3]}</p>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </details>
-              );
-            }
-          )}
+          {group.items.map(([name, summary, signature, description]) => {
+            if (name === directViewer[0]) return null;
+            const preview =
+              name.startsWith("camera.") ||
+              name.startsWith("flight.") ||
+              ["setView", "setScene", "setLayers"].includes(name) ||
+              name === "on" ||
+              name === "getState";
+            const seek = name === "flight.seek";
+            return (
+              <details key={name} id={methodId(name)} open={seek}>
+                <summary>
+                  <code>{name}()</code>
+                  <span>{summary}</span>
+                  <b>{preview && "Preview"}</b>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </summary>
+                <div className="method-body">
+                  <code>{signature}</code>
+                  {seek ? (
+                    <SeekDetails />
+                  ) : (
+                    <>
+                      <p>{description}</p>
+                      {name === "mountTrack" && (
+                        <>
+                          <code id={methodId(directViewer[0])}>
+                            {directViewer[2]}
+                          </code>
+                          <p>{directViewer[3]}</p>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+              </details>
+            );
+          })}
         </section>
       ))}
       <div className="track-action">
@@ -382,8 +374,11 @@ export function Events() {
         />
       </div>
       <section>
-        <h2 id="listen">Three events are enough</h2>
-        <p>Every listener receives the complete state.</p>
+        <h2 id="listen">Viewer events</h2>
+        <p>
+          State and flight listeners receive the complete state. Errors carry a
+          code and message.
+        </p>
         <ReferenceTable
           id="events-table"
           headers={["Use this", "For", "It fires when"]}
@@ -394,20 +389,7 @@ export function Events() {
           ])}
         />
       </section>
-      <section>
-        <h2 id="temporary">Seven more, for now</h2>
-        <p>
-          The preview build also has these. They are planned to go, because the
-          state already says the same.
-        </p>
-        <div className="temporary-events">
-          {Object.entries(temporaryEvents).map(([name, hint]) => (
-            <code key={name} title={hint}>
-              {name}
-            </code>
-          ))}
-        </div>
-      </section>
+
       <section>
         <h2 id="state">The state</h2>
         <p>
@@ -441,8 +423,9 @@ export function Events() {
       <section>
         <h2 id="errors">Errors</h2>
         <p>
-          There is no error event yet. A failed load rejects mountTrack() or
-          setSource(). When 3D stops working, available3D becomes false.
+          Initial load failures reject mountTrack(). Listen for error after
+          mounting. The code is asset-failed or webgl-lost. A failed setSource()
+          also rejects and retains the current track.
         </p>
       </section>
       <div className="track-action">

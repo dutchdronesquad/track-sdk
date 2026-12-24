@@ -155,11 +155,6 @@ export async function mountTrack(
     ...display,
     design: track.snapshot.design,
     assetResolver: track.assets?.assetResolver,
-    onSceneChange(scene3D) {
-      // Keep visitor choices across partial updates and subsequent sources.
-      display = { ...display, scene3D };
-      display.onSceneChange?.(scene3D);
-    },
   });
   const controller = createController(() => viewer.resetOverview());
   const mount = (track: LoadedTrack) =>
@@ -188,6 +183,10 @@ export async function mountTrack(
         next = await loadTrack(nextSource, pending.signal);
       } catch (error) {
         if (destroyed || request !== revision) return false;
+        controller.error(
+          "asset-failed",
+          "Could not load the replacement track."
+        );
         throw error;
       }
       if (destroyed || request !== revision) {

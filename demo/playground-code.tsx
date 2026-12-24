@@ -30,9 +30,9 @@ export function PreviewNotice({
         <button
           onClick={() =>
             change({
-              autoRotate: undefined,
-              showCameraControls: undefined,
-              flyThrough: undefined,
+              camera: undefined,
+              controls: undefined,
+              flight: undefined,
             })
           }
         >
@@ -94,13 +94,18 @@ export function PlaygroundCode({
             "[$1, $2, $3]"
           )
           .replace(/\{\s+(position: .*),\s+(target: .*)\s+\}/g, "{ $1, $2 }")
+          .replace(
+            /controls: \[([^\]]+)\]/g,
+            (_, names: string) =>
+              "controls: [" + names.trim().replace(/,\s+/g, ", ") + "]"
+          )
           .replace(/\{\s+loop: true\s+\}/g, "{ loop: true }")
       : source;
   const compact = current === "JavaScript" && initial && !controls;
   const lines = text.split("\n");
   const excerpt = compact
     ? lines.filter((line) =>
-        /^(const viewer|  (source|initialView|scene3D|theme|camera3D|show3DAxes|showCameraControls|flyThrough):|\}\);)/.test(
+        /^(const viewer|  (source|initialView|scene3D|theme|camera3D|show3DAxes|controls|flight):|\}\);)/.test(
           line
         )
       )
@@ -119,7 +124,7 @@ export function PlaygroundCode({
         .filter(
           (line) =>
             (!narrow && !local) ||
-            /^  (source|initialView|scene3D|flyThrough):/.test(line) ||
+            /^  (source|initialView|scene3D|flight):/.test(line) ||
             (!narrow && !line.startsWith(" "))
         )
         .map((line) => {
@@ -128,7 +133,7 @@ export function PlaygroundCode({
           if (narrow) return complete.trim();
           if (local && line.includes("source:"))
             return complete + " // your own URL";
-          if (local && line.includes("flyThrough:"))
+          if (local && line.includes("flight:"))
             return complete + " // preview build";
           return complete;
         })

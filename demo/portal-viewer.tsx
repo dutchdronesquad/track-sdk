@@ -3,7 +3,6 @@ import {
   mountTrack,
   type MountedTrack,
   type ViewerState,
-  type ViewerEvent,
   type MountTrackOptions,
 } from "@trackdraw/viewer";
 import { HeaderIcon } from "./header-icon";
@@ -68,17 +67,7 @@ export function Code({ value }: { value: string }) {
   );
 }
 
-const events: ViewerEvent[] = [
-  "viewchange",
-  "scenechange",
-  "camerachange",
-  "flightstart",
-  "flightpause",
-  "flightresume",
-  "flightstop",
-  "flightend",
-  "flightprogress",
-];
+const events = ["statechange", "flightend", "flightprogress"] as const;
 export function useViewer(
   options: MountTrackOptions,
   inspect = false,
@@ -99,7 +88,7 @@ export function useViewer(
     { time: number; name: string; value: string }[]
   >([]);
   function record(name: string, value: string, snapshot?: ViewerState) {
-    const time = (snapshot?.progress ?? 0) * (snapshot?.durationSeconds ?? 0);
+    const time = snapshot?.timeSeconds ?? 0;
     setLog((prev) =>
       [
         { time, name, value },
@@ -130,18 +119,15 @@ export function useViewer(
         viewer.update(display);
         setState(viewer.getState());
         viewer.on("statechange", setState);
+        if (inspect) viewer.on("error", ({ code }) => record("error", code));
         if (inspect)
           for (const event of events)
             viewer.on(event, (next) => {
               record(
                 event,
                 event === "flightprogress"
-                  ? Math.round(next.progress * 100) + "%"
-                  : event === "viewchange"
-                    ? next.view
-                    : event === "scenechange"
-                      ? next.scene
-                      : next.cameraMode,
+                  ? next.timeSeconds.toFixed(1) + "s"
+                  : next.scene + " · " + next.cameraMode,
                 next
               );
             });

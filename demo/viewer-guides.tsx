@@ -74,11 +74,8 @@ const featured = new Map([
     "The sheet between the line and the floor. Hidden during a flight, and off by default on a transparent background.",
   ],
   ["showObstacleNumbers", "Numbers in flying order on the 2D plan."],
-  [
-    "flyThrough",
-    "Lets visitors fly the lap. An empty object uses the defaults.",
-  ],
-  ["flyThrough.speedMps", "Speed in metres per second."],
+  ["flight", "Lets visitors fly the lap. An empty object uses the defaults."],
+  ["flight.speed", "Speed in metres per second."],
 ]);
 function SettingsList({ expanded }: { expanded: boolean }) {
   return (
@@ -115,7 +112,7 @@ function SettingsList({ expanded }: { expanded: boolean }) {
                   </span>
                 </div>
                 <code>
-                  {!expanded && name === "flyThrough.speedMps"
+                  {!expanded && name === "flight.speed"
                     ? "number, 1 to 40"
                     : type}
                 </code>

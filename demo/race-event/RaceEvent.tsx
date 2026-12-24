@@ -58,8 +58,8 @@ function Track({ copy, round }: { copy: Copy; round?: Round }) {
       showResetControl: false,
       showScenePicker: false,
       showViewControls: false,
-      showCameraControls: false,
-      flyThrough: round ? { showControls: false } : undefined,
+      controls: false,
+      flight: round ? {} : undefined,
       camera3D: breakwater
         ? {
             target: [23, 0, wide ? 17 : 16.5],

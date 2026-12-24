@@ -47,6 +47,9 @@ export interface TrackViewer2DProps {
   labels?: Partial<TrackViewerLabels["canvasOverlay"]>;
   interaction?: TrackDrawViewerOptions["interaction"];
   mobileRulersEnabled?: boolean;
+  showFit?: boolean;
+  showRaceLine?: boolean;
+  showGrid?: boolean;
   showObstacleNumbers?: boolean;
 }
 
@@ -59,6 +62,9 @@ const TrackViewer2D = memo(
       labels: labelOverrides,
       interaction = "page",
       mobileRulersEnabled = false,
+      showFit = true,
+      showRaceLine = true,
+      showGrid = true,
       showObstacleNumbers = false,
     },
     ref
@@ -66,7 +72,13 @@ const TrackViewer2D = memo(
     const tCanvas = mergeViewerLabels({
       canvasOverlay: labelOverrides,
     }).canvasOverlay;
-    const designShapes = useMemo(() => getViewerDesignShapes(design), [design]);
+    const designShapes = useMemo(
+      () =>
+        getViewerDesignShapes(design).filter(
+          (s) => showRaceLine || s.kind !== "polyline"
+        ),
+      [design, showRaceLine]
+    );
     const fieldLabel = formatCompactFieldSize(
       design.field.width,
       design.field.height,
@@ -423,30 +435,32 @@ const TrackViewer2D = memo(
             )}
           </div>
         </div>
-        <div
-          className="absolute right-2 z-20"
-          style={{
-            top: RULER_SIZE + 34,
-            display: showDesktopCanvasChrome ? "block" : "none",
-          }}
-        >
-          <Tooltip>
-            <TooltipTrigger
-              onClick={() => {
-                setManualView(false);
-                fitFieldToViewport();
-              }}
-              className="border-border/60 bg-card/85 text-muted-foreground hover:bg-card hover:text-foreground flex size-8 items-center justify-center rounded-md border shadow-xs backdrop-blur transition-colors"
-              aria-label={tCanvas.fitToWindow}
-            >
-              <Scan className="size-3.5" />
-            </TooltipTrigger>
-            <TooltipContent side="left">
-              {tCanvas.fitToWindow}{" "}
-              <span className="ml-1 font-mono text-[11px] opacity-65">0</span>
-            </TooltipContent>
-          </Tooltip>
-        </div>
+        {showFit && (
+          <div
+            className="absolute right-2 z-20"
+            style={{
+              top: RULER_SIZE + 34,
+              display: showDesktopCanvasChrome ? "block" : "none",
+            }}
+          >
+            <Tooltip>
+              <TooltipTrigger
+                onClick={() => {
+                  setManualView(false);
+                  fitFieldToViewport();
+                }}
+                className="border-border/60 bg-card/85 text-muted-foreground hover:bg-card hover:text-foreground flex size-8 items-center justify-center rounded-md border shadow-xs backdrop-blur transition-colors"
+                aria-label={tCanvas.fitToWindow}
+              >
+                <Scan className="size-3.5" />
+              </TooltipTrigger>
+              <TooltipContent side="left">
+                {tCanvas.fitToWindow}{" "}
+                <span className="ml-1 font-mono text-[11px] opacity-65">0</span>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
         <Stage
           width={viewportSize.width}
           height={viewportSize.height}
@@ -469,7 +483,7 @@ const TrackViewer2D = memo(
           <Layer listening={false}>
             <StableFieldContent
               fieldLabel={fieldLabel}
-              grid={grid}
+              grid={showGrid ? grid : []}
               heightPx={heightPx}
               isDark={isDark}
               stepPx={stepPx}

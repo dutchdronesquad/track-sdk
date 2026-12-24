@@ -11,6 +11,7 @@ export function getScenePlacement(
   design: TrackDesign,
   scene: Exclude<ViewerScene, "auto">
 ) {
+  let tooLarge = false;
   const offset: [number, number, number] = [0, 0, 0];
   // Native venue layouts may intentionally cross the banking. Preserve those coordinates.
   if (scene !== "alkmaar" || design.field.venue === scene)
@@ -51,8 +52,9 @@ export function getScenePlacement(
     }
   }
   if ([minX, minY, maxX, maxY].every(Number.isFinite)) {
+    tooLarge = maxX - minX > field.width || maxY - minY > field.height;
     offset[0] = (field.width - minX - maxX) / 2;
     offset[2] = (field.height - minY - maxY) / 2;
   }
-  return { field, offset };
+  return { field, offset, tooLarge };
 }

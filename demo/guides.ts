@@ -1,10 +1,4 @@
-import {
-  methods,
-  methodId,
-  mainEvents,
-  temporaryEvents,
-  fields,
-} from "./control-reference";
+import { methods, methodId, mainEvents, fields } from "./control-reference";
 import { settings, settingId } from "./viewer-settings";
 export const guides = {
   overview: {
@@ -209,16 +203,11 @@ export const guides = {
       ],
       [
         "listen",
-        "Three events",
+        "Viewer events",
         "Update controls, follow progress and handle the end of a flight.",
         Object.keys(mainEvents).join(" "),
       ],
-      [
-        "temporary",
-        "Seven temporary events",
-        "Events planned for removal.",
-        Object.keys(temporaryEvents).join(" "),
-      ],
+
       [
         "state",
         "getState()",
@@ -401,7 +390,7 @@ export const guides = {
         "flight",
         "The flight does not start",
         "The play button is missing, or flight.play() returns false. Check these in order.",
-        "flyThrough flightAvailable",
+        "flight flightAvailable",
       ],
       [
         "fit",
@@ -442,8 +431,8 @@ export const guides = {
       ["preview", "Preview build", "Build from the main branch for testing."],
       [
         "planned",
-        "Planned",
-        "Check upcoming changes to preview names.",
+        "Preview migration",
+        "Check changes to preview names.",
         "migration",
       ],
     ],

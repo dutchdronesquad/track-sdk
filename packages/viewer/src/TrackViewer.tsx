@@ -1,9 +1,17 @@
 "use client";
 
-import type { Controller } from "./controller";
+import type { Controller, ViewerLayers } from "./controller";
 import { ViewerIcon } from "./components/ViewerIcon";
 import { AppearanceProvider } from "./appearance/context";
-import { lazy, Suspense, useLayoutEffect, useEffect, useState } from "react";
+import { getScenePlacement } from "./viewer-3d/scene-placement";
+import {
+  useMemo,
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useEffect,
+  useState,
+} from "react";
 import { useEmbedInteraction } from "./useEmbedInteraction";
 import { useWebglSupport } from "./capabilities/useWebglSupport";
 import { Viewer3DBoundary } from "./capabilities/Viewer3DBoundary";
@@ -20,10 +28,10 @@ export function TrackViewer({
   controller,
   design,
   presentation = "framed",
-  initialView = presentation === "transparent" ? "3d" : "2d",
+  controls,
   resetRevision = 0,
   showResetControl = presentation === "transparent",
-  view: controlledView,
+  view = "2d",
   showViewControls = presentation !== "transparent",
   onViewStateChange,
   onViewChange,
@@ -32,12 +40,12 @@ export function TrackViewer({
   scene3D = "auto",
   showScenePicker = false,
   onSceneChange,
-  showGrid3D,
   showSafetyNets,
-  showRaceLineCurtain,
   camera3D,
-  flyThrough,
-  autoRotate,
+  flight: flyThrough,
+  camera,
+  layers,
+  showFlightControls,
   showCameraControls,
   interaction,
   show3DAxes = false,
@@ -45,9 +53,11 @@ export function TrackViewer({
   unitSystem,
   theme = "light",
   labels,
-  showObstacleNumbers,
   forceWebglUnsupported = false,
-}: TrackDrawViewerOptions & {
+}: Omit<TrackDrawViewerOptions, "layers"> & {
+  layers: Readonly<ViewerLayers>;
+  showCameraControls: boolean;
+  showFlightControls: boolean;
   resetRevision?: number;
   controller?: Controller;
 }) {
@@ -55,9 +65,8 @@ export function TrackViewer({
   const [localReset, setLocalReset] = useState(0);
   const webgl = useWebglSupport(forceWebglUnsupported);
   const [failed3D, setFailed3D] = useState(false);
-  const [internalView, setView] = useState(initialView);
-  const view = controlledView ?? internalView;
-  const [has3DLoaded, setHas3DLoaded] = useState(initialView === "3d");
+
+  const [has3DLoaded, setHas3DLoaded] = useState(view === "3d");
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const { mode, hint, onWheelCapture } = useEmbedInteraction(
     container,
@@ -67,10 +76,17 @@ export function TrackViewer({
   const active3D = available3D && view === "3d";
   const cameraUI =
     !transparent &&
-    !!(showCameraControls || (flyThrough && flyThrough.showControls !== false));
+    !!(showCameraControls || (flyThrough && showFlightControls));
   const picker = showScenePicker && active3D && !transparent;
   const scene = scene3D === "auto" ? (design.field.venue ?? "grid") : scene3D;
-  const handle3DFailure = () => setFailed3D(true);
+  const placement = useMemo(
+    () => getScenePlacement(design, transparent ? "grid" : scene),
+    [design, transparent, scene]
+  );
+  const handle3DFailure = () => {
+    controller?.error("webgl-lost", "The 3D renderer is unavailable.");
+    setFailed3D(true);
+  };
   if (view === "3d" && !has3DLoaded) {
     setHas3DLoaded(true);
   }
@@ -79,9 +95,11 @@ export function TrackViewer({
       view: active3D ? "3d" : "2d",
       available3D,
       scene: scene3D,
+      layers,
+      sceneFit: placement.tooLarge ? "too-large" : "fits",
     });
     if (!available3D) controller?.clear();
-  }, [controller, active3D, available3D, scene3D]);
+  }, [controller, active3D, available3D, scene3D, layers, placement]);
   useEffect(() => {
     if (webgl === "pending") return;
     onViewStateChange?.({ view: active3D ? "3d" : "2d", available3D });
@@ -130,9 +148,7 @@ export function TrackViewer({
                           type="button"
                           aria-pressed={(active3D ? "3d" : "2d") === next}
                           onClick={() => {
-                            setView(next);
                             onViewChange?.(next);
-                            if (next === "3d") setHas3DLoaded(true);
                           }}
                           className="border-border text-foreground hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-primary min-h-11 min-w-12 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                         >
@@ -182,12 +198,15 @@ export function TrackViewer({
                   className="absolute inset-0"
                 >
                   <TrackViewer2D
+                    showFit={controls === undefined || showCameraControls}
                     interaction={mode}
                     design={design}
                     unitSystem={unitSystem}
                     theme={theme}
                     labels={labels}
-                    showObstacleNumbers={showObstacleNumbers}
+                    showRaceLine={layers.raceLine}
+                    showGrid={layers.grid}
+                    showObstacleNumbers={layers.obstacleNumbers}
                   />
                 </div>
                 {available3D && (has3DLoaded || view === "3d") ? (
@@ -205,13 +224,15 @@ export function TrackViewer({
                         }
                       >
                         <TrackViewer3D
+                          placement={placement}
                           controller={controller}
-                          showRaceLineCurtain={
-                            showRaceLineCurtain ?? !transparent
-                          }
+                          showRaceLineCurtain={layers.curtain !== false}
                           unitSystem={unitSystem}
                           environment={scene}
-                          showGrid={showGrid3D}
+                          showGrid={layers.grid}
+                          showRaceLine={layers.raceLine}
+                          autoCurtain={layers.curtain === "auto"}
+                          showFlightControls={showFlightControls}
                           safetyNets={showSafetyNets}
                           presentation={transparent}
                           resetRevision={`${resetRevision}:${localReset}`}
@@ -221,7 +242,7 @@ export function TrackViewer({
                           assetResolver={assetResolver}
                           camera={camera3D}
                           flyThrough={transparent ? undefined : flyThrough}
-                          autoRotate={autoRotate}
+                          autoRotate={camera?.rotate}
                           showCameraControls={
                             !transparent && showCameraControls
                           }

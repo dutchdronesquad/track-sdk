@@ -57,30 +57,51 @@ Import `createTrackDrawViewer` from `@trackdraw/viewer` or `@trackdraw/viewer/mo
 
 The renderer is browser-only. In React or another component framework, mount it after the container exists and destroy it during cleanup. Keep updates on the existing handle rather than mounting another viewer in the same container. There is no public React component or `@trackdraw/viewer/react` entry point.
 
-| Option                | Purpose                                                                                                                       |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `design`              | Required portable `ViewerDesign`; use a validated snapshot's `design`.                                                        |
-| `initialView`         | Initial `"2d"` or `"3d"` mode; defaults to `"2d"`.                                                                            |
-| `view`                | Controlled `"2d"` or `"3d"` mode, overriding the internal selection.                                                          |
-| `interaction`         | `"page"` shares gestures with the page, `"full"` captures gestures and `"none"` disables course input.                        |
-| `show3DAxes`          | Show orientation axes in 3D. Defaults to `false`.                                                                             |
-| `camera3D`            | Supply a position and target to override the fitted framed overview.                                                          |
-| `showViewControls`    | Show the built-in mode buttons; defaults to `true`.                                                                           |
-| `showCameraControls`  | Enable top view and rotation buttons in framed 3D.                                                                            |
-| `autoRotate`          | Start rotating around the orbit target.                                                                                       |
-| `flyThrough`          | Enable [Race Line playback](../packages/viewer/README.md#fly-through-and-camera-controls) with optional autoplay and looping. |
-| `onViewChange`        | Receives mode requests from the built-in buttons. A controlled host must update `view` itself.                                |
-| `onViewStateChange`   | Reports effective `{ view, available3D }` after WebGL detection, including fallback to 2D.                                    |
-| `theme`               | `"light"` or `"dark"`; defaults to `"light"`.                                                                                 |
-| `unitSystem`          | Choose `"metric"` or `"imperial"`.                                                                                            |
-| `labels`              | Override the `grid`, `viewerPanZoom`, and `fitToWindow` labels; `grid` is a formatting function.                              |
-| `showObstacleNumbers` | Configure obstacle numbering.                                                                                                 |
-| `assetsBaseUrl`       | Override the catalog asset base URL for local or custom hosting.                                                              |
-| `assetResolver`       | Resolve individual asset paths; takes precedence over `assetsBaseUrl`.                                                        |
+### Viewer options
+
+These names describe the development build. The [React example](../demo/control-examples.ts) uses `useSyncExternalStore` and aborts a pending mount during cleanup. The [HTML example](../examples/controller.html) uses the same controls without React.
+
+| Option                            | Purpose                                                                                                                                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source`, `signal`                | `mountTrack` takes a track source and an optional abort signal for the initial load.                                                                                                                                         |
+| `design`, `assetResolver`         | `createTrackDrawViewer` takes a prepared design and an optional resolver that overrides `assetsBaseUrl`.                                                                                                                     |
+| `view`, `onViewChange`            | Start in `"2d"` or `"3d"`. Supplying both makes the view controlled. The callback receives requests and the host must update `view` to accept one. Without the callback, a visitor can change the starting view.             |
+| `onViewStateChange`               | Reports effective `{ view, available3D }` after WebGL detection and fallback.                                                                                                                                                |
+| `scene`, `onSceneChange`          | Use `"auto"` for the saved venue or grid. Choose `"grid"`, `"daylight"`, `"hall"` or `"alkmaar"` explicitly. The callback receives scene selections.                                                                         |
+| `background`                      | `"framed"` starts in 2D. `"transparent"` starts in 3D with a bounded course and no surrounding scenery.                                                                                                                      |
+| `controls`                        | `false` hides buttons. `"auto"` enables view, camera and available flight controls. An array selects from `"view"`, `"scene"`, `"camera"` and `"flight"`. Fullscreen, sharing and track information belong to the host.      |
+| `layers`                          | Partial object with boolean `raceLine`, `obstacleNumbers`, `grid` and boolean or `"auto"` `curtain`. Auto hides the curtain during playback and pause. Hiding the line leaves playback available.                            |
+| `interaction`                     | `"page"` shares gestures, `"full"` captures gestures and `"none"` disables course input.                                                                                                                                     |
+| `camera3D`, `camera`              | Override the framed overview with `position`, `target` and optional positive `minDistance` in metres. Use `camera: { rotate: true }` to start rotating.                                                                      |
+| `flight`                          | Pass `{}` to enable framed playback. Options are `autoplay`, `loop` (closed laps only), `speed` (1–40 m/s, default 7), `raceLineId` (first flyable line by default), `fov` (40–120°), `uptilt` (0–60°) and `bankingEnabled`. |
+| `show3DAxes`, `showSafetyNets`    | Enable the orientation overlay or toggle the Alkmaar safety nets.                                                                                                                                                            |
+| `theme`, `unitSystem`             | Light or dark theme and metric or imperial display units.                                                                                                                                                                    |
+| `labels`                          | Override individual strings or the grid label formatter.                                                                                                                                                                     |
+| `assetsBaseUrl`, `gateBackColors` | Resolve catalog assets against a base URL or supply transient panel back colours by shape ID.                                                                                                                                |
+| `forceWebglUnsupported`           | Simulate the 2D fallback in tests.                                                                                                                                                                                           |
+
+Released 1.x aliases remain available with one development warning per name. Prefer `view` over `initialView`, `scene` over `scene3D`, and `background` over `presentation`. Move `showGrid3D`, `showRaceLineCurtain` and `showObstacleNumbers` into `layers`. Replace `showViewControls`, `showScenePicker` and `showResetControl` with `controls`. Reapplying unchanged settings keeps visitor choices. Reduced motion suppresses automatic rotation and autoplay. Explicit commands remain available.
+
+### Commands and state
+
+`getState()` returns a stable frozen snapshot. Read it once when mounting. Subscribe with `const off = viewer.on("statechange", render)` and call `off()` during cleanup. Notifications are batched per viewer. Subscriptions survive `setSource()` and end at `destroy()`. See the two update contracts above.
+
+- `setView(view)`, `setScene(scene)` and `setLayers(partial)` change the display. Entering 2D pauses a flight. Returning to 3D keeps that position paused.
+- Wait for `cameraReady`. Use `camera.fit()` to restore the opening overview, `camera.top()` to look down, and `camera.rotate()` or `camera.rotate(false)` to start or stop rotation. The legacy `resetOverview()` requests a reset without returning a result.
+- `camera.getPose()` returns a copy of `{ position, target }` or `null` when unavailable. Pass two distinct finite `[x, y, z]` triples in metres to `camera.setPose(pose)`. Y points up. Orbit limits apply.
+- `flight.play()` starts or resumes, `flight.pause()` holds the current position and `flight.stop()` returns to orbit. `flight.seek(seconds)` pauses between zero and `durationSeconds` inclusive. `flight.setSpeed(metresPerSecond)` accepts 1–40 and preserves the track position.
+- Display, camera and flight commands return a boolean indicating acceptance, except the pose getter. Rendering is asynchronous.
+
+State includes `view`, `available3D`, `scene`, `sceneFit` (`"fits"` or `"too-large"`), frozen `layers`, `cameraReady`, `cameraMode` (`"orbit"`, `"rotate"`, `"top"`, `"flight"` or `"paused"`), `flightAvailable`, `timeSeconds`, `durationSeconds` and `speedMps`. When switching to Alkmaar the course is centred at true scale even if it exceeds the infield.
+
+| Event            | Payload and timing                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statechange`    | Current snapshot after changes, including built-in buttons and fallback.                                                                                            |
+| `flightprogress` | Snapshot after a seek or playback movement, about ten times per second.                                                                                             |
+| `flightend`      | Snapshot after natural completion. Stopping or repeating a lap does not fire it.                                                                                    |
+| `error`          | Runtime `{ code, message }` with `"asset-failed"` or `"webgl-lost"`. Initial load errors reject the mount promise. A failed replacement also rejects `setSource()`. |
 
 By default a wheel or vertical swipe scrolls the page. Hold Ctrl or Cmd while scrolling to zoom, swipe horizontally to pan in 2D or orbit in 3D, or use two fingers to zoom and pan. Override `labels.wheelHint` to translate the zoom hint. Fullscreen automatically captures gestures in page mode. Built-in buttons still work with `interaction: "none"`.
-
-For a host-owned toolbar, set `showViewControls: false`, call `update({ ...options, view: nextView })` on selection, and use `onViewStateChange` to reflect the effective mode and hide or disable 3D when unavailable.
 
 ## Portable track contract
 

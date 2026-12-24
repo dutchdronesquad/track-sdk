@@ -62,8 +62,8 @@ await mountTrack("#track",{source:"/harbour.snapshot.json",initialView:"3d",${se
   await page.locator("#camera3D").waitFor();
   await fits();
   await toggle.click();
-  await page.goto(base + "/docs/configuration#flyThrough.loop");
-  await page.locator('[id="flyThrough.loop"]:target').waitFor();
+  await page.goto(base + "/docs/configuration#flight.loop");
+  await page.locator('[id="flight.loop"]:target').waitFor();
   await page.goto(base + "/docs/configuration#json");
   await page.locator("#json:target").waitFor();
   await page.setViewportSize(viewportBeforeGuides);

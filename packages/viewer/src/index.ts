@@ -77,5 +77,8 @@ export type {
   ViewerControls,
   ViewerState,
   ViewerEvent,
+  ViewerEvents,
+  ViewerCameraPose,
+  ViewerLayers,
   CameraMode,
 } from "./controller";
