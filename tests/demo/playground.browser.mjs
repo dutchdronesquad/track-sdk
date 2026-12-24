@@ -300,10 +300,14 @@ try {
   await page.getByRole("heading", { name: "State now" }).waitFor();
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    const brand = page.locator(".portal-nav .portal-brand");
-    await brand.waitFor({ state: "visible" });
-    const logo = await brand.boundingBox();
-    assert.equal(logo?.x, width === 390 ? 20 : 24);
+    // The responsive header may remount between visibility and geometry checks.
+    await page.waitForFunction(
+      (left) =>
+        document
+          .querySelector(".portal-nav .portal-brand")
+          ?.getBoundingClientRect().x === left,
+      width === 390 ? 20 : 24
+    );
     for (const mode of ["Configure", "Controls"]) {
       await click(mode);
       await page.locator(".playback-hint").waitFor({ state: "hidden" });
