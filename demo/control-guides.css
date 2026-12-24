@@ -96,6 +96,7 @@
   align-items: center;
 }
 .control-timeline > div {
+  position: absolute;
   background: var(--td-border-strong);
   height: 4px;
   width: 100%;
@@ -120,14 +121,19 @@
   border-radius: 50%;
 }
 .control-timeline input {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  min-height: 24px;
   width: 100%;
   margin: 0;
   color-scheme: light;
   opacity: 0.01;
   accent-color: var(--td-link);
   cursor: pointer;
+}
+@media (any-pointer: coarse) {
+  .control-timeline input {
+    min-height: 44px;
+  }
 }
 .control-timeline:has(:focus-visible) {
   outline: 2px solid var(--td-link);

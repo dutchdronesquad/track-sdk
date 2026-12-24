@@ -61,6 +61,7 @@ const examples = [
 ];
 
 function Starter() {
+  const narrow = useNarrow();
   const [format, setFormat] = useState<"JavaScript" | "React" | "HTML">(
     "JavaScript"
   );
@@ -112,8 +113,8 @@ function Starter() {
                           : "keyword"
                   }
                 >
-                  {token ===
-                    '"@trackdraw/viewer/static/trackdraw-viewer.css"' &&
+                  {narrow &&
+                  token === '"@trackdraw/viewer/static/trackdraw-viewer.css"' &&
                   format === "JavaScript" ? (
                     <>
                       {token.slice(0, token.lastIndexOf("/") + 1)}

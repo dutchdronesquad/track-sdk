@@ -347,7 +347,7 @@
     top: min(2.77778vw, 44px);
     width: 87.08334%;
     aspect-ratio: 2;
-    background: var(--td-code-wide) right bottom/contain no-repeat;
+    background: var(--td-code-wide) right bottom/100% 100% no-repeat;
     z-index: -1;
     mask-image:
       linear-gradient(90deg, transparent 8%, black 34%),
@@ -375,7 +375,7 @@
   }
   .course-ways a:first-of-type {
     position: relative;
-    right: calc(100% * 16 / 360);
+    right: 16px;
   }
   .course-ways a:nth-of-type(2) {
     position: relative;

@@ -59,6 +59,9 @@ body:has(> .search-overlay) {
   font: 16px/1.5 var(--td-font);
   -webkit-font-smoothing: antialiased;
 }
+.search-panel > div {
+  position: relative;
+}
 .search-panel > div:not([role]) {
   display: flex;
   align-items: center;
