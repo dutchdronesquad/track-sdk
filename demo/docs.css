@@ -455,6 +455,11 @@ body:has(> .search-overlay) {
 .quick-result .quick-picture {
   height: 262px;
   border-radius: 12px;
+  background: var(--td-viewer-background);
+}
+.quick-result .quick-picture img {
+  position: static;
+  display: block;
 }
 @media (max-width: 1179px) {
   .quick-start {
