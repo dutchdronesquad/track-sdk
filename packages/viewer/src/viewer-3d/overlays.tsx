@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { AssetErrorContext } from "../asset-errors";
+import { useContext, useEffect, useState } from "react";
 import * as THREE from "three";
 import { WATERMARKS } from "../assets/brand";
 import type { QuaternionState } from "./shared-scene";
@@ -14,6 +15,7 @@ export function FieldWatermark({
   fh: number;
   isDark: boolean;
 }) {
+  const controller = useContext(AssetErrorContext);
   const [texture, setTexture] = useState<THREE.CanvasTexture | null>(null);
   const [aspect, setAspect] = useState(799 / 200);
 
@@ -22,7 +24,13 @@ export function FieldWatermark({
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onerror = () => {
-      if (active) setTexture(null);
+      if (active) {
+        setTexture(null);
+        controller?.error(
+          "asset-failed",
+          "The field watermark could not be loaded."
+        );
+      }
     };
     img.onload = () => {
       if (!active) return;
@@ -53,7 +61,7 @@ export function FieldWatermark({
       img.onload = null;
       img.onerror = null;
     };
-  }, [isDark]);
+  }, [isDark, controller]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
 

@@ -61,7 +61,7 @@ export async function controlExamples(page, base) {
   await page.locator("#createTrackDrawViewer").waitFor();
   await page.goto(base + "/docs/methods#flight-seek");
   await page
-    .getByText("flight.seek(progress: number): boolean", { exact: true })
+    .getByText("flight.seek(seconds: number): boolean", { exact: true })
     .waitFor();
   await page.goto(base + "/docs/custom-controls");
   await fits();
@@ -126,7 +126,7 @@ export async function checkToolbar(page, base, examples, fallback) {
         await host.click();
         await host.filter({ hasText: "Pause" }).waitFor();
         await page.evaluate(() =>
-          window.viewer.update({ flyThrough: { showControls: true } })
+          window.viewer.update({ controls: ["flight"] })
         );
         await page
           .locator(".trackdraw-viewer")
@@ -137,7 +137,7 @@ export async function checkToolbar(page, base, examples, fallback) {
         await page.evaluate(() => window.viewer.flight.stop());
         await host.filter({ hasText: "Play" }).waitFor();
         await page.evaluate(() =>
-          window.viewer.update({ flyThrough: { raceLineId: "missing" } })
+          window.viewer.update({ flight: { raceLineId: "missing" } })
         );
         await page.waitForFunction(
           () => !window.viewer.getState().flightAvailable

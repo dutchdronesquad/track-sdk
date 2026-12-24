@@ -51,7 +51,7 @@ import {
   fitPresentationCamera,
   getPresentationBounds,
 } from "./presentation-camera";
-import { getScenePlacement } from "./scene-placement";
+import type { getScenePlacement } from "./scene-placement";
 import type {
   ViewerCamera3D,
   ViewerScene,
@@ -62,14 +62,19 @@ export interface TrackViewer3DHandle {
   screenshot: () => string;
 }
 
-import type { Controller } from "../controller";
+import { AssetErrorContext } from "../asset-errors";
+import type { ViewerCameraPose, Controller } from "../controller";
 export interface TrackViewer3DProps {
   controller?: Controller;
+  placement: ReturnType<typeof getScenePlacement>;
   design: TrackDesign;
   presentation?: boolean;
   resetRevision?: string;
   unitSystem?: import("../types").MeasurementUnitSystem;
   environment?: Exclude<ViewerScene, "auto">;
+  showFlightControls?: boolean;
+  showRaceLine?: boolean;
+  autoCurtain?: boolean;
   showGrid?: boolean;
   showRaceLineCurtain?: boolean;
   safetyNets?: boolean;
@@ -90,10 +95,14 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
   function TrackViewer3D(
     {
       design,
+      placement,
       unitSystem,
       presentation = false,
       environment = design.field.venue ?? "grid",
       showGrid,
+      showRaceLine = true,
+      autoCurtain = true,
+      showFlightControls = true,
       showRaceLineCurtain = true,
       safetyNets,
       controller,
@@ -128,10 +137,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
     const sceneRef = useRef<THREE.Group>(null);
 
     const scene = presentation ? "grid" : environment;
-    const { field, offset } = useMemo(
-      () => getScenePlacement(design, scene),
-      [design, scene]
-    );
+    const { field, offset } = placement;
     const shapes = useMemo(() => getViewerDesignShapes(design), [design]);
     const playback = useCameraPlayback(
       shapes,
@@ -167,26 +173,29 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
 
     const shapeNodes = useMemo(
       () =>
-        shapes.map((shape) => (
-          <Suspense
-            key={shape.id}
-            fallback={<AwaitShape onReady={markGeometryChanged} />}
-          >
-            <MemoShape3D
-              assetResolver={assetResolver}
-              gateBackColor={gateBackColors?.[shape.id]}
-              isSelected={false}
-              onSelect={handleShapeSelect}
-              shape={shape}
-              theme={t}
-            />
-          </Suspense>
-        )),
+        shapes
+          .filter((s) => showRaceLine || s.kind !== "polyline")
+          .map((shape) => (
+            <Suspense
+              key={shape.id}
+              fallback={<AwaitShape onReady={markGeometryChanged} />}
+            >
+              <MemoShape3D
+                assetResolver={assetResolver}
+                gateBackColor={gateBackColors?.[shape.id]}
+                isSelected={false}
+                onSelect={handleShapeSelect}
+                shape={shape}
+                theme={t}
+              />
+            </Suspense>
+          )),
       [
         assetResolver,
         gateBackColors,
         handleShapeSelect,
         markGeometryChanged,
+        showRaceLine,
         shapes,
         t,
       ]
@@ -274,38 +283,48 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
               safetyNets={safetyNets}
             />
           )}
-          <group ref={sceneRef}>
-            {scene === "grid" && (
-              <TrackSurface3D field={field} theme={t} bounded={presentation} />
-            )}
-            {!presentation &&
-              scene !== "alkmaar" &&
-              field.ceilingHeight !== undefined && (
-                <CeilingOutline
-                  width={field.width}
-                  depth={field.height}
-                  dark={theme === "dark"}
-                  height={field.ceilingHeight}
-                  unitSystem={unitSystem}
+          <AssetErrorContext.Provider value={controller}>
+            <group ref={sceneRef}>
+              {scene === "grid" && (
+                <TrackSurface3D
+                  showGrid={showGrid}
+                  field={field}
+                  theme={t}
+                  bounded={presentation}
                 />
               )}
-            <RaceLineCurtainVisible.Provider
-              value={!playback.flying && showRaceLineCurtain}
-            >
-              <group ref={courseRef} position={offset}>
-                <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
-              </group>
-            </RaceLineCurtainVisible.Provider>
+              {!presentation &&
+                scene !== "alkmaar" &&
+                field.ceilingHeight !== undefined && (
+                  <CeilingOutline
+                    width={field.width}
+                    depth={field.height}
+                    dark={theme === "dark"}
+                    height={field.ceilingHeight}
+                    unitSystem={unitSystem}
+                  />
+                )}
+              <RaceLineCurtainVisible.Provider
+                value={
+                  (!autoCurtain || !playback.flying) && showRaceLineCurtain
+                }
+              >
+                <group ref={courseRef} position={offset}>
+                  <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
+                </group>
+              </RaceLineCurtainVisible.Provider>
 
-            {scene === "grid" && (
-              <FieldWatermark
-                fw={field.width}
-                fh={field.height}
-                isDark={theme === "dark"}
-              />
-            )}
-          </group>
+              {scene === "grid" && (
+                <FieldWatermark
+                  fw={field.width}
+                  fh={field.height}
+                  isDark={theme === "dark"}
+                />
+              )}
+            </group>
+          </AssetErrorContext.Provider>
           <PresentationOverview
+            controller={controller}
             sceneRef={presentation ? sceneRef : courseRef}
             field={presentation ? undefined : field}
             scene={scene}
@@ -386,9 +405,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
           <CameraButtons
             playback={playback}
             showCameraControls={showCameraControls}
-            showFlightControls={
-              !!flyThrough && flyThrough.showControls !== false
-            }
+            showFlightControls={!!flyThrough && showFlightControls}
           />
         )}
 
@@ -425,6 +442,7 @@ function AwaitShape({ onReady }: { onReady: () => void }) {
 
 /** Refit when geometry finishes loading, the host resizes, or reset is requested. */
 function PresentationOverview({
+  controller,
   sceneRef,
   home,
   manualRef,
@@ -436,6 +454,7 @@ function PresentationOverview({
   revision,
   design,
 }: {
+  controller?: Controller;
   field?: { width: number; height: number };
   home?: ViewerCamera3D;
   manualRef: { current: boolean };
@@ -448,10 +467,38 @@ function PresentationOverview({
   design: TrackDesign;
 }) {
   const { size } = useThree();
+  const pendingPose = useRef<ViewerCameraPose | null>(null);
   const lastBounds = useRef("");
   const lastCheck = useRef(0);
+  const activeCamera = useThree((state) => state.camera);
+  useLayoutEffect(
+    () =>
+      controller?.bindPose({
+        get() {
+          const orbit = controlsRef.current;
+          if (!orbit) return null;
+          const target = locked
+            ? activeCamera
+                .getWorldDirection(new THREE.Vector3())
+                .add(activeCamera.position)
+            : orbit.target;
+          return {
+            position: activeCamera.position.toArray(),
+            target: target.toArray(),
+          };
+        },
+        set(pose) {
+          pendingPose.current = {
+            position: [...pose.position],
+            target: [...pose.target],
+          };
+        },
+      }),
+    [controller, activeCamera, controlsRef, locked]
+  );
   const pose = home && [...home.position, ...home.target].join(":");
   useLayoutEffect(() => {
+    pendingPose.current = null;
     manualRef.current = false;
     lastBounds.current = "";
   }, [revision, design, scene, pose, manualRef, sceneRef]);
@@ -460,6 +507,20 @@ function PresentationOverview({
   }, [field, home, manualRef, size.width, size.height]);
   useFrame((state) => {
     const { camera } = state;
+    const requested = pendingPose.current;
+    if (requested && !locked && controlsRef.current) {
+      const orbit = controlsRef.current;
+      pendingPose.current = null;
+      manualRef.current = true;
+      const damping = orbit.enableDamping;
+      orbit.enableDamping = false;
+      orbit.reset();
+      camera.position.set(...requested.position);
+      orbit.target.set(...requested.target);
+      orbit.update();
+      orbit.enableDamping = damping;
+      return;
+    }
     if (locked || (field && manualRef.current) || (home && lastBounds.current))
       return;
     if (

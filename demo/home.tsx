@@ -164,8 +164,7 @@ function LiveDemo() {
             target: [23, 0, 16],
           } as typeof wideCamera),
       showViewControls: false,
-      showCameraControls: false,
-      flyThrough: { ...preview.flyThrough, showControls: false },
+      controls: false as const,
     }),
     [narrow, track, scene]
   );

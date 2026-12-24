@@ -1,3 +1,4 @@
+import type { ViewerLayers } from "./controller";
 import type { FpvSettings } from "./lib/track/fpv-settings";
 import type { TrackViewerLabels } from "./i18n/labels";
 import type { MeasurementUnitSystem } from "./types";
@@ -21,11 +22,13 @@ export interface ViewerCamera3D {
   minDistance?: number;
 }
 
-export interface ViewerFlyThrough extends Partial<FpvSettings> {
+export interface ViewerFlyThrough extends Partial<
+  Omit<FpvSettings, "speedMps">
+> {
   autoplay?: boolean;
   /** Repeat closed laps without the takeoff. Open lines always stop. */
   loop?: boolean;
-  showControls?: boolean;
+  speed?: number;
   /** Defaults to the first flyable Race Line. */
   raceLineId?: string;
 }
@@ -39,7 +42,7 @@ export interface TrackDrawViewerOptions {
   /** Minimal reset overlay; defaults to true in transparent presentation. */
   showResetControl?: boolean;
   initialView?: ViewerView;
-  /** Controlled mode for hosts that provide their own view buttons. */
+  /** Starting view. Controlled when onViewChange is supplied. */
   view?: ViewerView;
   showViewControls?: boolean;
   onViewChange?: (view: ViewerView) => void;
@@ -48,11 +51,13 @@ export interface TrackDrawViewerOptions {
   /** Optional initial framing for compact obstacle previews. Orbit remains interactive. */
   camera3D?: ViewerCamera3D;
   /** Enable framed 3D Race Line playback. */
-  flyThrough?: ViewerFlyThrough;
+  flight?: ViewerFlyThrough;
   /** Start orbiting the current target in 3D. */
-  autoRotate?: boolean;
-  /** Show top view and rotation buttons in framed 3D. */
-  showCameraControls?: boolean;
+  camera?: { rotate?: boolean };
+  controls?: "auto" | false | ("view" | "camera" | "scene" | "flight")[];
+  scene?: ViewerScene;
+  background?: "framed" | "transparent";
+  layers?: Partial<ViewerLayers>;
   /** Show the orientation overlay. Defaults to false. */
   show3DAxes?: boolean;
   /** Transient solid colours for unprinted panel-frame gate backs, keyed by shape ID. */

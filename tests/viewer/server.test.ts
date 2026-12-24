@@ -36,7 +36,7 @@ const config = {
     initialView: "3d",
     scene3D: "alkmaar",
     showRaceLineCurtain: false,
-    flyThrough: { showControls: false, speedMps: 7 },
+    flight: { speed: 7 },
   },
 };
 const page = {
@@ -69,10 +69,10 @@ it("validates the CMS record independently of the track and runtime state", () =
     { signal: {} },
     { assetsBaseUrl: "https://example.com" },
     { scene3D: "unknown" },
-    { flyThrough: { speedMps: 41 } },
-    { flyThrough: { apiKey: key } },
+    { flight: { speed: 41 } },
+    { flight: { apiKey: key } },
     { camera3D: { position: [1, 2], target: [0, 0, 0] } },
-    { presentation: "transparent", flyThrough: {} },
+    { presentation: "transparent", flight: {} },
   ])
     expect(() => parsePresentation({ ...config, options })).toThrow(/Invalid/);
 });

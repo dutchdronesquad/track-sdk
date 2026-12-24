@@ -14,7 +14,7 @@ function highlight(line: string) {
             ? "property"
             : "string"
           : token.startsWith("--") ||
-              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera|presentation|showResetControl|showRaceLineCurtain|showViewControls|flyThrough|showControls|viewer|snapshot|revision|snapshotId|publishedAt|version|type|options)$/.test(
+              /^(source|signal|initialView|scene3D|height|url|position|target|camera3D|phoneCamera|presentation|showResetControl|showRaceLineCurtain|showViewControls|flight|showControls|viewer|snapshot|revision|snapshotId|publishedAt|version|type|options)$/.test(
                 token
               )
             ? "property"

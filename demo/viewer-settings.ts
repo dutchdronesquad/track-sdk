@@ -3,7 +3,7 @@ import type { PresentationOptions } from "@trackdraw/schema/presentation";
 
 type Setting =
   | keyof MountTrackOptions
-  | `flyThrough.${keyof NonNullable<PresentationOptions["flyThrough"]>}`;
+  | `flight.${keyof NonNullable<PresentationOptions["flight"]>}`;
 type Entry = [Setting, string, string, string];
 export const settings = [
   {
@@ -86,7 +86,7 @@ export const settings = [
         "view",
         '"2d" | "3d"',
         "uncontrolled",
-        "Overrides initialView. If you control the view, reflect changes back through update().",
+        "Starting view. With onViewChange the host controls view through update().",
       ],
       [
         "unitSystem",
@@ -136,7 +136,25 @@ export const settings = [
         "fitted course overview",
         "Set two triples of metres. Y is height. The framed orbit minimum is 8 m unless you supply a positive minDistance. Transparent fits the course automatically.",
       ],
-      ["autoRotate", "boolean", "false", "Start orbiting the target in 3D."],
+      [
+        "camera",
+        "{ rotate?: boolean }",
+        "off",
+        "Start orbiting the target in 3D.",
+      ],
+      ["scene", "ViewerScene", "auto", "Choose the starting scene."],
+      [
+        "layers",
+        "Partial<ViewerLayers>",
+        "scene defaults",
+        "Set raceLine, curtain, grid or obstacleNumbers.",
+      ],
+      [
+        "background",
+        '"framed" | "transparent"',
+        "framed",
+        "Choose the background.",
+      ],
     ],
   },
   {
@@ -163,10 +181,10 @@ export const settings = [
       ],
       ["show3DAxes", "boolean", "false", "Show the orientation axes."],
       [
-        "showCameraControls",
-        "boolean",
-        "false",
-        "Show rotation and top view buttons in framed 3D.",
+        "controls",
+        '"auto" | false | string[]',
+        "legacy defaults",
+        "Select view, scene, camera and flight buttons.",
       ],
       [
         "showResetControl",
@@ -181,55 +199,45 @@ export const settings = [
     title: "Flight",
     items: [
       [
-        "flyThrough",
+        "flight",
         "object",
         "not set",
         "Pass {} to enable playback on a flyable Race Line in framed 3D. Presentation JSON rejects flight with transparent mode.",
       ],
       [
-        "flyThrough.raceLineId",
+        "flight.raceLineId",
         "string (1–256 characters)",
         "first flyable line",
         "Choose the Race Line by shape ID.",
       ],
       [
-        "flyThrough.autoplay",
+        "flight.autoplay",
         "boolean",
         "false",
         "Start playback automatically when available.",
       ],
       [
-        "flyThrough.loop",
+        "flight.loop",
         "boolean",
         "false",
         "Repeat a closed lap without repeating takeoff. Open lines stop at the end.",
       ],
+
+      ["flight.speed", "number, 1–40", "7", "Speed in metres per second."],
       [
-        "flyThrough.showControls",
-        "boolean",
-        "true",
-        "Show playback controls. Keep the flight enabled when using your own buttons.",
-      ],
-      [
-        "flyThrough.speedMps",
-        "number, 1–40",
-        "7",
-        "Speed in metres per second, rounded to a whole number.",
-      ],
-      [
-        "flyThrough.fov",
+        "flight.fov",
         "number, 40–120",
         "72",
         "Vertical field of view in degrees.",
       ],
       [
-        "flyThrough.uptilt",
+        "flight.uptilt",
         "number, 0–60",
         "0",
         "Tilt the camera upwards in degrees.",
       ],
       [
-        "flyThrough.bankingEnabled",
+        "flight.bankingEnabled",
         "boolean",
         "true",
         "Roll the camera through turns.",
@@ -274,7 +282,6 @@ export const settings = [
 export const hostOnly = new Set<Setting>([
   "source",
   "signal",
-  "view",
   "labels",
   "gateBackColors",
   "assetsBaseUrl",
@@ -284,11 +291,11 @@ export const hostOnly = new Set<Setting>([
   "forceWebglUnsupported",
 ]);
 export function previewOnly(name: Setting) {
-  return (
-    name.startsWith("flyThrough") ||
-    name === "autoRotate" ||
-    name === "showCameraControls"
-  );
+  return name.startsWith("flight") || name === "camera" || name === "controls";
 }
 export const settingId = (name: Setting) =>
-  name === "showRaceLineCurtain" ? "curtain" : name;
+  name === "showRaceLineCurtain"
+    ? "curtain"
+    : ["scene", "camera", "controls", "flight"].includes(name)
+      ? "option-" + name
+      : name;

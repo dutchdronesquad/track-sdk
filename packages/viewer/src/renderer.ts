@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TrackViewer } from "./TrackViewer";
-import type { TrackDrawViewerOptions, ViewerScene } from "./viewer-options";
+import type { TrackDrawViewerOptions } from "./viewer-options";
 
 import type { Controller } from "./controller";
 export interface Renderer {
@@ -23,29 +23,23 @@ export function createRenderer(
   controller: Controller
 ): Renderer {
   const root: Root = createRoot(container);
-  let current = options;
   let destroyed = false;
   let resetRevision = 0;
-  const onSceneChange = (scene3D: ViewerScene) => {
-    current = { ...current, scene3D };
-    render();
-    current.onSceneChange?.(scene3D);
-  };
   const render = () =>
     root.render(
       createElement(TrackViewer, {
-        ...current,
+        ...controller.display.props(),
         controller,
         resetRevision,
-        onSceneChange,
       })
     );
+  controller.display.configure(options, render);
   render();
 
   return {
     update(next) {
       if (destroyed) return;
-      current = next;
+      controller.display.configure(next, render);
       render();
     },
     resetOverview() {
@@ -56,6 +50,7 @@ export function createRenderer(
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      controller.display.detach();
       root.unmount();
       controller.clear();
     },

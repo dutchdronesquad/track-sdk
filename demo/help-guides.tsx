@@ -82,10 +82,10 @@ const checks: Record<Symptom, [string, ReactNode][]> = {
       </>,
     ],
     [
-      "Is flyThrough set?",
+      "Is flight set?",
       <>
-        Expect <code>{"flyThrough: {}"}</code>. If not: Add it. An empty object
-        is enough.
+        Expect <code>{"flight: {}"}</code>. If not: Add it. An empty object is
+        enough.
       </>,
     ],
     [
@@ -259,7 +259,7 @@ const features = [
   ["Show and replace a track", "mountTrack() setSource()", true],
   ["2D, 3D, scenes and transparent", "scene3D presentation", true],
   ["Read and validate files", "@trackdraw/schema", true],
-  ["Fly the lap", "flyThrough", false],
+  ["Fly the lap", "flight", false],
   ["Your own controls", "getState() on() flight camera", false],
   ["TypeScript client for servers", "@trackdraw/viewer/server", false],
 ] as const;
@@ -340,17 +340,17 @@ export function Versions() {
         />
       </section>
       <section>
-        <h2 id="planned">Planned, not built yet</h2>
+        <h2 id="planned">Preview migration</h2>
         <p>
           <a href={github + "/issues/83"}>
             Options from 1.3.0 keep working in every 1.x version. Preview names
             on the left are replaced.
           </a>
         </p>
-        <div role="table" aria-label="Planned changes">
+        <div role="table" aria-label="Preview changes">
           <div role="row">
-            <span role="columnheader">In the preview now</span>
-            <span role="columnheader">Planned</span>
+            <span role="columnheader">Earlier preview</span>
+            <span role="columnheader">Current preview</span>
           </div>
           {planned.map(([before, after]) => (
             <div role="row" key={before}>

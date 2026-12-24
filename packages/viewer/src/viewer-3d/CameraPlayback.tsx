@@ -38,8 +38,16 @@ export function useCameraPlayback(
     }
     return null;
   }, [enabled, shapes, raceLineId, loop]);
-  const initial: Mode =
-    path && autoplay ? "flight" : autoRotate ? "rotate" : "orbit";
+  const reduced =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const initial: Mode = reduced
+    ? "orbit"
+    : path && autoplay
+      ? "flight"
+      : autoRotate
+        ? "rotate"
+        : "orbit";
   // A new route or host request supersedes local button state before the next frame.
   const [request, setRequest] = useState(() => ({
     initial,
@@ -57,8 +65,22 @@ export function useCameraPlayback(
     setRequest({ initial, path, revision, timeline: createTimeline() });
     setMode(request.revision !== revision ? "orbit" : initial);
   }
+  if (!active && mode === "flight") setMode("paused");
   const flying = !!path && (mode === "flight" || mode === "paused");
-  const settings = normalizeFpvSettings(options);
+  const [override, setOverride] = useState<{ base?: number; speed: number }>();
+  if (override && override.base !== options?.speed) setOverride(undefined);
+  const settings = normalizeFpvSettings({
+    ...options,
+    speedMps: override?.speed ?? options?.speed,
+  });
+
+  useLayoutEffect(
+    () =>
+      controller?.bindSpeed((speed) =>
+        setOverride({ speed, base: options?.speed })
+      ),
+    [controller, options?.speed]
+  );
   const durationSeconds = path ? path.playbackLength / settings.speedMps : 0;
   useLayoutEffect(() => {
     if (!controller) return;
@@ -67,14 +89,24 @@ export function useCameraPlayback(
       cameraMode: mode,
       flightAvailable: !!path,
       durationSeconds,
-      progress: flying ? timeline.position() : 0,
+      speedMps: settings.speedMps,
+      timeSeconds: flying ? timeline.position() * durationSeconds : 0,
     });
     if (!active) return;
     return controller.bind((next, position) => {
       if (position !== undefined) timeline.seek(position);
       setMode(next);
     });
-  }, [active, mode, path, durationSeconds, timeline, controller, flying]);
+  }, [
+    active,
+    mode,
+    path,
+    durationSeconds,
+    timeline,
+    controller,
+    flying,
+    settings.speedMps,
+  ]);
   useLayoutEffect(() => {
     if (!flying) {
       timeline.takeSeek();
@@ -339,7 +371,10 @@ export function CameraPlayback({
         progress.current >= 1
       ) {
         lastReport.current = now;
-        playback.controller.update({ progress: progress.current });
+        playback.controller.update({
+          timeSeconds:
+            (progress.current * path.playbackLength) / settings.speedMps,
+        });
       }
     }
     const pose = path.poseAt(

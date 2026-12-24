@@ -162,11 +162,11 @@ test("packed package installs and typechecks in a host without React", () => {
       await mountTrack("#cms",await resolvePresentation(presentation,{project:client.projects.viewerSnapshot}));
       const mountOptions: Parameters<typeof mount>[1] = options;
       viewer.update(mountOptions);
-      viewer.camera.setView("top"); viewer.flight.seek(0.4); viewer.on("flightprogress", state => state.progress)();
+      viewer.camera.top(); viewer.flight.seek(0.4); viewer.on("flightprogress", state => state.timeSeconds)();
       viewer.destroy();
       const simple = await mountTrack("#track", { source: "/track.json", initialView: "3d" });
       simple.update({ theme: "dark" });
-      const state: import("@trackdraw/viewer").ViewerState = simple.getState(); if(state.cameraReady) simple.camera.reset();
+      const state: import("@trackdraw/viewer").ViewerState = simple.getState(); if(state.cameraReady) simple.camera.fit();
       await simple.setSource(new File([], "track.tdviewer.zip"));
       simple.destroy();
       void mount; void validateViewerDesignSnapshot; void readViewerArchive;

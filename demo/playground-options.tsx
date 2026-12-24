@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import type { PresentationOptions } from "@trackdraw/schema/presentation";
 import { presets, type Preset, changedSettings } from "./playground-presets";
 import { scenes } from "./portal-settings";
-import { startingOptions } from "./portal-model";
+import { hasControl, toggleControl, startingOptions } from "./portal-model";
 
 type Props = {
   options: PresentationOptions;
@@ -58,7 +58,7 @@ export function PlaygroundOptions({
     initial ? { ...preset.options, theme: o.theme } : preset.options
   );
   const transparent = o.presentation === "transparent";
-  const flight = o.flyThrough;
+  const flight = o.flight;
   const theme = (
     <div className="pg-choice">
       Theme
@@ -103,14 +103,14 @@ export function PlaygroundOptions({
         preview
         checked={!!flight}
         update={(on) =>
-          change({ flyThrough: on ? startingOptions.flyThrough : undefined })
+          change({ flight: on ? startingOptions.flight : undefined })
         }
       />
       {flight && (
         <Toggle
           label="Repeat the lap"
           checked={flight.loop ?? false}
-          update={(loop) => change({ flyThrough: { ...flight, loop } })}
+          update={(loop) => change({ flight: { ...flight, loop } })}
         />
       )}
     </>
@@ -122,28 +122,26 @@ export function PlaygroundOptions({
         {narrow && theme}
         <Toggle
           label="View switch"
-          checked={o.showViewControls ?? !transparent}
-          update={(showViewControls) => change({ showViewControls })}
+          checked={hasControl(o, "view")}
+          update={(on) => change(toggleControl(o, "view", on))}
         />
         <Toggle
           label="Camera buttons"
           disabled={transparent}
-          checked={!!o.showCameraControls}
-          update={(showCameraControls) => change({ showCameraControls })}
+          checked={hasControl(o, "camera")}
+          update={(on) => change(toggleControl(o, "camera", on))}
         />
         <Toggle
           label="Scene picker"
           disabled={transparent}
-          checked={!!o.showScenePicker}
-          update={(showScenePicker) => change({ showScenePicker })}
+          checked={hasControl(o, "scene")}
+          update={(on) => change(toggleControl(o, "scene", on))}
         />
         {flight && (
           <Toggle
             label="Playback buttons"
-            checked={flight.showControls ?? true}
-            update={(showControls) =>
-              change({ flyThrough: { ...flight, showControls } })
-            }
+            checked={hasControl(o, "flight")}
+            update={(on) => change(toggleControl(o, "flight", on))}
           />
         )}
       </>
@@ -165,8 +163,8 @@ export function PlaygroundOptions({
         <Toggle
           label="Auto-rotate"
           preview
-          checked={!!o.autoRotate}
-          update={(autoRotate) => change({ autoRotate })}
+          checked={!!o.camera?.rotate}
+          update={(rotate) => change({ camera: { rotate } })}
         />
         <button
           disabled={transparent}
@@ -184,20 +182,18 @@ export function PlaygroundOptions({
             <Toggle
               label="Autoplay"
               checked={!!flight.autoplay}
-              update={(autoplay) =>
-                change({ flyThrough: { ...flight, autoplay } })
-              }
+              update={(autoplay) => change({ flight: { ...flight, autoplay } })}
             />
             <label>
-              Speed · {flight.speedMps ?? 7} m/s
+              Speed · {flight.speed ?? 7} m/s
               <input
                 type="range"
                 min="1"
                 max="40"
-                value={flight.speedMps ?? 7}
+                value={flight.speed ?? 7}
                 onChange={(e) =>
                   change({
-                    flyThrough: { ...flight, speedMps: e.target.valueAsNumber },
+                    flight: { ...flight, speed: e.target.valueAsNumber },
                   })
                 }
               />

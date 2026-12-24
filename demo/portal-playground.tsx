@@ -134,12 +134,8 @@ export function Playground({
       ...(controls && !transparent
         ? {
             showViewControls: false,
-            showCameraControls: false,
+            controls: false as const,
             showScenePicker: false,
-            flyThrough: display.flyThrough && {
-              ...display.flyThrough,
-              showControls: false,
-            },
           }
         : {}),
       source,
@@ -178,38 +174,11 @@ export function Playground({
     poster && controls && state?.cameraReady && state.flightAvailable;
   useEffect(() => {
     if (!flightPreview) return;
-    const flight = handle.current?.flight;
-    flight?.play();
-    flight?.seek(0.18);
-    flight?.pause();
+    const viewer = handle.current;
+    if (viewer) viewer.flight.seek(viewer.getState().durationSeconds * 0.18);
   }, [flightPreview, handle]);
-  // Summarize the initial play/seek/pause sequence using the mounted viewer's state.
-  const time = (state?.progress ?? 0) * (state?.durationSeconds ?? 0);
-  const log =
-    flightPreview && state.cameraMode === "paused"
-      ? [
-          { time, name: "command", value: "viewer.flight.pause()" },
-          {
-            time,
-            name: "flightpause",
-            value: 'cameraMode: "' + state.cameraMode + '"',
-          },
-          {
-            time,
-            name: "statechange",
-            value: "progress: " + state.progress.toFixed(2),
-          },
-          {
-            time: 0,
-            name: "flightstart",
-            value: "durationSeconds: " + state.durationSeconds.toFixed(1),
-          },
-          { time: 0, name: "command", value: "viewer.flight.play()" },
-        ]
-      : session.log;
   const viewer = {
     ...session,
-    log,
     command: (value: string) => {
       setPreview(false);
       session.command(value);
@@ -227,7 +196,7 @@ export function Playground({
     reset((n) => n + 1);
     warn(false);
   }
-  const hint = options.flyThrough ? playbackHint(viewer, options) : "";
+  const hint = options.flight ? playbackHint(viewer, options) : "";
   const change = (patch: typeof options) => {
     setPreview(false);
     set({ ...options, ...patch });

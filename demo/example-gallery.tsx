@@ -39,7 +39,7 @@ const cards = [
     image: screen,
     title: "Event screen",
     text: "Flies laps by itself between heats. Nobody has to touch it.",
-    setting: "flyThrough.autoplay: true",
+    setting: "flight.autoplay: true",
     category: "Run an event",
     preview: true,
     id: "screen",

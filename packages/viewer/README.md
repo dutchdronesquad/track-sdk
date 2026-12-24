@@ -127,19 +127,19 @@ This repository contains two npm workspaces: `packages/schema` publishes `@track
 
 ## Course and environment
 
-Framed viewers default to `scene3D: "auto"`, which uses the saved venue or falls back to the grid. Set `scene3D` to `"grid"`, `"daylight"`, `"hall"` or `"alkmaar"` to choose a starting scene.
+Framed viewers default to `scene: "auto"`, which uses the saved venue or falls back to the grid. Set `scene` to `"grid"`, `"daylight"`, `"hall"` or `"alkmaar"` to choose a starting scene.
 
 ```js
 const viewer = await mountTrack("#track", {
   source: snapshot,
-  initialView: "3d",
-  scene3D: "alkmaar",
-  showScenePicker: true,
+  view: "3d",
+  scene: "alkmaar",
+  controls: ["view", "scene"],
   onSceneChange: (scene) => console.log(scene),
 });
 
 // Return to the project's venue from a host control.
-viewer.update({ scene3D: "auto" });
+viewer.setScene("auto");
 ```
 
 The optional picker appears only in framed 3D, independently of `showViewControls`. Visitor choices trigger `onSceneChange` and persist across partial updates and source changes within the same mount. Customize the text with `labels.scenePicker` and `labels.scenes`.
@@ -163,19 +163,19 @@ Use a Race Line to show the course from a pilot’s perspective. For a looping e
 ```js
 const viewer = await mountTrack("#track", {
   source: snapshot,
-  initialView: "3d",
-  scene3D: "auto",
-  showViewControls: false,
+  view: "3d",
+  scene: "auto",
+  controls: false,
   show3DAxes: false,
-  flyThrough: { autoplay: true, loop: true, showControls: false },
+  flight: { autoplay: true, loop: true },
 });
 ```
 
-For an interactive embed, set `flyThrough: { loop: true }` and `showCameraControls: true`. Visitors can start, pause, resume or stop a flight, toggle top view and rotate the overview. The controls only appear in framed 3D. Drag the timeline or use the arrow keys to pause at a specific point, then press Resume. The built-in 3D toolbar floats over the course when camera or flight controls are enabled. Compact embeds show icons for top view and rotation. Set `autoRotate: true` to orbit the current target once per minute, including in transparent presentations. All motion is opt-in. When both modes are requested, a playable flight takes priority.
+For an interactive embed, set `flight: { loop: true }` and `controls: "auto"`. Visitors can start, pause, resume or stop a flight, toggle top view and rotate the overview. The controls only appear in framed 3D. Drag the timeline or use the arrow keys to pause at a specific point, then press Resume. The built-in 3D toolbar floats over the course when camera or flight controls are enabled. Compact embeds show icons for top view and rotation. Set `camera: { rotate: true }` to orbit the current target once per minute, including in transparent presentations. All motion is opt-in. When both modes are requested, a playable flight takes priority.
 
 - A single flight starts at the pads when the closed route has an approach. A looping flight skips the approach and repeats only the closed lap. Open lines always finish at the final waypoint. The camera returns to the previous orbit on stop or completion.
-- The first usable Race Line is selected unless `flyThrough.raceLineId` names a specific line. Missing or stationary routes leave the overview available. The height curtain stays hidden during flight and pause. Switching to 2D suspends playback. Call `viewer.resetOverview()` to exit playback or rotation.
-- Configure `speedMps` (1–40, default 7), vertical `fov` (40–120°, default 72°), `uptilt` (0–60°, default 0°) and `bankingEnabled` (default true) inside `flyThrough`. For manual playback, `autoplay` and `loop` default to false and `showControls` defaults to true.
+- The first usable Race Line is selected unless `flight.raceLineId` names a specific line. Missing or stationary routes leave the overview available. By default the height curtain stays hidden during flight and pause. Switching to 2D pauses playback until explicitly resumed. Call `viewer.resetOverview()` to exit playback or rotation.
+- Configure `speed` (1–40, default 7), vertical `fov` (40–120°, default 72°), `uptilt` (0–60°, default 0°) and `bankingEnabled` (default true) inside `flight`. For manual playback, `autoplay` and `loop` default to false and reduced motion suppresses automatic motion.
 - Localize the buttons through `labels.topView`, `rotate`, `flyThrough`, `pauseFlight`, `resumeFlight`, `flightPosition` and `stopFlight` in the same labels object.
 
 ## Transparent 3D presentation
@@ -207,9 +207,9 @@ Both `mountTrack` and `createTrackDrawViewer` return the same controls. See the 
 ```js
 const viewer = await mountTrack("#track", {
   source: "/track.snapshot.json",
-  initialView: "3d",
-  showViewControls: false,
-  flyThrough: { showControls: false },
+  view: "3d",
+  controls: false,
+  flight: {},
 });
 
 const button = document.querySelector("#play");
@@ -225,11 +225,10 @@ button.onclick = () => {
 };
 ```
 
-- Commands return whether the request was accepted. Rendering is asynchronous. Wait for `cameraReady` before sending commands. Switching to 2D suspends playback and disables commands until 3D returns. Enable `flyThrough` in framed 3D with a flyable Race Line for flight commands.
-- Use `camera.setView("top")`, `camera.setView("orbit")`, `camera.startRotation()`, `camera.stopRotation()` and `camera.reset()`. Orbit restores the previous orbit pose. Reset returns to the configured opening camera or fitted overview.
-- Use `flight.play()`, `flight.pause()`, `flight.resume()`, `flight.seek(0.5)` and `flight.stop()`. Play also resumes a paused flight. Seeking pauses at a fraction from 0 to 1. Invalid positions return false. Stop returns to orbit.
-- Each listener receives a read-only `ViewerState` snapshot with effective `view`, `available3D`, selected `scene` (including auto), `cameraReady`, `cameraMode`, `flightAvailable`, normalized `progress` and `durationSeconds`. Camera modes are orbit, rotate, top, flight and paused. Progress resets when leaving flight. Continuous playback reports about ten times per second at most.
-- Subscribe to `statechange`, `viewchange`, `scenechange`, `camerachange`, `flightstart`, `flightpause`, `flightresume`, `flightprogress`, `flightstop` or `flightend`. Camera events report mode changes. Natural completion emits `flightend` and interruption emits `flightstop`. Both built-in and custom controls feed the same events.
+- Use `setView("3d")`, `setScene("hall")` and `setLayers({ raceLine: false })` for display changes. With both `view` and `onViewChange`, the host controls the view.
+- Wait for `cameraReady` before using `camera.top()`, `camera.fit()`, `camera.rotate(on)`, `camera.getPose()` or `camera.setPose(pose)`.
+- Use `flight.play()` to start or resume, `flight.pause()` to hold position and `flight.stop()` to return to orbit. Seek halfway with `flight.seek(viewer.getState().durationSeconds / 2)`. Set metres per second with `flight.setSpeed(7)`.
+- Subscribe to `statechange`, `flightprogress`, `flightend` and `error`. The [host API reference](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/integration.md#commands-and-state) lists all fields and event payloads.
 - Call `unsubscribe()` to remove a listener. Subscriptions belong to one viewer, survive `setSource()` and are released by `destroy()`.
 
 ## Event CMS

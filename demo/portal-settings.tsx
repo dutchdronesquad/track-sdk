@@ -1,3 +1,4 @@
+import { hasControl, toggleControl } from "./portal-model";
 import { useSyncExternalStore, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import {
@@ -57,7 +58,7 @@ export function Settings({
   change: (patch: PresentationOptions) => void;
 }) {
   const transparent = options.presentation === "transparent";
-  const flight = options.flyThrough;
+  const flight = options.flight;
   const [open, toggle] = useState(false);
   const narrow = useNarrow();
   return (
@@ -117,34 +118,50 @@ export function Settings({
           <h3>Display</h3>
           {(
             [
-              ["showViewControls", "View switch"],
-              ["show3DAxes", "3D axes"],
-              ["showCameraControls", "Camera buttons"],
-              ["showScenePicker", "Scene picker"],
-              ["showRaceLineCurtain", "Race line curtain"],
-              ["showObstacleNumbers", "Obstacle numbers"],
-              ["autoRotate", "Auto-rotate"],
+              ["view", "View switch"],
+              ["camera", "Camera buttons"],
+              ["scene", "Scene picker"],
             ] as const
           ).map(([field, label]) => (
             <label key={field}>
               {label}
               <input
                 type="checkbox"
-                disabled={
-                  transparent &&
-                  (field === "showCameraControls" ||
-                    field === "showScenePicker")
+                disabled={transparent && field !== "view"}
+                checked={hasControl(options, field)}
+                onChange={(e) =>
+                  change(toggleControl(options, field, e.target.checked))
                 }
+              />
+            </label>
+          ))}
+          {(
+            [
+              ["show3DAxes", "3D axes"],
+              ["showRaceLineCurtain", "Race line curtain"],
+              ["showObstacleNumbers", "Obstacle numbers"],
+            ] as const
+          ).map(([field, label]) => (
+            <label key={field}>
+              {label}
+              <input
+                type="checkbox"
                 checked={
                   options[field] ??
-                  (!transparent &&
-                    (field === "showViewControls" ||
-                      field === "showRaceLineCurtain"))
+                  (field === "showRaceLineCurtain" && !transparent)
                 }
                 onChange={(e) => change({ [field]: e.target.checked })}
               />
             </label>
           ))}
+          <label>
+            Auto-rotate
+            <input
+              type="checkbox"
+              checked={!!options.camera?.rotate}
+              onChange={(e) => change({ camera: { rotate: e.target.checked } })}
+            />
+          </label>
           <h3>Fly-through</h3>
           {transparent ? (
             <p>Choose a framed preset for scenes, camera buttons and flight.</p>
@@ -156,10 +173,22 @@ export function Settings({
                 checked={!!flight}
                 onChange={(e) =>
                   change({
-                    flyThrough: e.target.checked
-                      ? startingOptions.flyThrough
+                    flight: e.target.checked
+                      ? startingOptions.flight
                       : undefined,
                   })
+                }
+              />
+            </label>
+          )}
+          {flight && (
+            <label>
+              Playback buttons
+              <input
+                type="checkbox"
+                checked={hasControl(options, "flight")}
+                onChange={(e) =>
+                  change(toggleControl(options, "flight", e.target.checked))
                 }
               />
             </label>
@@ -168,7 +197,6 @@ export function Settings({
             <>
               {(
                 [
-                  ["showControls", "Playback buttons"],
                   ["autoplay", "Autoplay"],
                   ["loop", "Loop closed laps"],
                 ] as const
@@ -177,27 +205,27 @@ export function Settings({
                   {label}
                   <input
                     type="checkbox"
-                    checked={flight[field] ?? field === "showControls"}
+                    checked={!!flight[field]}
                     onChange={(e) =>
                       change({
-                        flyThrough: { ...flight, [field]: e.target.checked },
+                        flight: { ...flight, [field]: e.target.checked },
                       })
                     }
                   />
                 </label>
               ))}
               <label>
-                Speed · {flight.speedMps ?? 7} m/s
+                Speed · {flight.speed ?? 7} m/s
                 <input
                   type="range"
                   min="1"
                   max="40"
-                  value={flight.speedMps ?? 7}
+                  value={flight.speed ?? 7}
                   onChange={(e) =>
                     change({
-                      flyThrough: {
+                      flight: {
                         ...flight,
-                        speedMps: e.target.valueAsNumber,
+                        speed: e.target.valueAsNumber,
                       },
                     })
                   }

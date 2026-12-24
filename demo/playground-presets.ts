@@ -36,7 +36,8 @@ export const presets: Preset[] = [
       scene3D: "daylight",
       showViewControls: false,
       show3DAxes: false,
-      flyThrough: { autoplay: true, loop: true, showControls: false },
+      controls: false,
+      flight: { autoplay: true, loop: true },
     },
   },
   {
@@ -54,9 +55,10 @@ export const presets: Preset[] = [
       initialView: "3d",
       scene3D: "grid",
       showScenePicker: true,
-      showCameraControls: true,
+      controls: ["view", "camera", "flight", "scene"],
+      layers: { grid: true },
       showObstacleNumbers: true,
-      flyThrough: { speedMps: 3 },
+      flight: { speed: 3 },
     },
   },
   {
@@ -72,8 +74,8 @@ export function changedSettings(
   options: PresentationOptions,
   base: PresentationOptions
 ) {
-  const { flyThrough: flight, ...current } = displayOptions(options);
-  const { flyThrough: original, ...initial } = displayOptions(base);
+  const { flight, ...current } = displayOptions(options);
+  const { flight: original, ...initial } = displayOptions(base);
   function count(a: Record<string, unknown>, b: Record<string, unknown>) {
     return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
       (key) => JSON.stringify(a[key]) !== JSON.stringify(b[key])

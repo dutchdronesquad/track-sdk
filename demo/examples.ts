@@ -123,13 +123,13 @@ export const recipes: Recipe[] = [
     options: {
       initialView: "3d",
       scene3D: "daylight",
-      showCameraControls: true,
+      controls: ["view", "camera", "flight"],
       show3DAxes: false,
-      flyThrough: {
+      flight: {
         autoplay: false,
         loop: true,
-        showControls: true,
-        speedMps: 7,
+
+        speed: 7,
       },
     },
   },

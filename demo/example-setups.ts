@@ -32,7 +32,7 @@ export const setups = {
   screen: {
     options: {
       ...overview,
-      flyThrough: { autoplay: true, loop: true, showControls: true },
+      flight: { autoplay: true, loop: true },
     },
     reasons: [
       ["Autoplay", "Start the lap when the display loads."],
@@ -87,13 +87,14 @@ export const setups = {
       ...overview,
       showViewControls: false,
       showResetControl: false,
-      flyThrough: { showControls: false, loop: true },
+      controls: false,
+      flight: { loop: true },
     },
     reasons: [
       ["Your buttons", "Keep playback controls outside the canvas."],
       [
         "Live state",
-        "Enable playback when the camera is ready. Seeking uses a fraction of a lap.",
+        "Enable playback when the camera is ready. Seek in seconds.",
       ],
     ],
     css: "#track { height: 420px; }\n#flight { display: flex; gap: 12px; }\n#lap { flex: 1; }",
@@ -104,7 +105,8 @@ const lap = document.querySelector("#lap");
 function sync(state) {
   play.disabled = lap.disabled = !state.cameraReady || !state.flightAvailable;
   play.textContent = state.cameraMode === "flight" ? "Pause" : "Play";
-  lap.value = state.progress;
+  lap.max=state.durationSeconds;
+  lap.value = state.timeSeconds;
 }
 viewer.on("statechange", sync);
 sync(viewer.getState());

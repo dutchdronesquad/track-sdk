@@ -167,12 +167,13 @@ try {
   await search.fill("curtain");
   assert.deepEqual(
     await page.locator("#guide-results small").allTextContents(),
-    ["Setting", "Guide", "Example"]
+    ["Setting", "Setting", "Guide", "Example"]
   );
   assert.equal(
     await page.locator("#guide-results mark").innerText(),
     "Curtain"
   );
+  await search.press("ArrowDown");
   await search.press("ArrowDown");
   await search.press("Enter");
   await page.waitForURL(base + "/docs/configuration#hide-curtain");
@@ -378,7 +379,7 @@ try {
   await scene.selectOption("hall");
   await page
     .locator(".pg-events")
-    .filter({ hasText: /scenechange\s*hall/ })
+    .filter({ hasText: /statechange\s*hall/ })
     .waitFor();
   await action("2D").click();
   await page.getByText("Switch to 3D to fly.").waitFor();
@@ -404,7 +405,7 @@ try {
   assert.ok(!decodeURIComponent(page.url()).includes("progress"));
   await page
     .locator(".pg-events")
-    .getByText("flightpause", { exact: true })
+    .getByText("statechange", { exact: true })
     .first()
     .waitFor();
   await action("Stop").click();
@@ -426,7 +427,7 @@ try {
   await click("Use npm 1.3.0 only");
   await button("Use npm 1.3.0 only").waitFor({ state: "detached" });
   await click("JSON");
-  assert.doesNotMatch(await code(), /flyThrough|autoRotate|showCameraControls/);
+  assert.doesNotMatch(await code(), /"flight"|"camera"|"controls"/);
   await click("Interactive");
   const download = page.waitForEvent("download");
   await click("Sample JSON");

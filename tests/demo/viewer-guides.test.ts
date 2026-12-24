@@ -13,7 +13,7 @@ describe("viewer reference", () => {
   it("covers every mount and flight option and distinguishes saved settings", () => {
     type Name = (typeof settings)[number]["items"][number][0];
     expectTypeOf<Name>().toEqualTypeOf<
-      keyof MountTrackOptions | `flyThrough.${keyof ViewerFlyThrough}`
+      keyof MountTrackOptions | `flight.${keyof ViewerFlyThrough}`
     >();
     const saved = new Set<string>();
     for (const { items } of settings)
@@ -23,9 +23,7 @@ describe("viewer reference", () => {
           "/docs/configuration#" + settingId(name)
         );
         expect(previewOnly(name)).toBe(
-          ["showCameraControls", "autoRotate", "flyThrough"].includes(
-            name.split(".")[0]
-          )
+          ["controls", "camera", "flight"].includes(name.split(".")[0])
         );
       }
     expect(saved).toEqual(

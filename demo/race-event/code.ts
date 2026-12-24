@@ -116,7 +116,7 @@ function Track({ track }) {
     setState(undefined);
     mountTrack(host.current, {
       source: track.url, ...track.options, signal: abort.signal,
-      showViewControls: false, flyThrough: { showControls: false }
+      controls: false, flight: {  }
     }).then(v => {
       if (abort.signal.aborted) return v.destroy();
       viewer.current = v;

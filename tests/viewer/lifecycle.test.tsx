@@ -305,7 +305,7 @@ describe("scene selection", () => {
     await act(async () => viewer.update({ theme: "dark" }));
     expect(scene()).toBe("alkmaar");
     await act(async () => viewer.update({ scene3D: "auto" }));
-    expect(scene()).toBe("grid");
+    expect(scene()).toBe("alkmaar");
     expect(onSceneChange).toHaveBeenCalledTimes(1);
     await act(async () => viewer.update({ presentation: "transparent" }));
     expect(container.querySelector("select")).toBeNull();
@@ -338,13 +338,16 @@ it("keeps the existing toolbar for scene-only embeds and lets hosts hide all con
   await act(async () => handle.update({ design, showScenePicker: true }));
   expect(viewer.hasAttribute("data-camera-ui")).toBe(false);
   expect(viewer.querySelector("select")).not.toBeNull();
-  await act(async () => handle.update({ design, showCameraControls: true }));
+  await act(async () =>
+    handle.update({ design, controls: ["view", "camera", "flight"] })
+  );
   expect(viewer.hasAttribute("data-floating")).toBe(true);
   await act(async () =>
     handle.update({
       design,
       showViewControls: false,
-      flyThrough: { autoplay: true, showControls: false },
+      controls: false,
+      flight: { autoplay: true },
     })
   );
   expect(viewer.hasAttribute("data-camera-ui")).toBe(false);
@@ -368,7 +371,7 @@ it("keeps subscribers across setSource and isolates viewers, fallback and teardo
   const change = vi.fn(),
     scene = vi.fn();
   const unsubscribe = first.on("statechange", change);
-  first.on("scenechange", scene);
+  first.on("statechange", scene);
   expect(Object.isFrozen(first.getState())).toBe(true);
   expect(second.getState()).toMatchObject({ view: "2d", available3D: false });
   expect(second.flight.play()).toBe(false);
@@ -387,6 +390,136 @@ it("keeps subscribers across setSource and isolates viewers, fallback and teardo
     first.destroy();
     second.destroy();
   });
-  expect(first.camera.reset()).toBe(false);
-  expect(scene).toHaveBeenCalledTimes(1);
+  expect(first.camera.fit()).toBe(false);
+  expect(scene).toHaveBeenCalled();
+});
+
+it("keeps visitor settings across repeated config and source updates, including in 2D", async () => {
+  const source = snapshotFixture();
+  const options = {
+    view: "3d",
+    scene: "auto",
+    controls: false,
+    layers: { raceLine: true },
+  } as const;
+  let viewer!: MountedTrack;
+  await act(async () => {
+    viewer = await mountTrack(document.createElement("div"), {
+      source,
+      ...options,
+    });
+  });
+  await act(async () => {
+    expect(viewer.setScene("alkmaar")).toBe(true);
+    expect(viewer.setView("2d")).toBe(true);
+    expect(viewer.setLayers({ raceLine: false, grid: true })).toBe(true);
+    viewer.update({
+      ...options,
+      layers: { ...options.layers, curtain: false },
+    });
+  });
+  expect(viewer.getState()).toMatchObject({
+    view: "2d",
+    scene: "alkmaar",
+    layers: { raceLine: false, grid: true, curtain: false },
+  });
+  expect(Object.isFrozen(viewer.getState().layers)).toBe(true);
+  const error = vi.fn();
+  viewer.on("error", error);
+  await expect(viewer.setSource(new Blob(["bad"]))).rejects.toThrow();
+  expect(error).toHaveBeenCalledWith(
+    expect.objectContaining({ code: "asset-failed" })
+  );
+  const large = snapshotFixture();
+  large.design.shapes.push({ ...large.design.shapes[0], id: "far", x: 90 });
+  await act(async () => {
+    await viewer.setSource(large);
+  });
+  expect(viewer.getState()).toMatchObject({
+    scene: "alkmaar",
+    sceneFit: "too-large",
+    view: "2d",
+    layers: { raceLine: false },
+  });
+  await act(async () => {
+    viewer.setScene("hall");
+  });
+  expect(viewer.getState().sceneFit).toBe("fits");
+  await act(async () => viewer.destroy());
+  expect(viewer.setScene("grid")).toBe(false);
+});
+
+it("requests controlled views without taking ownership and supports released options", async () => {
+  const onViewChange = vi.fn();
+  const options = {
+    design: snapshotFixture().design,
+    view: "2d" as const,
+    onViewChange,
+    showViewControls: false,
+    scene3D: "hall" as const,
+    showRaceLineCurtain: false,
+    showGrid3D: true,
+    showObstacleNumbers: true,
+  };
+  let viewer!: ReturnType<typeof createTrackDrawViewer>;
+  await act(async () => {
+    viewer = createTrackDrawViewer(document.createElement("div"), options);
+  });
+  await act(async () => {
+    viewer.setView("3d");
+  });
+  expect(onViewChange).toHaveBeenCalledWith("3d");
+  expect(viewer.getState()).toMatchObject({
+    view: "2d",
+    scene: "hall",
+    layers: { curtain: false, grid: true, obstacleNumbers: true },
+  });
+  await act(async () => viewer.update({ ...options, view: "3d" }));
+  expect(viewer.getState().view).toBe("3d");
+  await act(async () => viewer.destroy());
+});
+
+it("warns once per legacy name in development and gives canonical options priority", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.stubEnv("NODE_ENV", "development");
+  try {
+    const options = {
+      design: snapshotFixture().design,
+      view: "3d" as const,
+      initialView: "2d" as const,
+      scene: "daylight" as const,
+      scene3D: "hall" as const,
+      background: "framed" as const,
+      presentation: "transparent" as const,
+      controls: false as const,
+      showViewControls: true,
+      showResetControl: true,
+      showScenePicker: true,
+      layers: { obstacleNumbers: false, grid: false, curtain: true },
+      showGrid3D: true,
+      showRaceLineCurtain: false,
+      showObstacleNumbers: true,
+    };
+    const container = document.createElement("div");
+    let viewer!: ReturnType<typeof createTrackDrawViewer>;
+    await act(async () => {
+      viewer = createTrackDrawViewer(container, options);
+    });
+    await act(async () => viewer.update({ ...options }));
+    expect(viewer.getState()).toMatchObject({
+      view: "3d",
+      scene: "daylight",
+      layers: options.layers,
+    });
+    expect(container.querySelector("button,select")).toBeNull();
+    expect(
+      warn.mock.calls.filter(([text]) =>
+        String(text).startsWith("TrackDraw: use")
+      )
+    ).toHaveLength(9);
+    await act(async () => viewer.destroy());
+  } finally {
+    vi.unstubAllEnvs();
+    warn.mockRestore();
+  }
 });

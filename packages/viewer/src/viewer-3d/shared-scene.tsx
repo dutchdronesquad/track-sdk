@@ -138,6 +138,7 @@ function createRectangularRingShape({
 
 export function TrackSurface3D({
   field,
+  showGrid = true,
   bounded = false,
   onGroundClick,
   theme,
@@ -145,6 +146,7 @@ export function TrackSurface3D({
   field: { width: number; height: number; gridStep: number };
   onGroundClick?: (event: ThreeEvent<MouseEvent>) => void;
   theme: Scene3DTheme;
+  showGrid?: boolean;
   bounded?: boolean;
 }) {
   const { width, height, gridStep } = field;
@@ -238,20 +240,22 @@ export function TrackSurface3D({
         <meshStandardMaterial map={texture} roughness={0.98} metalness={0} />
       </mesh>
 
-      <Grid
-        userData={{ presentationIgnoreBounds: true }}
-        position={[cx, 0.006, cz]}
-        args={[width, height]}
-        cellSize={gridStep}
-        cellColor={theme.gridCell}
-        cellThickness={theme.gridCellThickness}
-        sectionSize={gridStep * 5}
-        sectionColor={theme.gridSection}
-        sectionThickness={theme.gridSectionThickness}
-        fadeDistance={Math.max(90, longest * 2)}
-        fadeStrength={1.15}
-        infiniteGrid={false}
-      />
+      {showGrid && (
+        <Grid
+          userData={{ presentationIgnoreBounds: true }}
+          position={[cx, 0.006, cz]}
+          args={[width, height]}
+          cellSize={gridStep}
+          cellColor={theme.gridCell}
+          cellThickness={theme.gridCellThickness}
+          sectionSize={gridStep * 5}
+          sectionColor={theme.gridSection}
+          sectionThickness={theme.gridSectionThickness}
+          fadeDistance={Math.max(90, longest * 2)}
+          fadeStrength={1.15}
+          infiniteGrid={false}
+        />
+      )}
     </group>
   );
 }

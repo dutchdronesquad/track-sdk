@@ -55,25 +55,24 @@ export const startingOptions: PresentationOptions = {
   scene3D: "alkmaar",
   theme: "light",
   show3DAxes: false,
-  showCameraControls: true,
+  controls: ["view", "camera", "flight"],
   showViewControls: true,
   showRaceLineCurtain: true,
   showObstacleNumbers: false,
-  flyThrough: { loop: true, showControls: true, speedMps: 7 },
+  flight: { loop: true, speed: 7 },
 };
 
-// Framed viewer defaults. An empty flyThrough object still enables flight.
+// Framed viewer defaults. An empty flight object still enables flight.
 const defaults: PresentationOptions = {
   initialView: "2d",
   scene3D: "auto",
   theme: "light",
   showViewControls: true,
-  showCameraControls: false,
+
   showRaceLineCurtain: true,
   showObstacleNumbers: false,
   showScenePicker: false,
   // Keep explicit axis settings in snippets for older viewer versions.
-  autoRotate: false,
 };
 function differences<T extends object>(value: T, base: T): T {
   const result = { ...value };
@@ -96,12 +95,11 @@ export function displayOptions(options: PresentationOptions) {
         }
       : defaults
   );
-  if (options.flyThrough)
-    result.flyThrough = differences(options.flyThrough, {
-      showControls: true,
+  if (options.flight)
+    result.flight = differences(options.flight, {
       autoplay: false,
       loop: false,
-      speedMps: 7,
+      speed: 7,
     });
   return result;
 }
@@ -210,9 +208,9 @@ const starterOptions = {
 } as const;
 const interactiveOptions = {
   ...starterOptions,
-  showCameraControls: true,
-  flyThrough: { showControls: true, loop: false },
-};
+  controls: ["view", "camera", "flight"],
+  flight: { loop: false },
+} satisfies PresentationOptions;
 const starter = snippets({ ...starterOptions, camera3D: wideCamera });
 export const quickStart = {
   track: starterTrack,
@@ -224,3 +222,26 @@ export const quickStart = {
   code: starter.JavaScript,
   starter: snippets({ initialView: "3d" }, true),
 };
+
+const controlNames = ["view", "camera", "scene", "flight"] as const;
+type Control = (typeof controlNames)[number];
+export function hasControl(o: PresentationOptions, name: Control): boolean {
+  if (o.controls === "auto") return name !== "scene";
+  if (o.controls !== undefined)
+    return !!o.controls && o.controls.includes(name);
+  if (name === "view")
+    return o.showViewControls ?? o.presentation !== "transparent";
+  if (name === "scene") return !!o.showScenePicker;
+  return name === "flight";
+}
+export function toggleControl(
+  o: PresentationOptions,
+  name: Control,
+  on: boolean
+): PresentationOptions {
+  return {
+    controls: controlNames.filter((key) =>
+      key === name ? on : hasControl(o, key)
+    ),
+  };
+}

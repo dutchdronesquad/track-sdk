@@ -21,9 +21,27 @@ export const presentationOptionsSchema = z
     theme: z.enum(["light", "dark"]).optional(),
     presentation: z.enum(["framed", "transparent"]).optional(),
     unitSystem: z.enum(["metric", "imperial"]).optional(),
-    autoRotate: flag,
+    view: z.enum(["2d", "3d"]).optional(),
+    scene: z.enum(viewerScenes).optional(),
+    background: z.enum(["framed", "transparent"]).optional(),
+    camera: z.strictObject({ rotate: flag }).optional(),
+    layers: z
+      .strictObject({
+        raceLine: flag,
+        grid: flag,
+        curtain: z.union([z.boolean(), z.literal("auto")]).optional(),
+        obstacleNumbers: flag,
+      })
+      .optional(),
+    controls: z
+      .union([
+        z.literal(false),
+        z.literal("auto"),
+        z.array(z.enum(["flight", "camera", "view", "scene"])),
+      ])
+      .optional(),
     showViewControls: flag,
-    showCameraControls: flag,
+
     showResetControl: flag,
     showScenePicker: flag,
     show3DAxes: flag,
@@ -38,13 +56,13 @@ export const presentationOptionsSchema = z
         minDistance: z.number().positive().optional(),
       })
       .optional(),
-    flyThrough: z
+    flight: z
       .strictObject({
         autoplay: flag,
         loop: flag,
-        showControls: flag,
+
         raceLineId: z.string().min(1).max(256).optional(),
-        speedMps: z.number().min(1).max(40).optional(),
+        speed: z.number().min(1).max(40).optional(),
         fov: z.number().min(40).max(120).optional(),
         uptilt: z.number().min(0).max(60).optional(),
         bankingEnabled: flag,
@@ -52,7 +70,9 @@ export const presentationOptionsSchema = z
       .optional(),
   })
   .refine(
-    (value) => value.presentation !== "transparent" || !value.flyThrough,
+    (value) =>
+      (value.background ?? value.presentation) !== "transparent" ||
+      !value.flight,
     "Fly-through requires framed presentation"
   );
 

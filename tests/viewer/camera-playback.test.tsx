@@ -40,20 +40,26 @@ const shapes: PolylineShape[] = [
   },
 ];
 function Viewer({
+  route = shapes,
   controller,
   options,
   active = true,
+  rotate = false,
+  buttons = true,
   revision = "0",
 }: {
+  rotate?: boolean;
+  buttons?: boolean;
   controller?: Controller;
+  route?: PolylineShape[];
   options?: ViewerFlyThrough;
   active?: boolean;
   revision?: string;
 }) {
   const playback = useCameraPlayback(
-    shapes,
+    route,
     options,
-    false,
+    rotate,
     revision,
     controller,
     active
@@ -71,7 +77,7 @@ function Viewer({
       <CameraButtons
         playback={playback}
         showCameraControls={!controller}
-        showFlightControls={!!options && options.showControls !== false}
+        showFlightControls={!!options && buttons}
       />
     </>
   );
@@ -116,6 +122,9 @@ it("preserves the shifted flight pose on pause and across hidden frames, then re
   expect(camera.position).toEqual(paused.position);
   act(() => root.render(<Viewer options={{}} />));
   tick();
+  expect(camera.position).toEqual(paused.position);
+  click("Resume");
+  tick();
   expect(camera.position.x).toBeGreaterThan(paused.position.x);
   click("Stop");
   tick();
@@ -129,10 +138,10 @@ it("ends open routes even with loop enabled and exits top view on reset", () => 
   const options = {
     autoplay: true,
     loop: true,
-    showControls: false,
-    speedMps: 40,
+
+    speed: 40,
   };
-  act(() => root.render(<Viewer options={options} />));
+  act(() => root.render(<Viewer buttons={false} options={options} />));
   tick();
   expect(container.childElementCount).toBe(0);
   tick(4);
@@ -153,7 +162,7 @@ it("keeps the orbit usable when the requested Race Line cannot fly", () => {
   }
 });
 it("pauses at a chosen flight position, updates the time and resumes from there", () => {
-  act(() => root.render(<Viewer options={{ autoplay: true, speedMps: 1 }} />));
+  act(() => root.render(<Viewer options={{ autoplay: true, speed: 1 }} />));
   tick();
   const slider =
     container.querySelector<HTMLInputElement>("input[type=range]")!;
@@ -178,21 +187,12 @@ it("drives the camera and paused flight without a toolbar and reports natural co
   controller.update({ view: "3d", available3D: true });
   const { api } = controller;
   const events: ViewerEvent[] = [];
-  for (const name of [
-    "flightstart",
-    "flightpause",
-    "flightresume",
-    "flightend",
-    "flightstop",
-  ] as const)
+  for (const name of ["flightend"] as const)
     api.on(name, () => events.push(name));
   expect(api.flight.play()).toBe(false);
   await act(async () =>
     root.render(
-      <Viewer
-        controller={controller}
-        options={{ showControls: false, speedMps: 1 }}
-      />
+      <Viewer controller={controller} buttons={false} options={{ speed: 1 }} />
     )
   );
   expect(container.childElementCount).toBe(0);
@@ -202,9 +202,9 @@ it("drives the camera and paused flight without a toolbar and reports natural co
     flightAvailable: true,
   });
   for (const [command, mode] of [
-    [api.camera.startRotation, "rotate"],
-    [api.camera.stopRotation, "orbit"],
-    [() => api.camera.setView("top"), "top"],
+    [api.camera.rotate, "rotate"],
+    [() => api.camera.rotate(false), "orbit"],
+    [() => api.camera.top(), "top"],
     [api.flight.play, "flight"],
     [api.flight.pause, "paused"],
   ] as const) {
@@ -217,31 +217,26 @@ it("drives the camera and paused flight without a toolbar and reports natural co
   expect(api.flight.seek(NaN)).toBe(false);
   expect(api.flight.seek(-1)).toBe(false);
   await act(async () => {
-    api.flight.seek(0.95);
+    api.flight.seek(9.5);
   });
   tick(4);
-  expect(api.getState().progress).toBeCloseTo(0.95);
+  expect(api.getState().timeSeconds).toBeCloseTo(9.5);
   await act(async () => {
-    api.flight.resume();
+    api.flight.play();
   });
   tick(8);
   await Promise.resolve();
-  expect(events).toEqual([
-    "flightstart",
-    "flightpause",
-    "flightresume",
-    "flightend",
-  ]);
-  expect(api.getState()).toMatchObject({ cameraMode: "orbit", progress: 0 });
+  expect(events).toEqual(["flightend"]);
+  expect(api.getState()).toMatchObject({ cameraMode: "orbit", timeSeconds: 0 });
   await act(async () => {
-    api.flight.seek(0.4);
+    api.flight.seek(4);
   });
   tick();
-  expect(api.getState().progress).toBe(0.4);
+  expect(api.getState().timeSeconds).toBe(4);
   await act(async () => {
     api.flight.stop();
   });
-  expect(events.at(-1)).toBe("flightstop");
+  expect(events).toEqual(["flightend"]);
   await act(async () =>
     root.render(
       <Viewer controller={controller} options={{ raceLineId: "missing" }} />
@@ -249,7 +244,7 @@ it("drives the camera and paused flight without a toolbar and reports natural co
   );
   expect(api.flight.play()).toBe(false);
   act(() => {
-    expect(api.camera.startRotation()).toBe(true);
+    expect(api.camera.rotate()).toBe(true);
   });
 });
 it("shares state between native buttons and host controls, suspending commands in 2D", async () => {
@@ -271,6 +266,104 @@ it("shares state between native buttons and host controls, suspending commands i
   await act(async () =>
     root.render(<Viewer controller={controller} options={{}} active={false} />)
   );
-  expect(api.camera.reset()).toBe(false);
+  expect(api.camera.fit()).toBe(false);
   expect(api.flight.stop()).toBe(false);
+});
+
+it("changes speed without moving the pilot and stays paused after a view switch", async () => {
+  const controller = createController(vi.fn());
+  controller.update({ view: "3d", available3D: true });
+  const { api } = controller;
+  const options = { speed: 1 };
+  const render = (active = true) =>
+    act(async () =>
+      root.render(<Viewer {...{ options, controller, active }} />)
+    );
+  await render();
+  expect(api.flight.seek(10.01)).toBe(false);
+  await act(async () => {
+    api.flight.seek(5);
+  });
+  tick();
+  const pose = camera.position.clone();
+  expect(api.flight.setSpeed(0)).toBe(false);
+  await act(async () => {
+    expect(api.flight.setSpeed(2.5)).toBe(true);
+  });
+  tick();
+  expect(api.getState()).toMatchObject({
+    timeSeconds: 2,
+    durationSeconds: 4,
+    speedMps: 2.5,
+  });
+  expect(camera.position).toEqual(pose);
+  await act(async () => {
+    api.flight.play();
+  });
+  tick();
+  await render(false);
+  const hidden = api.getState();
+  await render();
+  tick();
+  expect(api.getState()).toMatchObject({
+    cameraMode: "paused",
+    timeSeconds: hidden.timeSeconds,
+  });
+});
+
+it("respects reduced motion for automatic actions but accepts explicit commands", async () => {
+  const media = vi
+    .spyOn(window, "matchMedia")
+    .mockReturnValue({ matches: true } as MediaQueryList);
+  try {
+    const controller = createController(vi.fn());
+    controller.update({ view: "3d", available3D: true });
+    const { api } = controller;
+    for (const autoplay of [true, false]) {
+      await act(async () =>
+        root.render(
+          <Viewer controller={controller} rotate options={{ autoplay }} />
+        )
+      );
+      expect(api.getState().cameraMode).toBe("orbit");
+    }
+    await act(async () => {
+      expect(api.camera.rotate()).toBe(true);
+    });
+    expect(api.getState().cameraMode).toBe("rotate");
+    await act(async () => {
+      expect(api.flight.play()).toBe(true);
+    });
+    expect(api.getState().cameraMode).toBe("flight");
+  } finally {
+    media.mockRestore();
+  }
+});
+
+it("wraps a closed lap without ending it or treating stop as completion", async () => {
+  const controller = createController(vi.fn());
+  controller.update({ view: "3d", available3D: true });
+  const end = vi.fn();
+  controller.api.on("flightend", end);
+  const closed: PolylineShape = {
+    ...shapes[1],
+    closed: true,
+    points: [...shapes[1].points, { x: 10, y: 10, z: 1 }],
+  };
+  await act(async () =>
+    root.render(
+      <Viewer
+        controller={controller}
+        route={[closed]}
+        options={{ loop: true, speed: 40, autoplay: true }}
+      />
+    )
+  );
+  tick(30);
+  await Promise.resolve();
+  expect(controller.api.getState().cameraMode).toBe("flight");
+  await act(async () => {
+    controller.api.flight.stop();
+  });
+  expect(end).not.toHaveBeenCalled();
 });

@@ -152,41 +152,38 @@
       });
       const viewer = TrackDrawViewer.createTrackDrawViewer(byId("track"), {
         design,
-        initialView: "3d",
+        view: "3d",
         theme: "dark",
-        scene3D: "alkmaar",
-        showViewControls: false,
+        scene: "alkmaar",
+        controls: false,
         show3DAxes: false,
         camera3D: {
           position: innerWidth < 600 ? [15, 50, 73] : [12, 29, 47],
           target: [23, 0, 21],
         },
-        flyThrough: { showControls: false, speedMps: 6 },
+        flight: { speed: 6 },
       });
       const { camera, flight } = viewer;
       byId("play").onclick = () => {
         const mode = viewer.getState().cameraMode;
         if (mode === "flight") flight.pause();
-        else if (mode === "paused") flight.resume();
         else flight.play();
       };
       byId("stop").onclick = flight.stop;
       byId("top").onclick = () =>
-        camera.setView(
-          viewer.getState().cameraMode === "top" ? "orbit" : "top"
-        );
+        viewer.getState().cameraMode === "top" ? camera.fit() : camera.top();
       byId("rotate").onclick = () =>
         viewer.getState().cameraMode === "rotate"
-          ? camera.stopRotation()
-          : camera.startRotation();
-      byId("reset").onclick = camera.reset;
+          ? camera.rotate(false)
+          : camera.rotate();
+      byId("reset").onclick = camera.fit;
       byId("position").oninput = (event) =>
         flight.seek(event.target.valueAsNumber);
       function render({
         cameraMode: mode,
         cameraReady,
         flightAvailable,
-        progress,
+        timeSeconds,
         durationSeconds,
       }) {
         byId("mode").textContent = cameraReady
@@ -204,24 +201,15 @@
             !cameraReady;
         byId("top").setAttribute("aria-pressed", mode === "top");
         byId("rotate").setAttribute("aria-pressed", mode === "rotate");
-        byId("position").value = progress;
+        byId("position").max = durationSeconds;
+        byId("position").value = timeSeconds;
         byId("time").textContent =
-          (progress * durationSeconds).toFixed(1) +
-          " / " +
-          durationSeconds.toFixed(1) +
-          " s";
+          timeSeconds.toFixed(1) + " / " + durationSeconds.toFixed(1) + " s";
       }
       render(viewer.getState());
       viewer.on("statechange", render);
       const recent = [];
-      for (const name of [
-        "flightstart",
-        "flightpause",
-        "flightresume",
-        "flightend",
-        "flightstop",
-        "camerachange",
-      ]) {
+      for (const name of ["flightend", "error"]) {
         viewer.on(name, () => {
           recent.unshift(name);
           recent.length = Math.min(5, recent.length);

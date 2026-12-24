@@ -44,9 +44,9 @@ const record = parsePresentation({
   options: {
     initialView: "3d",
     scene3D: "alkmaar",
-    showCameraControls: true,
+    controls: "auto",
     showRaceLineCurtain: false,
-    flyThrough: { speedMps: 7, loop: true },
+    flight: { speed: 7, loop: true },
   },
 });
 ```
