@@ -62,18 +62,23 @@ The renderer is browser-only. In React or another component framework, mount it 
 | `design`              | Required portable `ViewerDesign`; use a validated snapshot's `design`.                                                        |
 | `initialView`         | Initial `"2d"` or `"3d"` mode; defaults to `"2d"`.                                                                            |
 | `view`                | Controlled `"2d"` or `"3d"` mode, overriding the internal selection.                                                          |
+| `interaction`         | `"page"` shares gestures with the page, `"full"` captures gestures and `"none"` disables course input.                        |
+| `show3DAxes`          | Show orientation axes in 3D. Defaults to `false`.                                                                             |
+| `camera3D`            | Supply a position and target to override the fitted framed overview.                                                          |
 | `showViewControls`    | Show the built-in mode buttons; defaults to `true`.                                                                           |
 | `showCameraControls`  | Enable top view and rotation buttons in framed 3D.                                                                            |
 | `autoRotate`          | Start rotating around the orbit target.                                                                                       |
 | `flyThrough`          | Enable [Race Line playback](../packages/viewer/README.md#fly-through-and-camera-controls) with optional autoplay and looping. |
 | `onViewChange`        | Receives mode requests from the built-in buttons. A controlled host must update `view` itself.                                |
-| `onViewStateChange`   | Reports effective `{ view, available3D }`, including fallback to 2D.                                                          |
+| `onViewStateChange`   | Reports effective `{ view, available3D }` after WebGL detection, including fallback to 2D.                                    |
 | `theme`               | `"light"` or `"dark"`; defaults to `"light"`.                                                                                 |
 | `unitSystem`          | Choose `"metric"` or `"imperial"`.                                                                                            |
 | `labels`              | Override the `grid`, `viewerPanZoom`, and `fitToWindow` labels; `grid` is a formatting function.                              |
 | `showObstacleNumbers` | Configure obstacle numbering.                                                                                                 |
 | `assetsBaseUrl`       | Override the catalog asset base URL for local or custom hosting.                                                              |
 | `assetResolver`       | Resolve individual asset paths; takes precedence over `assetsBaseUrl`.                                                        |
+
+By default a wheel or vertical swipe scrolls the page. Hold Ctrl or Cmd while scrolling to zoom, swipe horizontally to pan in 2D or orbit in 3D, or use two fingers to zoom and pan. Override `labels.wheelHint` to translate the zoom hint. Fullscreen automatically captures gestures in page mode. Built-in buttons still work with `interaction: "none"`.
 
 For a host-owned toolbar, set `showViewControls: false`, call `update({ ...options, view: nextView })` on selection, and use `onViewStateChange` to reflect the effective mode and hide or disable 3D when unavailable.
 

@@ -14,7 +14,6 @@ import type { Shape } from "../types";
 import type { ViewerFlyThrough } from "../viewer-options";
 
 import type { CameraMode as Mode, Controller } from "../controller";
-import type { ViewerCamera3D } from "../viewer-options";
 
 export function useCameraPlayback(
   shapes: Shape[],
@@ -248,9 +247,6 @@ function createTimeline() {
 const vertical = new THREE.Vector3(0, 1, 0);
 export function CameraPlayback({
   playback,
-  home,
-  presentation,
-  revision,
   controls,
   offset,
   center,
@@ -258,9 +254,6 @@ export function CameraPlayback({
   active,
 }: {
   playback: Playback;
-  home?: ViewerCamera3D;
-  presentation?: boolean;
-  revision?: string;
   controls: { current: OrbitControls | null };
   offset: [number, number, number];
   center: [number, number];
@@ -270,7 +263,6 @@ export function CameraPlayback({
   const camera = useThree((state) => state.camera);
   const { path, mode, locked, flying, setMode, settings, loop } = playback;
   const { timeline } = playback;
-  const lastRevision = useRef(revision);
   const lastReport = useRef(-Infinity);
   const progress = useRef(0);
   const bank = useRef(0);
@@ -297,16 +289,6 @@ export function CameraPlayback({
       camera.updateProjectionMatrix();
     };
   }, [locked, camera]);
-  useLayoutEffect(() => {
-    if (lastRevision.current === revision) return;
-    lastRevision.current = revision;
-    const orbit = controls.current;
-    if (presentation || !orbit) return;
-    const [x, z] = center;
-    orbit.target.set(...(home?.target ?? ([x, 0, z] as const)));
-    camera.position.set(...(home?.position ?? ([x - 14, 18, z + 20] as const)));
-    orbit.update();
-  }, [revision, presentation, home, controls, center, camera]);
   useFrame(({ camera }, delta) => {
     if (!active || !(camera instanceof THREE.PerspectiveCamera)) return;
     const dt = first.current ? 0 : Math.min(delta, 0.1);

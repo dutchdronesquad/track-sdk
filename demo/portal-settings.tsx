@@ -139,8 +139,7 @@ export function Settings({
                   options[field] ??
                   (!transparent &&
                     (field === "showViewControls" ||
-                      field === "showRaceLineCurtain" ||
-                      field === "show3DAxes"))
+                      field === "showRaceLineCurtain"))
                 }
                 onChange={(e) => change({ [field]: e.target.checked })}
               />

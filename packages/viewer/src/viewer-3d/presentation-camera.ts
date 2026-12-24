@@ -47,8 +47,17 @@ export function fitPresentationCamera(
 }
 
 /** Grid shaders reposition their XY vertices onto XZ; the floor already bounds them. */
-export function getPresentationBounds(scene: THREE.Object3D) {
+export function getPresentationBounds(
+  scene: THREE.Object3D,
+  field?: { width: number; height: number }
+) {
   const bounds = new THREE.Box3();
+  // Framed venues render their floor outside the course group. Ignore the
+  // surrounding landscape, walls and ceiling when fitting the field.
+  if (field) {
+    bounds.min.set(0, 0, 0);
+    bounds.max.set(field.width, 0, field.height);
+  }
   scene.updateWorldMatrix(true, true);
   scene.traverse((object) => {
     if (object.userData.presentationIgnoreBounds) return;

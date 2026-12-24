@@ -133,7 +133,7 @@ export const settings = [
       [
         "camera3D",
         "{ position: [x,y,z], target: [x,y,z], minDistance?: number }",
-        "scene overview",
+        "fitted course overview",
         "Set two triples of metres. Y is height. The framed orbit minimum is 8 m unless you supply a positive minDistance. Transparent fits the course automatically.",
       ],
       ["autoRotate", "boolean", "false", "Start orbiting the target in 3D."],
@@ -143,6 +143,12 @@ export const settings = [
     id: "controls",
     title: "Built-in controls",
     items: [
+      [
+        "interaction",
+        '"page" | "full" | "none"',
+        '"page"',
+        "Scroll the page over the viewer and hold Ctrl or Cmd to zoom. Full captures gestures. None leaves only the controls interactive.",
+      ],
       [
         "showViewControls",
         "boolean",
@@ -155,12 +161,7 @@ export const settings = [
         "false",
         "Offer a venue menu in framed 3D. Auto restores the saved venue or Grid.",
       ],
-      [
-        "show3DAxes",
-        "boolean",
-        "true",
-        "Show the orientation axes. Defaults to false in transparent mode.",
-      ],
+      ["show3DAxes", "boolean", "false", "Show the orientation axes."],
       [
         "showCameraControls",
         "boolean",

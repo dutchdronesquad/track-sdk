@@ -15,6 +15,7 @@ const flag = z.boolean().optional();
 // runtime state must never pass through an options spread into the viewer.
 export const presentationOptionsSchema = z
   .strictObject({
+    interaction: z.enum(["page", "full", "none"]).optional(),
     initialView: z.enum(["2d", "3d"]).optional(),
     scene3D: z.enum(viewerScenes).optional(),
     theme: z.enum(["light", "dark"]).optional(),

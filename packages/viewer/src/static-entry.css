@@ -151,8 +151,10 @@
 }
 
 @layer base {
-  .trackdraw-viewer button {
+  .trackdraw-viewer :where(button) {
     appearance: none;
+  }
+  .trackdraw-viewer :where(button, select, input) {
     font: inherit;
     letter-spacing: inherit;
     color: inherit;
@@ -376,4 +378,32 @@
   .trackdraw-viewer [data-camera-controls][data-flight] {
     gap: 4px;
   }
+}
+
+.trackdraw-viewer :is(.viewer-orbit, .konvajs-content) {
+  touch-action: none;
+}
+/* OrbitControls writes an inline touch-action on its canvas. */
+.trackdraw-viewer[data-interaction="page"]
+  :is(.viewer-orbit, .konvajs-content, canvas) {
+  touch-action: pan-y !important;
+}
+.trackdraw-viewer[data-interaction="none"]
+  :is(.viewer-orbit, .konvajs-content, canvas) {
+  pointer-events: none !important;
+}
+.trackdraw-viewer .viewer-wheel-hint {
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--background);
+  background: var(--foreground);
+  font-size: 14px;
 }

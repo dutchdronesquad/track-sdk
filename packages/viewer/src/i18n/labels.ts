@@ -20,6 +20,7 @@ export interface TrackViewerLabels {
     viewerPanZoom: string;
     fitToWindow: string;
     resetOverview?: string;
+    wheelHint?: string;
     loading3D?: string;
     unavailable3D?: string;
   };
@@ -48,6 +49,7 @@ export const DEFAULT_VIEWER_LABELS: TrackViewerLabels = {
     viewerPanZoom: "Drag to pan, wheel to zoom",
     fitToWindow: "Fit to window",
     resetOverview: "Reset overview",
+    wheelHint: "Hold Ctrl or ⌘ and scroll to zoom",
     loading3D: "Loading 3D track…",
     unavailable3D: "3D is unavailable. Showing the 2D track instead.",
   },

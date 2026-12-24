@@ -8,8 +8,10 @@ import { detectWebglSupport, type WebglSupport } from "./webgl";
  * WebGL-unsupported fallback path without needing a browser that actually
  * lacks WebGL (used by the spike host page's simulate-fallback toggle).
  */
-export function useWebglSupport(forceUnsupported = false): WebglSupport {
-  const [detected, setDetected] = useState<WebglSupport>("unsupported");
+export function useWebglSupport(
+  forceUnsupported = false
+): WebglSupport | "pending" {
+  const [detected, setDetected] = useState<WebglSupport | "pending">("pending");
   useEffect(() => {
     const frame = requestAnimationFrame(() =>
       setDetected(detectWebglSupport())

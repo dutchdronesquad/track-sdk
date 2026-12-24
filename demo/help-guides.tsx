@@ -147,7 +147,7 @@ const checks: Record<Symptom, [string, ReactNode][]> = {
     ],
     [
       "Does the viewer fill the screen?",
-      "Expect gestures on the track to move the camera. Leave a margin beside the viewer so visitors can scroll the page.",
+      'Use interaction: "page" for normal scrolling. Fullscreen captures gestures until you exit.',
     ],
   ],
 };

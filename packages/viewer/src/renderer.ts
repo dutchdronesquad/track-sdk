@@ -7,7 +7,7 @@ import type { Controller } from "./controller";
 export interface Renderer {
   /** Re-renders with new options (e.g. after refreshing a snapshot). */
   update(options: TrackDrawViewerOptions): void;
-  /** Restore the canonical fitted overview in transparent presentation. */
+  /** Restore the configured camera or fitted 3D overview. */
   resetOverview(): void;
   /** Unmounts and releases the React root. */
   destroy(): void;

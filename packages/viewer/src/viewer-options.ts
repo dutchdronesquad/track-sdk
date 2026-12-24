@@ -32,6 +32,8 @@ export interface ViewerFlyThrough extends Partial<FpvSettings> {
 
 export interface TrackDrawViewerOptions {
   design: ViewerDesign;
+  /** Share gestures with the page (default), capture them or disable course interaction. */
+  interaction?: "page" | "full" | "none";
   /** Transparent bounded 3D scene; defaults to framed viewing. */
   presentation?: "framed" | "transparent";
   /** Minimal reset overlay; defaults to true in transparent presentation. */
@@ -51,7 +53,7 @@ export interface TrackDrawViewerOptions {
   autoRotate?: boolean;
   /** Show top view and rotation buttons in framed 3D. */
   showCameraControls?: boolean;
-  /** Hide the orientation overlay in compact previews; defaults to true. */
+  /** Show the orientation overlay. Defaults to false. */
   show3DAxes?: boolean;
   /** Transient solid colours for unprinted panel-frame gate backs, keyed by shape ID. */
   gateBackColors?: Readonly<Record<string, string>>;

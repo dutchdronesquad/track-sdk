@@ -4,6 +4,7 @@ import type { Controller } from "./controller";
 import { ViewerIcon } from "./components/ViewerIcon";
 import { AppearanceProvider } from "./appearance/context";
 import { lazy, Suspense, useLayoutEffect, useEffect, useState } from "react";
+import { useEmbedInteraction } from "./useEmbedInteraction";
 import { useWebglSupport } from "./capabilities/useWebglSupport";
 import { Viewer3DBoundary } from "./capabilities/Viewer3DBoundary";
 import { TooltipProvider } from "./components/AppTooltip";
@@ -38,7 +39,8 @@ export function TrackViewer({
   flyThrough,
   autoRotate,
   showCameraControls,
-  show3DAxes,
+  interaction,
+  show3DAxes = false,
   gateBackColors,
   unitSystem,
   theme = "light",
@@ -51,13 +53,17 @@ export function TrackViewer({
 }) {
   const transparent = presentation === "transparent";
   const [localReset, setLocalReset] = useState(0);
-  const webglSupported = useWebglSupport(forceWebglUnsupported) === "supported";
+  const webgl = useWebglSupport(forceWebglUnsupported);
   const [failed3D, setFailed3D] = useState(false);
   const [internalView, setView] = useState(initialView);
   const view = controlledView ?? internalView;
   const [has3DLoaded, setHas3DLoaded] = useState(initialView === "3d");
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const available3D = webglSupported && !failed3D;
+  const { mode, hint, onWheelCapture } = useEmbedInteraction(
+    container,
+    interaction
+  );
+  const available3D = webgl === "supported" && !failed3D;
   const active3D = available3D && view === "3d";
   const cameraUI =
     !transparent &&
@@ -77,13 +83,15 @@ export function TrackViewer({
     if (!available3D) controller?.clear();
   }, [controller, active3D, available3D, scene3D]);
   useEffect(() => {
+    if (webgl === "pending") return;
     onViewStateChange?.({ view: active3D ? "3d" : "2d", available3D });
-  }, [active3D, available3D, onViewStateChange]);
+  }, [active3D, available3D, onViewStateChange, webgl]);
 
   return (
     <div
       ref={setContainer}
       className="trackdraw-viewer"
+      data-interaction={mode}
       data-theme={theme}
       data-camera-ui={cameraUI || undefined}
       data-floating={
@@ -165,6 +173,7 @@ export function TrackViewer({
                 </div>
               ) : null}
               <div
+                onWheelCapture={onWheelCapture}
                 data-viewer-canvas
                 style={{ position: "relative", flex: "1 1 0%", minHeight: 0 }}
               >
@@ -173,6 +182,7 @@ export function TrackViewer({
                   className="absolute inset-0"
                 >
                   <TrackViewer2D
+                    interaction={mode}
                     design={design}
                     unitSystem={unitSystem}
                     theme={theme}
@@ -215,7 +225,7 @@ export function TrackViewer({
                           showCameraControls={
                             !transparent && showCameraControls
                           }
-                          showGizmo={show3DAxes ?? !transparent}
+                          showGizmo={show3DAxes}
                           gateBackColors={gateBackColors}
                           active={active3D}
                           onUnavailable={handle3DFailure}
@@ -224,7 +234,16 @@ export function TrackViewer({
                     </Viewer3DBoundary>
                   </div>
                 ) : null}
-                {transparent && view === "3d" && !available3D ? (
+                {hint && (
+                  <div role="status" className="viewer-wheel-hint">
+                    {labels?.wheelHint ??
+                      DEFAULT_VIEWER_LABELS.canvasOverlay.wheelHint}
+                  </div>
+                )}
+                {transparent &&
+                view === "3d" &&
+                webgl !== "pending" &&
+                !available3D ? (
                   <div
                     role="status"
                     className="bg-card absolute top-2 left-2 z-30 p-2 text-sm"
