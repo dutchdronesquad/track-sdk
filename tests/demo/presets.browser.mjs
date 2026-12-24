@@ -28,7 +28,6 @@ export async function checkPresets(page, base) {
   const valid = JSON.parse(
     readFileSync("demo/race-event/breakwater.snapshot.json")
   );
-  valid.design.title = "Private track";
   const upload = (name) =>
     page.locator(".pg-picker input").setInputFiles({
       name,
@@ -37,9 +36,20 @@ export async function checkPresets(page, base) {
     });
   await page.setViewportSize({ width: 1440, height: 900 });
   await track.click();
+  await upload("sample.json");
+  await poster.waitFor();
+  const canvas = page.locator(".pg-stage canvas:visible").first();
+  await canvas.waitFor();
+  await track.click();
+  await page.getByRole("dialog").waitFor();
+  await canvas.waitFor({ state: "hidden" });
+  await page.keyboard.press("Escape");
+  await canvas.waitFor();
+  await track.click();
+  valid.design.title = "Private track";
   await upload("private.json");
   await page.getByText("private.json", { exact: true }).waitFor();
-  await page.locator(".pg-stage canvas:visible").first().waitFor();
+  await canvas.waitFor();
   assert.equal(await poster.count(), 0);
   await track.click();
   delete valid.design.shapes;

@@ -435,6 +435,7 @@
 }
 @media (min-width: 1101px) {
   .pg-layout aside {
+    background: var(--td-background);
     max-height: max(868px, 100dvh - 132px);
     overflow-y: auto;
   }
@@ -648,5 +649,9 @@
 .playground:has(.pg-picker)
   .pg-local
   :is([data-viewer-toolbar], [data-camera-controls]) {
+  visibility: hidden;
+}
+/* Keep the live canvas out of the picker backdrop while the saved preview is shown. */
+.playground:has(.pg-picker) .pg-local .lab-screen:has(.viewer-poster) canvas {
   visibility: hidden;
 }

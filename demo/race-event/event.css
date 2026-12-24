@@ -272,6 +272,9 @@
   color: var(--td-text);
 }
 .race-backend ol {
+  position: relative;
+  z-index: 1;
+  background: var(--td-background);
   list-style: none;
   padding: 0;
   margin: 10px 0 18px;
