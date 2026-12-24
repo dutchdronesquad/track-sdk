@@ -517,12 +517,7 @@ export function RaceEvent({
                     <span>
                       <strong>{p.title}</strong>
                       <small>
-                        Revision {p.revision}, saved{" "}
-                        {p.revision !== projects[i].revision
-                          ? "just now"
-                          : ["11 Feb, 09:30", "20 Feb, 14:15", "19 Jan, 21:15"][
-                              i
-                            ]}
+                        {`Revision ${p.revision}, saved ${p.revision !== projects[i].revision ? "just now" : ["11 Feb, 09:30", "20 Feb, 14:15", "19 Jan, 21:15"][i]}`}
                       </small>
                     </span>
                   </label>
