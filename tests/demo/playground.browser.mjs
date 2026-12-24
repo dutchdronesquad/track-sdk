@@ -266,6 +266,13 @@ try {
   await button("Open navigation").focus();
   await page.keyboard.press("Enter");
   await page.getByRole("dialog").waitFor();
+  const menu = page.locator(".portal-menu");
+  assert.ok((await menu.boundingBox()).width < 390);
+  assert.equal(await menu.locator("nav a").count(), 4);
+  assert.equal(
+    await menu.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    true
+  );
   await click("Light theme");
   await page.keyboard.press("Escape");
   await page.waitForSelector(".menu-toggle:focus");
@@ -316,14 +323,14 @@ try {
       const screen = await page.locator(".viewer-mount").boundingBox();
       assert.deepEqual(screen, {
         x: 0,
-        y: 132,
+        y: mobile ? 136 : 132,
         width: mobile ? 390 : 1068,
         height: mobile ? 286 : controls ? 440 : 468,
       });
       const codeBox = await page.locator(".pg-code pre").boundingBox();
       assert.equal(
         codeBox?.y,
-        mobile ? (controls ? 532 : 463) : controls ? 686 : 697
+        mobile ? (controls ? 536 : 467) : controls ? 686 : 697
       );
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),

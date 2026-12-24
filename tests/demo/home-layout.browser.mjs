@@ -55,32 +55,32 @@ export async function checkHomeLayout(page) {
             box[key]
         );
     };
-    await bounds(".portal-nav", { height: phone ? 60 : 64 });
+    await bounds(".portal-nav", { height: 64 });
     await bounds(
       ".portal-nav .portal-brand",
       phone
-        ? { x: 20, y: 20, width: 182, height: 20 }
+        ? { x: 20, y: 21, width: 200, height: 22 }
         : { x: 100, y: 21, width: 200, height: 22 }
     );
     await bounds(
       ".portal-nav .docs-search",
       phone
-        ? { x: 294, y: 8, width: 44, height: 44 }
+        ? { x: 294, y: 10, width: 44, height: 44 }
         : { x: 1016, y: 13, width: 210, height: 38 }
     );
-    if (phone) await bounds(".menu-toggle", { x: 338, y: 8, width: 44 });
+    if (phone) await bounds(".menu-toggle", { x: 338, y: 10, width: 44 });
     else await bounds(".portal-nav nav", { x: 340, width: 340 });
-    await bounds(".course-hero h1", { y: phone ? 76 : 128 });
+    await bounds(".course-hero h1", { y: phone ? 80 : 128 });
     await bounds(
       ".starter",
       phone
-        ? { x: 20, y: 243, width: 350, height: 251 }
+        ? { x: 20, y: 247, width: 350, height: 251 }
         : { x: 100, y: 339, width: 560, height: 239 }
     );
     await bounds(
       ".live-demo .lab-screen",
       phone
-        ? { x: 20, y: 1130, width: 350, height: 280 }
+        ? { x: 20, y: 1134, width: 350, height: 280 }
         : { x: 100, y: 927, width: 1240, height: 560 }
     );
   }

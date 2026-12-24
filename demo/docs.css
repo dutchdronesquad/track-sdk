@@ -27,8 +27,8 @@
 }
 .portal-menu button.docs-search {
   width: 100%;
-  margin-top: 24px;
-  min-height: 50px;
+  margin-top: 4px;
+  min-height: 44px;
 }
 /* Let the scrim cover the whole scroll-locked document while the
    search box stays anchored to the viewport. */
