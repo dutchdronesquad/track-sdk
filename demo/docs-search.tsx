@@ -62,6 +62,7 @@ function settingTitle(title: string, query: string) {
   );
 }
 export function SearchProvider({ children }: { children: ReactNode }) {
+  const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -73,6 +74,8 @@ export function SearchProvider({ children }: { children: ReactNode }) {
         : null;
     setActive(0);
     setQuery("");
+    // The overlay covers the document. Anchor the dialog to the locked viewport.
+    setOffset(window.scrollY);
     setOpen(true);
   }
   useEffect(() => {
@@ -104,6 +107,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           <Dialog.Overlay className="search-overlay" />
           <Dialog.Content
             className="search-panel"
+            style={{ marginTop: offset }}
             aria-describedby={undefined}
             onCloseAutoFocus={(e) => {
               e.preventDefault();

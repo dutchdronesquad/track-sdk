@@ -156,6 +156,9 @@
   margin: 10px 0 16px;
   background: var(--td-viewer-background);
 }
+.lab-screen:has(.viewer-poster) .viewer-mount {
+  opacity: 0;
+}
 .viewer-poster {
   position: absolute;
   inset: 0;

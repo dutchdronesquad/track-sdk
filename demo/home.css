@@ -20,7 +20,7 @@
 }
 .starter {
   max-width: min(560px, 49%);
-  border: 1px solid var(--td-code-background);
+  border: 1px solid light-dark(var(--td-code-background), var(--td-code-border));
   border-radius: var(--td-radius-panel);
   overflow: hidden;
   background: var(--td-code-background);
@@ -243,15 +243,20 @@
     display: grid;
     gap: 10px;
   }
-  .course-hero .lab-actions:before {
-    content: "";
+  .course-hero .hero-art {
+    position: relative;
+    overflow: hidden;
     margin: -14px -20px -4px;
     aspect-ratio: 390/400;
-    mask-image: linear-gradient(transparent, black 18% 86%, transparent);
-    mask-size: 100% 106.53%;
-    mask-position: bottom;
-    background: var(--td-code-tall) center bottom/cover;
     z-index: -1;
+  }
+  .hero-art:before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    aspect-ratio: 1080/1180;
+    mask-image: linear-gradient(transparent, black 18% 86%, transparent);
+    background: var(--td-code-tall) center/100% 100% no-repeat;
   }
   .live-demo .lab-actions {
     gap: 12px;
@@ -260,7 +265,9 @@
     margin: 0;
     order: 1;
     width: 100%;
-    padding: 15px 19px 17px;
+    border: 1px solid
+      light-dark(var(--td-code-background), var(--td-code-border));
+    padding: 14px 18px 16px;
     font-size: 14px;
     border-radius: 10px;
     line-height: 1.65;
@@ -315,6 +322,9 @@
 }
 
 @media (min-width: 901px) {
+  .hero-art {
+    display: none;
+  }
   .course-hero:before,
   .course-ways > div:before {
     content: "";

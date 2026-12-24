@@ -586,6 +586,8 @@
   background: var(--td-link);
 }
 .pg-timeline span:after {
+  z-index: 1;
+  pointer-events: none;
   content: "";
   position: absolute;
   right: -8px;
@@ -598,6 +600,7 @@
   position: relative;
   width: 100%;
   accent-color: var(--td-link);
+  color-scheme: light;
   opacity: 0.01;
   cursor: pointer;
 }

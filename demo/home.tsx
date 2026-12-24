@@ -293,6 +293,7 @@ export function Home() {
           </p>
           <Starter />
           <div className="lab-actions">
+            <div className="hero-art" aria-hidden="true" />
             <a className="lab-button hot" href="/docs/quick-start">
               Quick start
             </a>

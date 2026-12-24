@@ -91,7 +91,8 @@ const checks: Record<Symptom, [string, ReactNode][]> = {
     [
       "Is the viewer in 3D?",
       <>
-        Expect <code>{'view: "3d"'}</code>. If not: Switch with{" "}
+        Expect <code>{'view: "3d"'}</code>
+        {". If not: Switch with "}
         <code>{'update({ view: "3d" })'}</code>.
       </>,
     ],

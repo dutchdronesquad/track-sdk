@@ -123,6 +123,7 @@ function PublishingDemo() {
           strokeWidth="3"
         />
       </svg>
+      <div className="publish-line" aria-hidden="true" />
       <a className="mini-server" href="/integrations/race-event?view=Backend">
         <span>
           <strong>Your server</strong>
@@ -142,6 +143,7 @@ function PublishingDemo() {
           </span>
         )}
       </a>
+      <div className="publish-line" aria-hidden="true" />
       <a className="race-picture" href="/integrations/race-event?view=Frontend">
         <img
           src={raceImage}
