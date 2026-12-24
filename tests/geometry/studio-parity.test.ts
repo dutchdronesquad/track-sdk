@@ -1,3 +1,4 @@
+import { getRaceLineMetrics } from "@trackdraw/schema/geometry/race-line-metrics";
 import path from "node:path";
 import { expect, it } from "vitest";
 import {
@@ -14,6 +15,9 @@ function checkLine(
   fixture: GeometryFixture,
   derived: ReturnType<typeof getPolyline2DDerived>
 ) {
+  expect(derived.elevationSamples).toEqual(
+    getRaceLineMetrics(fixture.line.points).elevationSamples
+  );
   expect(derived.smoothPoints).toHaveLength(fixture.pointCount);
   expect(derived.totalLength2D).toBeCloseTo(fixture.totalLength2D, 7);
   for (const { index, x, y } of fixture.samples) {

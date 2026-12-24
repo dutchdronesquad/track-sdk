@@ -7,6 +7,7 @@ export default defineConfig({
     presentation: "src/presentation.ts",
     "appearance/registry": "src/appearance/registry.ts",
     "geometry/frame-gate": "src/geometry/frame-gate.ts",
+    "geometry/race-line-metrics": "src/geometry/race-line-metrics.ts",
     "geometry/tunnel": "src/geometry/tunnel.ts",
     "shape-types": "src/shape-types.ts",
     "snapshot/types": "src/snapshot/types.ts",

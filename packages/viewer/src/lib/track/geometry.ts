@@ -1,32 +1,9 @@
-import type { PolylinePoint, PolylineShape } from "../types";
-
-export function distance2D(
-  a: { x: number; y: number },
-  b: { x: number; y: number }
-): number {
-  const dx = a.x - b.x,
-    dy = a.y - b.y;
-  return Math.hypot(dx, dy);
-}
-
-export function elevationSamples(
-  path: PolylineShape
-): Array<{ d: number; z: number }> {
-  let d = 0;
-  const out: Array<{ d: number; z: number }> = [];
-  const pts = path.points;
-  if (pts.length === 0) return out;
-  out.push({ d: 0, z: pts[0].z ?? 0 });
-  for (let i = 1; i < pts.length; i++) {
-    d += distance2D(pts[i - 1], pts[i]);
-    out.push({ d, z: pts[i].z ?? 0 });
-  }
-  return out;
-}
-
-export function totalLength2D(path: PolylineShape): number {
-  return elevationSamples(path).at(-1)?.d ?? 0;
-}
+import {
+  distance2D,
+  distance3D,
+  polylineLength3D,
+} from "@trackdraw/schema/geometry/race-line-metrics";
+import type { PolylinePoint } from "../types";
 
 interface SmoothPolylineOptions {
   alpha?: number;
@@ -103,10 +80,7 @@ function chordLength(
   alpha: number,
   dimensions: "2d" | "3d"
 ): number {
-  const distance =
-    dimensions === "3d"
-      ? Math.hypot(b.x - a.x, b.y - a.y, (b.z ?? 0) - (a.z ?? 0))
-      : distance2D(a, b);
+  const distance = dimensions === "3d" ? distance3D(a, b) : distance2D(a, b);
   return Math.max(distance ** alpha, 1e-4);
 }
 
@@ -331,28 +305,6 @@ export function getPolylineSegment2DPoints(
   }
 
   return smoothPolylinePointSegments(points, options);
-}
-
-export function polylineLength(points: PolylinePoint[]): number {
-  if (points.length < 2) return 0;
-  let total = 0;
-  for (let i = 1; i < points.length; i += 1) {
-    total += distance2D(points[i - 1], points[i]);
-  }
-  return total;
-}
-
-function polylineLength3D(points: PolylinePoint[]): number {
-  if (points.length < 2) return 0;
-  let total = 0;
-  for (let i = 1; i < points.length; i += 1) {
-    total += Math.hypot(
-      points[i].x - points[i - 1].x,
-      points[i].y - points[i - 1].y,
-      (points[i].z ?? 0) - (points[i - 1].z ?? 0)
-    );
-  }
-  return total;
 }
 
 export function getAdaptiveCurveSegments(

@@ -1,5 +1,5 @@
 import { getDesignShapes } from "./design";
-import { distance2D } from "./geometry";
+import { distance2D } from "@trackdraw/schema/geometry/race-line-metrics";
 import {
   getObstacleRouteToleranceWidthFactor,
   isNumberedTrackObstacle,

@@ -276,6 +276,9 @@ test("schema alone installs, imports all entries and typechecks without renderer
       path.join(dir, "consumer.ts"),
       `
       import { validateViewerDesignSnapshot, getViewerSnapshotId, getRequiredViewer, createViewerArchive, readViewerArchive, type ViewerDesignSnapshot } from "@trackdraw/schema";
+      import { getRaceLineMetrics, polylineLength3D } from "@trackdraw/schema/geometry/race-line-metrics";
+      const line = [{x:0,y:0},{x:3,y:4,z:12}] as const;
+      if (getRaceLineMetrics(line).totalLength2D !== 5 || polylineLength3D(line) !== 13) throw Error("Unexpected Race Line length");
       const snapshot: ViewerDesignSnapshot = validateViewerDesignSnapshot(${fixture});
       void getRequiredViewer(snapshot.design.shapes);
       if (getViewerSnapshotId(snapshot) !== snapshot.snapshotId) throw new Error("Legacy identity changed");

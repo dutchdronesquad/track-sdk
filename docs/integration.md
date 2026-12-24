@@ -201,6 +201,10 @@ A `ViewerDesign` may include `appearances`, containing validated resolved mappin
 
 Archives require each requested appearance to be resolved and its portable permission to be `allowed`. The DDS collection permits this usage. Archive creation reports unavailable references and denied usage before producing a download, and stores current asset integrity data and attribution. Existing archives without appearances remain supported.
 
+## Measuring a Race Line
+
+Use `getRaceLineMetrics(line.points)` from `@trackdraw/schema/geometry/race-line-metrics` for the horizontal distance and elevation samples. Use `polylineLength3D(line.points)` to include changes in height. These functions measure only the supplied segments. They do not smooth the path, close the lap or add a lead-in. For playback timing, read `viewer.getState().durationSeconds` once the flight is available.
+
 ## Comparing geometry with Studio
 
 The SDK test suite checks three fictional courses from `@trackdraw/schema/testing/geometry`. These Node.js fixtures stay out of browser builds. To compare a trusted Studio checkout with dependencies installed, run the following from the SDK root.
