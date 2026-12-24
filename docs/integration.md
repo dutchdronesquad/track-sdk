@@ -200,3 +200,15 @@ Import new snapshot/asset helpers and types from `@trackdraw/schema`, including 
 A `ViewerDesign` may include `appearances`, containing validated resolved mappings and usage metadata. Pass `archive.snapshot.design` unchanged to the viewer, together with `createViewerArchiveAssets(archive).assetResolver`. Cold offline rendering uses the embedded appearance mapping and panel bytes; texture warmup must not request the overridden MultiGP artwork. Keep the asset URLs alive until the viewer is destroyed.
 
 Archives require each requested appearance to be resolved and its portable permission to be `allowed`. The DDS collection permits this usage. Archive creation reports unavailable references and denied usage before producing a download, and stores current asset integrity data and attribution. Existing archives without appearances remain supported.
+
+## Comparing geometry with Studio
+
+The SDK test suite checks three fictional courses from `@trackdraw/schema/testing/geometry`. These Node.js fixtures stay out of browser builds. To compare a trusted Studio checkout with dependencies installed, run the following from the SDK root.
+
+```sh
+TRACKDRAW_STUDIO=../trackdraw npx vitest run tests/geometry/studio-parity.test.ts
+```
+
+The command runs both implementations against the same fixed expectations. Studio and the SDK use different distance tables, so the Studio comparison allows 2 mm in flight length, 1 mm per camera coordinate, 0.001 per up-vector component and 0.0001 radians of bank. Both check smoothed points, planar length and Alkmaar dimensions. The viewer also checks centring and overflow when adapting a course to Alkmaar. Studio uses native venue coordinates.
+
+When a comparison fails, inspect the input geometry and sampling before changing expected values. The reference values come from the SDK at `26f69d3` and were checked against Studio at `9103432d`.

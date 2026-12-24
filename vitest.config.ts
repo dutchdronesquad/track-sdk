@@ -4,6 +4,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
+      ...(process.env.TRACKDRAW_STUDIO
+        ? { "@": path.resolve(process.env.TRACKDRAW_STUDIO, "src") }
+        : {}),
       "@trackdraw/schema": path.resolve(
         import.meta.dirname,
         "packages/schema/src"

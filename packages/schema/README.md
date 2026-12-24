@@ -33,3 +33,9 @@ See the repository's [integration guide](https://github.com/dutchdronesquad/trac
 ## Presentation settings
 
 Use `parsePresentation` or `presentationSchema.safeParse` from `@trackdraw/schema/presentation` to validate version 1 CMS records independently of the track design. See the [event CMS guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/cms.md) for live project and pinned snapshot examples.
+
+## Geometry fixtures for Node.js tests
+
+Import `geometryFixtures` and `poseSettings` from `@trackdraw/schema/testing/geometry` in a test runner. The package root and the viewer do not import these fixtures. Browser resolution of this subpath is disabled.
+
+Each case contains a fictional Race Line, selected smoothed 2D points, the planar control polygon length, the 3D flight and playback lengths, camera poses and the expected Alkmaar placement. Evaluate closed lines as seamless laps. Sample each pose independently at its normalized progress with zero previous bank, a 1/60 second frame and the supplied settings. Coordinates and lengths use metres. Bank angles use radians.

@@ -318,6 +318,17 @@ test("schema alone installs, imports all entries and typechecks without renderer
       ],
       { cwd: dir, stdio: "pipe" }
     );
+    execFileSync(
+      process.execPath,
+      [
+        "--conditions=browser",
+        "--input-type=module",
+        "-e",
+        `import assert from "node:assert/strict";
+       await assert.rejects(import("@trackdraw/schema/testing/geometry"), {code:"ERR_PACKAGE_PATH_NOT_EXPORTED"});`,
+      ],
+      { cwd: dir, stdio: "pipe" }
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -328,6 +339,7 @@ test("the self-contained static viewer reads legacy offline assets", () => {
     path.join(viewerRoot, "dist/static/trackdraw-viewer.global.js"),
     "utf8"
   );
+  assert.ok(!source.includes("Canal climb"));
   const context = {
     TextEncoder,
     TextDecoder,
