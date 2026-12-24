@@ -10,6 +10,7 @@ type Props = {
   preset: Preset;
   apply: (preset: Preset) => void;
   narrow: boolean;
+  initial: boolean;
 };
 function Toggle({
   label,
@@ -28,7 +29,12 @@ function Toggle({
     <label className="pg-toggle">
       <span>
         {label}
-        {preview && <small> Preview</small>}
+        {preview && (
+          <>
+            {" "}
+            <small>Preview</small>
+          </>
+        )}
       </span>
       <input
         type="checkbox"
@@ -45,8 +51,12 @@ export function PlaygroundOptions({
   preset,
   apply,
   narrow,
+  initial,
 }: Props) {
-  const edits = changedSettings(o, preset.options);
+  const edits = changedSettings(
+    o,
+    initial ? { ...preset.options, theme: o.theme } : preset.options
+  );
   const transparent = o.presentation === "transparent";
   const flight = o.flyThrough;
   const theme = (

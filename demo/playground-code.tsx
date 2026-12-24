@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { PresentationOptions } from "@trackdraw/schema/presentation";
 import { previewOnly } from "./viewer-settings";
 import { CopyButton } from "./portal-viewer";
-import { buttonExample, reactSubscription } from "./control-examples";
+import { buttonExample, commands, reactSubscription } from "./control-examples";
+import { HeaderIcon } from "./header-icon";
 import { snippets } from "./portal-model";
 
 export function PreviewNotice({
@@ -21,8 +22,7 @@ export function PreviewNotice({
         Only what differs from the default is shown.{" "}
         {preview.length > 0 && (
           <em>
-            {preview.join(" and ")} {preview.length === 1 ? "needs" : "need"}{" "}
-            the preview build.
+            {`${preview.join(" and ")} ${preview.length === 1 ? "needs" : "need"} the preview build.`}
           </em>
         )}
       </span>
@@ -45,6 +45,8 @@ export function PreviewNotice({
 
 export function PlaygroundCode({
   controls,
+  local,
+  initial,
   narrow,
   options,
   format,
@@ -52,6 +54,8 @@ export function PlaygroundCode({
   change,
 }: {
   controls: boolean;
+  local?: File;
+  initial: boolean;
   narrow: boolean;
   options: PresentationOptions;
   format: keyof ReturnType<typeof snippets>;
@@ -67,8 +71,19 @@ export function PlaygroundCode({
     ? language === "React"
       ? 'import { useCallback, useSyncExternalStore } from "react";\n' +
         reactSubscription
-      : buttonExample
-    : examples[format];
+      : initial
+        ? commands
+        : buttonExample
+    : examples[format].replaceAll(
+        "./track.snapshot.json",
+        local
+          ? local.name.toLowerCase().endsWith(".zip")
+            ? "/path/to/your-track.tdviewer.zip"
+            : "/path/to/your-track.snapshot.json"
+          : initial
+            ? "/harbour.snapshot.json"
+            : "./track.snapshot.json"
+      );
   const panel = useRef<HTMLPreElement>(null);
   const text =
     current === "JavaScript" && !controls
@@ -81,6 +96,46 @@ export function PlaygroundCode({
           .replace(/\{\s+(position: .*),\s+(target: .*)\s+\}/g, "{ $1, $2 }")
           .replace(/\{\s+loop: true\s+\}/g, "{ loop: true }")
       : source;
+  const compact = current === "JavaScript" && initial && !controls;
+  const lines = text.split("\n");
+  const excerpt = compact
+    ? lines.filter((line) =>
+        /^(const viewer|  (source|initialView|scene3D|theme|camera3D|show3DAxes|showCameraControls|flyThrough):|\}\);)/.test(
+          line
+        )
+      )
+    : [];
+  if (compact) {
+    const camera = excerpt.findIndex((line) => line.includes("camera3D:"));
+    if (camera >= 0)
+      excerpt.splice(
+        excerpt.findIndex((line) => line.includes("show3DAxes:")),
+        0,
+        ...excerpt.splice(camera, 1)
+      );
+  }
+  const visible = compact
+    ? excerpt
+        .filter(
+          (line) =>
+            (!narrow && !local) ||
+            /^  (source|initialView|scene3D|flyThrough):/.test(line) ||
+            (!narrow && !line.startsWith(" "))
+        )
+        .map((line) => {
+          const complete =
+            line.startsWith("  ") && !line.endsWith(",") ? line + "," : line;
+          if (narrow) return complete.trim();
+          if (local && line.includes("source:"))
+            return complete + " // your own URL";
+          if (local && line.includes("flyThrough:"))
+            return complete + " // preview build";
+          return complete;
+        })
+        .join("\n")
+    : controls && initial && narrow && current === "JavaScript"
+      ? commands.split(" //")[0].replace('=== "flight"', '===\n    "flight"')
+      : text;
   useLayoutEffect(() => {
     const pre = panel.current;
     if (!pre) return;
@@ -90,19 +145,27 @@ export function PlaygroundCode({
       : narrow
         ? "source:"
         : "const viewer";
-    const index = current === "JavaScript" ? text.indexOf(anchor) : -1;
+    const index =
+      !compact && current === "JavaScript" ? text.indexOf(anchor) : -1;
     pre.scrollTop =
       index < 0
         ? 0
         : (text.slice(0, index).split("\n").length - 1) *
           parseFloat(getComputedStyle(pre).lineHeight);
     pre.scrollLeft = 0;
-  }, [controls, narrow, current, text]);
+  }, [compact, controls, narrow, current, text]);
   return (
     <div className="pg-code">
-      {!controls && !narrow && (
-        <PreviewNotice options={options} change={change} />
-      )}
+      {!controls &&
+        !narrow &&
+        (local ? (
+          <div className="pg-notice pg-host">
+            Host the file on your own site, then replace the path. The file name
+            is left out of the copied code.
+          </div>
+        ) : (
+          <PreviewNotice options={options} change={change} />
+        ))}
       <div className="pg-formats">
         {(Object.keys(examples) as (keyof typeof examples)[]).map((key) => {
           if (controls && key !== "JavaScript" && key !== "React") return null;
@@ -121,14 +184,23 @@ export function PlaygroundCode({
             </button>
           );
         })}
-        <CopyButton text={text} label="Copy" />
+        <CopyButton
+          icon={<HeaderIcon name="copy" size={15} />}
+          text={
+            controls && initial && current === "JavaScript"
+              ? 'const play = document.createElement("button");\ndocument.querySelector("#track").after(play);\n' +
+                text
+              : text
+          }
+          label="Copy"
+        />
       </div>
       <pre
         ref={panel}
         className={!controls && options.theme ? "with-theme" : undefined}
       >
         <code>
-          {text
+          {visible
             .split(
               /("[^"\n]*"|\/\/[^\n]*|\b(?:const|let|await|function|return|import|from|true|false)\b|\b\w+(?=:)|\b\d+(?:\.\d+)?\b)/g
             )
@@ -137,17 +209,19 @@ export function PlaygroundCode({
                 <span
                   key={i}
                   className={
-                    token.startsWith('"')
-                      ? "literal"
-                      : token.startsWith("//")
-                        ? "comment"
-                        : /^\d|^(true|false)$/.test(token)
-                          ? "number"
-                          : /^(const|let|await|function|return|import|from)$/.test(
-                                token
-                              )
-                            ? "keyword"
-                            : "property"
+                    token === '"Pause"'
+                      ? "property"
+                      : token.startsWith('"')
+                        ? "literal"
+                        : token.startsWith("//")
+                          ? "comment"
+                          : /^\d|^(true|false)$/.test(token)
+                            ? "number"
+                            : /^(const|let|await|function|return|import|from)$/.test(
+                                  token
+                                )
+                              ? "keyword"
+                              : "property"
                   }
                 >
                   {token}

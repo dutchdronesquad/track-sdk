@@ -9,6 +9,7 @@ import { github } from "./portal-shell";
 import { useViewer } from "./portal-viewer";
 import { ReferenceTable } from "./reference-table";
 import {
+  commands,
   controlTrack,
   controlsUrl,
   vanillaExample,
@@ -136,18 +137,6 @@ function LiveControls() {
   );
 }
 
-const commands = `play.onclick = () =>
-  viewer.getState().cameraMode === "flight"
-    ? viewer.flight.pause()
-    : viewer.flight.play(); // also resumes
-
-function render(state) {
-  play.disabled = !state.cameraReady || !state.flightAvailable;
-  play.textContent = state.cameraMode === "flight" ? "Pause" : "Play";
-}
-
-render(viewer.getState());
-viewer.on("statechange", render);`;
 const situations = [
   ["Situation", "State", "Your button"],
   ["3D is loading", "cameraReady: false", "Disabled"],

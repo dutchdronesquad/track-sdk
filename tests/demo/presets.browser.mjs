@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 export async function checkPresets(page, base) {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -5,9 +6,49 @@ export async function checkPresets(page, base) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const press = (name) => button(name).press("Enter");
   const options = () => new URL(page.url()).searchParams;
-  const track = page.getByRole("combobox", { name: "Track", exact: true });
+  const track = page.locator(".pg-track>button");
   const code = async () =>
     JSON.parse(await page.locator(".pg-code code").first().innerText());
+  await track.click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  const valid = JSON.parse(
+    readFileSync("demo/race-event/harbour.snapshot.json")
+  );
+  valid.design.title = "Private track";
+  const upload = (name) =>
+    page.locator(".pg-picker input").setInputFiles({
+      name,
+      buffer: Buffer.from(JSON.stringify(valid)),
+      mimeType: "application/json",
+    });
+  await track.click();
+  await upload("private.json");
+  await page.getByText("private.json", { exact: true }).waitFor();
+  await page.locator(".pg-stage canvas:visible").first().waitFor();
+  await track.click();
+  delete valid.design.shapes;
+  await upload("invalid.json");
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "design.shapes is missing" })
+    .waitFor();
+  assert.equal(await track.innerText(), "private.json");
+  await press("Dismiss");
+  for (const format of ["HTML", "JSON", "React", "JavaScript"]) {
+    await press(format);
+    assert.doesNotMatch(
+      decodeURIComponent(page.url()) +
+        (await page.locator(".pg-code code").innerText()),
+      /private/i
+    );
+  }
+  await page.reload();
+  await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
+  await track.click();
+  await page.getByRole("button", { name: /No Race Line/ }).click();
+  await page.getByText(/No playable race line/).waitFor();
+  await press("Reset");
   await press("Event screen");
   await press("Controls");
   await page
@@ -21,7 +62,9 @@ export async function checkPresets(page, base) {
     loop: true,
     showControls: false,
   });
-  await track.selectOption("technical");
+  await track.click();
+  await press("Sample tracks");
+  await press("Technical final");
   await press("Transparent");
   const overlay = page.locator('.lab-screen [data-presentation="transparent"]');
   await overlay.waitFor();
@@ -33,7 +76,7 @@ export async function checkPresets(page, base) {
     presentation: "transparent",
     showResetControl: false,
   });
-  assert.equal(await track.inputValue(), "technical");
+  assert.equal(await track.innerText(), "Technical final");
   await page.getByText("Buttons", { exact: true }).click();
   await press("Dark");
   await page.getByText(/You changed 1 setting\./).waitFor();
@@ -45,7 +88,7 @@ export async function checkPresets(page, base) {
   await press("Configure");
   await press("JSON");
   assert.deepEqual(await code(), saved);
-  assert.equal(await track.inputValue(), "technical");
+  assert.equal(await track.innerText(), "Technical final");
   assert.equal(
     await button("Transparent").getAttribute("aria-pressed"),
     "true"
@@ -59,8 +102,8 @@ export async function checkPresets(page, base) {
   assert.equal((await code()).flyThrough.speedMps, 3);
   await press("Interactive");
   assert.equal((await code()).scene3D, "alkmaar");
-  assert.equal(await track.inputValue(), "technical");
+  assert.equal(await track.innerText(), "Technical final");
   await press("Reset");
-  assert.equal(await track.inputValue(), "harbour");
+  assert.equal(await track.innerText(), "Harbour Loop");
   assert.equal(await button("JavaScript").getAttribute("aria-pressed"), "true");
 }

@@ -6,6 +6,24 @@ import { getViewerSnapshotId } from "@trackdraw/schema/snapshot/identity";
 import { projects } from "./race-event/model";
 import { eventTracks, recipes, sampleSnapshot } from "./examples";
 
+const extraTracks = [
+  {
+    id: "club",
+    name: "Club night",
+    design: { ...projects[2].snapshot.design, title: "Club night" },
+  },
+  {
+    id: "no-line",
+    name: "No Race Line",
+    design: {
+      ...projects[0].snapshot.design,
+      title: "No Race Line",
+      shapes: projects[0].snapshot.design.shapes.filter(
+        (shape) => shape.kind !== "polyline"
+      ),
+    },
+  },
+];
 export const layouts = [
   {
     id: "circuit",
@@ -23,6 +41,7 @@ export const layouts = [
     design: snapshot.design,
   })),
 ];
+export const playgroundTracks = [...layouts, ...extraTracks];
 export const wideCamera: PresentationOptions["camera3D"] = {
   position: [15, 43, 61],
   target: [25, 0, 21],
@@ -90,7 +109,8 @@ export function displayOptions(options: PresentationOptions) {
 export function readPlayground(search: string) {
   const query = new URLSearchParams(search);
   const layout =
-    layouts.find((track) => track.id === query.get("track")) ?? layouts[0];
+    playgroundTracks.find((track) => track.id === query.get("track")) ??
+    layouts[0];
   const raw = query.get("options");
   if (raw && raw.length <= 3000) {
     try {
