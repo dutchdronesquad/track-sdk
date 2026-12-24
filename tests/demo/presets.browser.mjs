@@ -13,7 +13,7 @@ export async function checkPresets(page, base) {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   const valid = JSON.parse(
-    readFileSync("demo/race-event/harbour.snapshot.json")
+    readFileSync("demo/race-event/breakwater.snapshot.json")
   );
   valid.design.title = "Private track";
   const upload = (name) =>
@@ -22,10 +22,12 @@ export async function checkPresets(page, base) {
       buffer: Buffer.from(JSON.stringify(valid)),
       mimeType: "application/json",
     });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await track.click();
   await upload("private.json");
   await page.getByText("private.json", { exact: true }).waitFor();
   await page.locator(".pg-stage canvas:visible").first().waitFor();
+  assert.equal(await page.locator(".pg-poster").count(), 0);
   await track.click();
   delete valid.design.shapes;
   await upload("invalid.json");
@@ -43,6 +45,7 @@ export async function checkPresets(page, base) {
       /private/i
     );
   }
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
   await track.click();

@@ -144,3 +144,19 @@ function Track({ track }) {
     </button>
   </section>;
 }`;
+
+// Short excerpt for the request walkthrough. Copy provides the full controller.
+export const controllerExcerpt = `try {
+    $project = $trackdraw->project($data['project_id']);
+    $snapshot = $trackdraw->snapshot($data['project_id']);
+} catch (ConnectionException|RequestException $e) {
+    report($e);
+
+    // Visitors keep the last published track.
+    return back()->withErrors([
+        'track' => 'TrackDraw did not respond.',
+    ]);
+}
+
+// Replace the old copy only when the new one is complete
+Storage::disk('private')->put($path, json_encode($snapshot));`;

@@ -223,10 +223,11 @@ export function PlaygroundOptions({
           ))}
         </div>
         <p role="status">
-          {preset.description}{" "}
-          {edits
-            ? `You changed ${edits} ${edits === 1 ? "setting" : "settings"}.`
-            : "No settings changed."}
+          {preset.description +
+            " " +
+            (edits
+              ? `You changed ${edits} ${edits === 1 ? "setting" : "settings"}.`
+              : "No settings changed.")}
         </p>
       </section>
       <section>

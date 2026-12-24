@@ -250,6 +250,15 @@ try {
   await page.goto(base + "/");
   await page.locator(".live-demo canvas:visible").first().waitFor();
   await checkHomeLayout(page);
+  assert.match(
+    await page.locator(".starter code").textContent(),
+    /source: "\/harbour.snapshot.json"/
+  );
+  await page.locator(".live-demo .viewer-poster").waitFor();
+  await page.locator(".live-demo .lab-screen").click();
+  await page
+    .locator(".live-demo .viewer-poster")
+    .waitFor({ state: "detached" });
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth),
     390

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import {
   viewerScenes,
@@ -36,19 +36,18 @@ export function LayoutPicker({
     </label>
   );
 }
+const narrowQuery = "(max-width: 800px)";
+function subscribeWidth(notify: () => void) {
+  const query = matchMedia(narrowQuery);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
 export function useNarrow() {
-  const [narrow, set] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 800px)").matches
+  return useSyncExternalStore(
+    subscribeWidth,
+    () => matchMedia(narrowQuery).matches,
+    () => false
   );
-  useEffect(() => {
-    const query = matchMedia("(max-width: 800px)");
-    const update = () => set(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return narrow;
 }
 export function Settings({
   options,

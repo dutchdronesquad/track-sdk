@@ -172,10 +172,32 @@ export function Screen({
   host,
   error,
   state,
-}: Pick<ReturnType<typeof useViewer>, "host" | "error" | "state">) {
+  poster,
+}: { poster?: string } & Pick<
+  ReturnType<typeof useViewer>,
+  "host" | "error" | "state"
+>) {
+  const [active, activate] = useState(false);
+  const showPoster =
+    poster &&
+    !active &&
+    !error &&
+    (!state ||
+      (state.available3D &&
+        state.view === "3d" &&
+        state.cameraMode !== "flight"));
+  function interact() {
+    activate(true);
+  }
   return (
-    <div className="lab-screen">
+    <div
+      className="lab-screen"
+      onPointerDown={showPoster ? interact : undefined}
+      onWheel={showPoster ? interact : undefined}
+      onFocus={showPoster ? interact : undefined}
+    >
       <div className="viewer-mount" ref={host} />
+      {showPoster && <img className="viewer-poster" src={poster} alt="" />}
       {error ? (
         <p role="alert">{error}</p>
       ) : state && !state.available3D ? (

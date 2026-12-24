@@ -30,17 +30,20 @@
   margin-top: 24px;
   min-height: 50px;
 }
-.search-overlay,
-.search-panel {
-  position: fixed;
-  z-index: 2000;
+/* Let the scrim cover the whole scroll-locked document while the
+   search box stays anchored to the viewport. */
+body:has(> .search-overlay) {
+  position: relative;
 }
-
 .search-overlay {
+  position: absolute;
+  z-index: 2000;
   inset: 0;
   background: light-dark(rgba(15, 20, 28, 0.45), rgba(0, 0, 0, 0.6));
 }
 .search-panel {
+  position: fixed;
+  z-index: 2000;
   top: min(14vh, 110px);
   left: max(14px, 50% - 340px);
   width: min(682px, 100% - 28px);
@@ -226,6 +229,7 @@
   margin: -6px -6px 0 -18px;
 }
 @media (max-height: 940px) {
+  .guide > nav,
   .guide aside {
     position: static;
     max-height: none;

@@ -39,6 +39,14 @@ export async function checkRace(page, base) {
     .first()
     .filter({ hasText: "public function view" })
     .waitFor();
+  const excerpt = JSON.parse(
+    await page.locator(".race-backend pre").last().innerText()
+  );
+  assert.deepEqual(
+    excerpt.tracks.map((t) => t.round),
+    ["final"]
+  );
+  await click("Inertia props");
   const props = JSON.parse(
     await page.locator(".race-backend pre").last().innerText()
   );
@@ -67,7 +75,8 @@ export async function checkRace(page, base) {
     .locator(".race-controls button[aria-pressed=true]")
     .filter({ hasText: "2D" })
     .waitFor();
-  const source = await page.locator("details code").textContent();
+  await click("Loading");
+  const source = await page.locator("#react-example code").textContent();
   await click("Management");
   await page.locator(".failed button").click();
   await page.getByText(/Visitors see Breakwater Final, revision 13/).waitFor();

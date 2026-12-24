@@ -1,5 +1,10 @@
 import { useMemo, useState } from "react";
 import { HeaderIcon } from "../header-icon";
+import liveLight from "../assets/portal/live-light.webp";
+import liveDark from "../assets/portal/live-dark.webp";
+import finalLight from "../assets/portal/final-light.webp";
+import finalDark from "../assets/portal/final-dark.webp";
+import { Snippet } from "../guide-code";
 import { ExampleCode } from "../example-panels";
 import type { MountTrackOptions } from "@trackdraw/viewer";
 import { Code, Screen, useViewer } from "../portal-viewer";
@@ -20,14 +25,26 @@ import {
   type Round,
   type Scene,
 } from "./model";
-import { laravel, reactExample } from "./code";
+import { controllerExcerpt, laravel, reactExample } from "./code";
 import "./event.css";
 const views = ["Management", "Backend", "Frontend"] as const;
 type View = (typeof views)[number];
 const actions = ["choose", "publish", "edit", "fail", "retry"] as const;
 
+// The final is published at revision 12. The management preview shows the
+// next draft. All other revisions and venues render directly from the viewer.
+function trackPoster(copy: Copy, round: Round | undefined, narrow: boolean) {
+  if (copy.id !== "breakwater" || copy.revision !== (round ? 12 : 13)) return;
+  if (copy.scene !== "daylight" && copy.scene !== "hall") return;
+  const daylight = copy.scene === "daylight";
+  if (round && !narrow) return daylight ? liveLight : liveDark;
+  return daylight ? finalLight : finalDark;
+}
+
 function Track({ copy, round }: { copy: Copy; round?: Round }) {
   const narrow = useNarrow();
+  const [interacted, interact] = useState(false);
+  const poster = interacted ? undefined : trackPoster(copy, round, narrow);
   const options = useMemo<MountTrackOptions>(() => {
     const { width, height } = copy.snapshot.design.field;
     const breakwater = copy.id === "breakwater";
@@ -59,10 +76,10 @@ function Track({ copy, round }: { copy: Copy; round?: Round }) {
     state?.cameraMode === "flight" || state?.cameraMode === "paused";
   return (
     <div className="race-track">
-      <Screen state={state} host={host} error={error} />
+      <Screen poster={poster} state={state} host={host} error={error} />
       {!state && !error && <span role="status">Loading track…</span>}
       {round && (
-        <div className="race-controls">
+        <div className="race-controls" onClickCapture={() => interact(true)}>
           <button
             disabled={
               !flying &&
@@ -104,16 +121,60 @@ const paths = {
   "EventController.php": "app/Http/Controllers/",
   "EventPolicy.php": "app/Policies/",
 };
+function RaceCode({
+  name,
+  excerpt,
+  source,
+}: {
+  name: string;
+  excerpt: string;
+  source: string;
+}) {
+  const [full, show] = useState(false);
+  const code = full ? source : excerpt;
+  return (
+    <Snippet
+      code={source}
+      display={code}
+      heading={
+        <button
+          className="race-code-toggle"
+          title={full ? "Show excerpt" : "Show full example"}
+          aria-expanded={full}
+          onClick={() => show(!full)}
+        >
+          <code>{name}</code>
+        </button>
+      }
+    />
+  );
+}
 function Backend({
+  round,
   race,
   arm,
 }: {
   race: Race;
   arm: (enabled: boolean) => void;
+  round: Round;
 }) {
   const [file, select] = useState<keyof typeof laravel>(
     "EventTrackController.php"
   );
+  const props = eventProps(race);
+  const selected =
+    props.tracks.find((track) => track.round === round.toLowerCase()) ??
+    props.tracks[0];
+  const excerpt = JSON.stringify(
+    { ...props, tracks: selected ? [selected] : [] },
+    null,
+    2
+  )
+    .replace(/"event": \{\s+("name": .*?)\s+\}/, '"event": { $1 }')
+    .replace(
+      /"options": \{\s+("initialView": .*?,)\s+("scene3D": .*?)\s+\}/,
+      '"options": { $1 $2 }'
+    );
   return (
     <section className="race-backend">
       <div>
@@ -132,7 +193,9 @@ function Backend({
                   {req.result}
                 </strong>
               </div>
-              <code title={req.path}>{req.path}</code>
+              <code title={req.path}>
+                {req.path.replace(/\/sha256:[a-f0-9]+\.json$/, ".json")}
+              </code>
               {req.detail}
             </li>
           ))}
@@ -158,16 +221,26 @@ function Backend({
             </button>
           ))}
         </div>
-        <ExampleCode
-          key={file}
-          files={{ [paths[file] + file]: laravel[file] }}
-        />
+        {file === "EventTrackController.php" ? (
+          <RaceCode
+            source={laravel[file]}
+            name={paths[file] + file}
+            excerpt={controllerExcerpt}
+          />
+        ) : (
+          <ExampleCode
+            key={file}
+            files={{ [paths[file] + file]: laravel[file] }}
+          />
+        )}
         <h3>What the page receives</h3>
         <p>
           The published title, URL and revision. No API key and no project ID.
         </p>
-        <ExampleCode
-          files={{ "Inertia props": JSON.stringify(eventProps(race), null, 2) }}
+        <RaceCode
+          name="Inertia props"
+          excerpt={excerpt}
+          source={JSON.stringify(props, null, 2)}
         />
       </div>
     </section>
@@ -193,6 +266,7 @@ function Frontend({
   select: (round: Round) => void;
 }) {
   const copy = race.entries[round].saved!;
+  const [source, showSource] = useState(false);
   return (
     <section className="race-frontend">
       <div className="event-window">
@@ -243,12 +317,21 @@ function Frontend({
         </div>
       </div>
       <p role="status">
-        This page shows revision {copy.revision} from your own storage. It made
-        no request to TrackDraw.
+        {`This page shows revision ${copy.revision} from your own storage. It made no request to TrackDraw.`}
       </p>
       <div className="race-notes">
         <div>
-          <h3>Loading</h3>
+          <h3>
+            <button
+              className="source-toggle"
+              aria-controls={source ? "react-example" : undefined}
+              aria-expanded={source}
+              title="React example · Loading, views and flight"
+              onClick={() => showSource(!source)}
+            >
+              Loading
+            </button>
+          </h3>
           <p>
             Title and schedule are on the page first. The viewer loads after
             that.
@@ -266,16 +349,19 @@ function Frontend({
           <p>destroy() frees the 3D scene when Inertia opens another page.</p>
         </div>
       </div>
-      <details className="race-source">
-        <summary>
-          React example · Loading, views and flight <span>Preview</span>
-        </summary>
-        <p>
-          Use the viewer from the <a href="/docs/events#events">SDK preview</a>{" "}
-          for flight controls. Pass the Inertia props shown in Backend.
-        </p>
-        <Code value={reactExample} />
-      </details>
+      {source && (
+        <section className="race-source" id="react-example">
+          <h3>
+            React example · Loading, views and flight <span>Preview</span>
+          </h3>
+          <p>
+            Use the viewer from the{" "}
+            <a href="/docs/events#events">SDK preview</a> for flight controls.
+            Pass the Inertia props shown in Backend.
+          </p>
+          <Code value={reactExample} />
+        </section>
+      )}
     </section>
   );
 }
@@ -284,6 +370,7 @@ export function RaceEvent({
 }: {
   initialView?: View;
 }) {
+  const narrow = useNarrow();
   const [race, setRace] = useState(() => raceForView(initialView));
   const [view, setView] = useState<View>(initialView);
   const [round, setRound] = useState<Round>("Final");
@@ -329,12 +416,12 @@ export function RaceEvent({
         <div className="race-heading">
           <div>
             <h1>
-              Race event<span> with Laravel and React</span>
+              {narrow ? "Race event" : "Race event with Laravel and React"}
             </h1>
             <p>
-              One fictional event, seen from three sides.{" "}
-              <span>All requests are simulated in this page.</span>
-              <span>Requests are simulated.</span>
+              {narrow
+                ? "One fictional event, seen from three sides. Requests are simulated."
+                : "One fictional event, seen from three sides. All requests are simulated in this page."}
             </p>
           </div>
           <div
@@ -393,29 +480,20 @@ export function RaceEvent({
               <h2>{round}</h2>
               <p role="status">
                 {saved
-                  ? "Visitors see " +
-                    saved.title +
-                    ", revision " +
-                    saved.revision +
-                    "."
-                  : "Choose a project and publish it to make this round visible."}{" "}
-                {saved &&
-                (entry.stage === "edited" || entry.stage === "failed") &&
-                saved.id === project.id &&
-                saved.revision !== project.revision
-                  ? "Revision " + project.revision + " is ready in Studio."
-                  : ""}
+                  ? `Visitors see ${saved.title}, revision ${saved.revision}.${(entry.stage === "edited" || entry.stage === "failed") && saved.id === project.id && saved.revision !== project.revision ? ` Revision ${project.revision} is ready in Studio.` : ""}`
+                  : "Choose a project and publish it to make this round visible."}
               </p>
             </div>
             {entry.stage === "failed" && (
               <div className="failed" role="alert">
                 <HeaderIcon name="warning" size={20} />
                 <span>
-                  <strong>TrackDraw did not respond.</strong>{" "}
+                  <strong>TrackDraw did not respond.</strong>
                   {saved
-                    ? "Visitors still see revision " + saved.revision + "."
-                    : "This round is still unpublished."}{" "}
-                  Nothing was changed.
+                    ? " Visitors still see revision " +
+                      saved.revision +
+                      ". Nothing was changed."
+                    : " This round is still unpublished. Nothing was changed."}
                 </span>
                 <button
                   className="sample-button"
@@ -517,6 +595,7 @@ export function RaceEvent({
         </section>
       ) : view === "Backend" ? (
         <Backend
+          round={round}
           race={race}
           arm={(enabled) => act({ type: "armFailure", enabled })}
         />
