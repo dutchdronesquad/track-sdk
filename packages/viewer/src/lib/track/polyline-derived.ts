@@ -1,3 +1,4 @@
+import { getRaceLineMetrics } from "@trackdraw/schema/geometry/race-line-metrics";
 import {
   getPolyline2DPoints,
   getPolylineSegment2DPoints,
@@ -11,18 +12,16 @@ import { m2px } from "./units";
 
 const POLYLINE_2D_SAMPLES_PER_SEGMENT = 18;
 
-type Cached2DPolylineMetrics = {
+type Cached2DPolylineMetrics = ReturnType<typeof getRaceLineMetrics> & {
   arrowMarkers: Array<{ x: number; y: number; angle: number }>;
   boundsByPpm: Map<
     number,
     { x: number; y: number; width: number; height: number }
   >;
-  elevationSamples: Array<{ d: number; z: number }>;
   smoothSegmentPoints: PolylinePoint[][];
   smoothPoints: Array<{ x: number; y: number }>;
   smoothPxByPpm: Map<number, number[]>;
   smoothSegmentPxByPpm: Map<number, number[][]>;
-  totalLength2D: number;
 };
 
 const polyline2DCache = new WeakMap<
@@ -53,21 +52,6 @@ export function getPolyline2DDerived(
   const cached = cache.get(cacheKey);
   if (cached) return cached;
 
-  let totalLength2D = 0;
-  const elevationSamples: Array<{ d: number; z: number }> = [];
-  if (path.points.length > 0) {
-    elevationSamples.push({ d: 0, z: path.points[0].z ?? 0 });
-    for (let index = 1; index < path.points.length; index += 1) {
-      const previous = path.points[index - 1];
-      const current = path.points[index];
-      totalLength2D += Math.hypot(
-        current.x - previous.x,
-        current.y - previous.y
-      );
-      elevationSamples.push({ d: totalLength2D, z: current.z ?? 0 });
-    }
-  }
-
   const next: Cached2DPolylineMetrics = {
     arrowMarkers: path.showArrows
       ? getPolylineArrowMarkers(path.points, path.arrowSpacing ?? 15, {
@@ -77,7 +61,7 @@ export function getPolyline2DDerived(
         })
       : [],
     boundsByPpm: new Map(),
-    elevationSamples,
+    ...getRaceLineMetrics(path.points),
     smoothSegmentPoints: getPolylineSegment2DPoints(path.points, {
       closed: path.closed ?? false,
       smooth: path.smooth ?? true,
@@ -90,7 +74,6 @@ export function getPolyline2DDerived(
     }),
     smoothPxByPpm: new Map(),
     smoothSegmentPxByPpm: new Map(),
-    totalLength2D,
   };
   cache.set(cacheKey, next);
   return next;

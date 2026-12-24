@@ -34,6 +34,25 @@ See the repository's [integration guide](https://github.com/dutchdronesquad/trac
 
 Use `parsePresentation` or `presentationSchema.safeParse` from `@trackdraw/schema/presentation` to validate version 1 CMS records independently of the track design. See the [event CMS guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/cms.md) for live project and pinned snapshot examples.
 
+## Race Line distances and elevation
+
+```ts
+import {
+  getRaceLineMetrics,
+  polylineLength3D,
+} from "@trackdraw/schema/geometry/race-line-metrics";
+
+const points = [
+  { x: 0, y: 0 },
+  { x: 3, y: 4, z: 12 },
+];
+const { totalLength2D, elevationSamples } = getRaceLineMetrics(points);
+// 5 m horizontally, with samples [{ d: 0, z: 0 }, { d: 5, z: 12 }]
+const length = polylineLength3D(points); // 13 m
+```
+
+All distances are in metres. Missing heights default to zero. A vertical segment keeps both elevations at the same horizontal distance. Use `distance2D(a, b)` or `distance3D(a, b)` for a single segment. The helpers measure consecutive points as supplied. Repeat the first point at the end to include the closing segment.
+
 ## Geometry fixtures for Node.js tests
 
 Import `geometryFixtures` and `poseSettings` from `@trackdraw/schema/testing/geometry` in a test runner. The package root and the viewer do not import these fixtures. Browser resolution of this subpath is disabled.
