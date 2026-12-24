@@ -2,7 +2,10 @@
 import * as THREE from "three";
 import { smoothPolyline3D } from "@trackdraw/schema/geometry/race-line-smoothing";
 import type { PolylineShape } from "../types";
-import type { FpvSettings } from "./fpv-settings";
+import {
+  createFlightTiming,
+  type FpvSettings,
+} from "@trackdraw/schema/geometry/flight-timing";
 
 const FPV_CAMERA_SETTINGS = {
   cameraHeightAbovePath: 0.45,
@@ -232,23 +235,14 @@ export function createFpvFlightPath(path: PolylineShape, loop = false) {
       .lerp(ups[index + 1], u - index)
       .normalize();
   };
-  // Accelerate from the pads without stretching the lap.
-  const ramp = Math.min(3.5, approach * 0.45);
-  const playbackLength = length + ramp;
+  const { playbackLength, sample } = createFlightTiming(length, approach);
   const poseAt = (
     progress: number,
     bank: number,
     delta: number,
     settings: FpvSettings
   ) => {
-    const elapsed = progress * playbackLength;
-    const distance =
-      elapsed < 2 * ramp && ramp > 0
-        ? (elapsed * elapsed) / (4 * ramp)
-        : elapsed - ramp;
-    const lift =
-      ramp > 0 ? THREE.MathUtils.smoothstep(elapsed, 0, 2 * ramp) : 1;
-    const t = ramp ? distance / length : progress;
+    const { fraction: t, lift } = sample(progress);
     return getFpvCameraPose(
       cameraSample,
       t,

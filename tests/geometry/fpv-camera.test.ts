@@ -5,7 +5,7 @@ import {
   DEFAULT_FPV_SETTINGS,
   advanceFpvProgress,
   normalizeFpvSettings,
-} from "../../packages/viewer/src/lib/track/fpv-settings";
+} from "@trackdraw/schema/geometry/flight-timing";
 
 it("keeps a deterministic continuous orientation through a vertical powerloop", () => {
   const points = Array.from({ length: 17 }, (_, i) => {

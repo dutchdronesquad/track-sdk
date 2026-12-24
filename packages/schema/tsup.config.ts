@@ -9,6 +9,7 @@ export default defineConfig({
     "geometry/alkmaar": "src/geometry/alkmaar.ts",
     "geometry/frame-gate": "src/geometry/frame-gate.ts",
     "geometry/race-line-arrows": "src/geometry/race-line-arrows.ts",
+    "geometry/flight-timing": "src/geometry/flight-timing.ts",
     "geometry/race-line-metrics": "src/geometry/race-line-metrics.ts",
     "geometry/race-line-segments": "src/geometry/race-line-segments.ts",
     "geometry/race-line-smoothing": "src/geometry/race-line-smoothing.ts",

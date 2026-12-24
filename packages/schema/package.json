@@ -76,6 +76,10 @@
       "types": "./dist/geometry/race-line-arrows.d.ts",
       "import": "./dist/geometry/race-line-arrows.js"
     },
+    "./geometry/flight-timing": {
+      "types": "./dist/geometry/flight-timing.d.ts",
+      "import": "./dist/geometry/flight-timing.js"
+    },
     "./geometry/race-line-metrics": {
       "types": "./dist/geometry/race-line-metrics.d.ts",
       "import": "./dist/geometry/race-line-metrics.js"

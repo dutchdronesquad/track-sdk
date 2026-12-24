@@ -8,7 +8,7 @@ import { createFpvFlightPath } from "../lib/track/fpv-camera";
 import {
   advanceFpvProgress,
   normalizeFpvSettings,
-} from "../lib/track/fpv-settings";
+} from "@trackdraw/schema/geometry/flight-timing";
 import type { Shape } from "../types";
 import type { ViewerFlyThrough } from "../viewer-options";
 

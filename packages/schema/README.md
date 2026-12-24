@@ -34,6 +34,10 @@ See the repository's [integration guide](https://github.com/dutchdronesquad/trac
 
 Use `parsePresentation` or `presentationSchema.safeParse` from `@trackdraw/schema/presentation` to validate version 1 CMS records independently of the track design. See the [event CMS guide](https://github.com/dutchdronesquad/track-sdk/blob/main/docs/cms.md) for live project and pinned snapshot examples.
 
+## Flight timing
+
+Import `createFlightTiming`, `normalizeFpvSettings` and `advanceFpvProgress` from `@trackdraw/schema/geometry/flight-timing`. Pass the actual 3D flight path length, including any approach, and the approach length in metres to `createFlightTiming`. For a repeating lap, use the lap length alone. Divide the returned `playbackLength` by `speedMps` for the duration in seconds. The SDK preserves fractional speeds. Use `sample(progress)` to map elapsed progress from 0 to 1 to the path fraction and take-off lift.
+
 ## Race Line distances and elevation
 
 ```ts
