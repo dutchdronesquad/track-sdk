@@ -94,3 +94,16 @@ export default function Track() {
     {viewer && <FlightButton viewer={viewer} />}
   </>;
 }`;
+
+export const commands = `play.onclick = () =>
+  viewer.getState().cameraMode === "flight"
+    ? viewer.flight.pause()
+    : viewer.flight.play(); // also resumes
+
+function render(state) {
+  play.disabled = !state.cameraReady || !state.flightAvailable;
+  play.textContent = state.cameraMode === "flight" ? "Pause" : "Play";
+}
+
+render(viewer.getState());
+viewer.on("statechange", render);`;

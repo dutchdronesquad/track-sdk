@@ -217,6 +217,32 @@ export async function checkDataGuides(browser, base) {
     await page.locator("canvas:visible").first().waitFor();
     await page.evaluate(() => window.stopPreview());
     assert.equal(await page.locator("canvas").count(), 0);
+    await page.goto(base + "/playground");
+    await page.locator(".pg-track>button").click();
+    await page.locator(".pg-picker input").setInputFiles({
+      name: "private.tdviewer.zip",
+      buffer: sample,
+      mimeType: "application/zip",
+    });
+    await page.getByText("private.tdviewer.zip", { exact: true }).waitFor();
+    await page.locator(".pg-stage canvas:visible").first().waitFor();
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.archiveSource = text;
+          },
+        },
+      })
+    );
+    await button("Copy").click();
+    const copied = await page.evaluate(() => window.archiveSource);
+    assert.match(copied, /your-track.tdviewer.zip/);
+    assert.doesNotMatch(copied, /private/);
+    await button("Share settings").click();
+    const shared = await page.evaluate(() => window.archiveSource);
+    assert.equal(shared, page.url());
+    assert.doesNotMatch(shared, /private/);
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
   } finally {

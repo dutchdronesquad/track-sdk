@@ -41,29 +41,6 @@
 .playground header .lab-button {
   border-color: var(--td-border-strong);
 }
-.pg-track {
-  position: relative;
-}
-.pg-track label {
-  font-size: 0;
-}
-.pg-track select {
-  appearance: none;
-  width: 100%;
-  padding: 0 37px 0 12px;
-  font-weight: 560;
-  cursor: pointer;
-}
-header .pg-track select {
-  width: auto;
-  field-sizing: content;
-}
-.pg-track svg {
-  position: absolute;
-  right: 13px;
-  top: 14px;
-  pointer-events: none;
-}
 .pg-segments {
   display: flex;
   padding: 3px;
@@ -367,7 +344,7 @@ header .pg-track select {
 .playground .pg-playback button {
   background: var(--td-primary);
   color: var(--td-on-primary);
-  border-color: transparent;
+  border-color: var(--td-primary);
 }
 .pg-playback input {
   flex: 1;
@@ -398,7 +375,7 @@ header .pg-track select {
 }
 .pg-events > div + div {
   display: grid;
-  grid-template-columns: 58px 112px 1fr;
+  grid-template-columns: 58px 106px 1fr;
   gap: 12px;
   padding: 6px 0;
   font: 13px/1.5 var(--td-font-code);
@@ -508,20 +485,13 @@ header .pg-track select {
     padding: 6px 20px 30px;
     border: 0;
   }
-  .pg-track select {
-    font-weight: 600;
-    padding-left: 18px;
-  }
-  .pg-track svg {
-    right: 18px;
-  }
   .pg-settings .pg-track {
     margin-bottom: 12px;
   }
   .pg-choice .pg-segments button {
     min-height: 44px;
     font-size: 15px;
-    padding-inline: 4px;
+    padding-inline: clamp(4px, calc(25vw - 81.5px), 16px);
   }
   .playground header .lab-button .pg-feedback {
     display: block;
@@ -551,10 +521,10 @@ header .pg-track select {
     padding: 0 16px;
     border-block-width: 12px 14px;
     font-size: 13px;
-    height: 112px;
+    height: calc(4lh + 26px);
   }
   .pg-controls pre {
-    height: 133px;
+    height: calc(5lh + 26px);
   }
   .pg-controls h3 {
     font-size: 17px;
@@ -581,4 +551,111 @@ header .pg-track select {
     grid-template-columns: 48px 98px 1fr;
     gap: 6px;
   }
+}
+.pg-stage {
+  position: relative;
+}
+.pg-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.pg-timeline {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+.pg-timeline:before,
+.pg-timeline span {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--td-border-strong);
+}
+.pg-timeline span,
+.pg-timeline span:after {
+  background: var(--td-link);
+}
+.pg-timeline span:after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  top: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.pg-timeline input {
+  position: relative;
+  width: 100%;
+  accent-color: var(--td-link);
+  opacity: 0.01;
+  cursor: pointer;
+}
+.pg-timeline:has(:focus-visible) {
+  outline: 2px solid var(--td-link);
+}
+.pg-events strong {
+  font-weight: 620;
+}
+.pg-events time {
+  color: var(--td-code-text-muted);
+}
+.pg-host {
+  padding-block: 11px;
+}
+@media (min-width: 801px) {
+  .pg-local .lab-screen {
+    height: 560px;
+  }
+  .pg-output:has(.pg-local) pre {
+    height: calc(6lh + 30px);
+  }
+}
+@media (max-width: 800px) {
+  .playground header .pg-reset,
+  .playground header .lab-button {
+    align-self: flex-start;
+    margin-top: 10px;
+  }
+}
+.playground .pg-formats .lab-button {
+  border-bottom: 0;
+}
+.pg-stage:has(.pg-poster) .lab-screen {
+  opacity: 0;
+}
+@media (max-width: 800px) {
+  .playground summary {
+    min-height: 55px;
+    letter-spacing: normal;
+  }
+  .playground .pg-track > button {
+    gap: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .playground summary {
+    line-height: normal;
+  }
+  .pg-layout .pg-settings > .pg-notice {
+    margin-top: 30px;
+  }
+  .pg-inspector .pg-state {
+    padding-bottom: 30px;
+  }
+}
+.playground:has(.pg-picker)
+  .pg-local
+  :is([data-viewer-toolbar], [data-camera-controls]) {
+  visibility: hidden;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { HeaderIcon } from "./header-icon";
-import { Download, ChevronDown } from "lucide-react";
+import { Download } from "lucide-react";
 import { downloadSample, sampleSnapshot } from "./examples";
 import {
   layouts,
@@ -13,13 +13,33 @@ import {
   displayOptions,
 } from "./portal-model";
 import { Screen, CopyButton, useViewer } from "./portal-viewer";
-import { LayoutPicker, useNarrow } from "./portal-settings";
+import { useNarrow } from "./portal-settings";
 import { presets, selectedPreset, type Preset } from "./playground-presets";
 import { Explorer, Events, Playback, playbackHint } from "./portal-explorer";
 import "./playground.css";
 
 import { PlaygroundOptions } from "./playground-options";
 import { PlaygroundCode, PreviewNotice } from "./playground-code";
+import { TrackPicker, useLocalTrack } from "./playground-tracks";
+
+import pglight from "./assets/portal/pg-light.webp";
+import pgdark from "./assets/portal/pg-dark.webp";
+import pgmlight from "./assets/portal/pgm-light.webp";
+import pgmdark from "./assets/portal/pgm-dark.webp";
+import flylight from "./assets/portal/fly-light.webp";
+import flydark from "./assets/portal/fly-dark.webp";
+import flymlight from "./assets/portal/flym-light.webp";
+import flymdark from "./assets/portal/flym-dark.webp";
+const pictures: Record<string, string> = {
+  "pg-light": pglight,
+  "pg-dark": pgdark,
+  "pgm-light": pgmlight,
+  "pgm-dark": pgmdark,
+  "fly-light": flylight,
+  "fly-dark": flydark,
+  "flym-light": flymlight,
+  "flym-dark": flymdark,
+};
 function defaults() {
   const dark =
     getComputedStyle(document.documentElement).colorScheme === "dark";
@@ -49,6 +69,11 @@ export function Playground({
       new URLSearchParams(location.search).get("tab") === "controls"
   );
 
+  const local = useLocalTrack();
+
+  const [preview, setPreview] = useState(
+    () => !location.search || location.search === "?tab=controls"
+  );
   const [layout, choose] = useState(initial.layout);
   const [options, set] = useState(initial.options);
   const [preset, pick] = useState(() =>
@@ -70,13 +95,13 @@ export function Playground({
   const narrow = useNarrow();
   const display = useMemo(
     () =>
-      transparent
+      transparent || local.file || layout.id === "club"
         ? options
         : {
             ...options,
             camera3D:
               options.camera3D ??
-              (layout.id === "harbour"
+              (layout.id === "harbour" || layout.id === "no-line"
                 ? ({
                     position: phone || narrow ? [23, 41, 54] : [23, 32, 48],
                     target: [23, 0, 16.5],
@@ -85,7 +110,7 @@ export function Playground({
                   ? narrowCamera
                   : wideCamera),
           },
-    [options, phone, narrow, transparent, layout.id]
+    [local.file, options, phone, narrow, transparent, layout.id]
   );
   const path =
     playgroundPath(layout.id, options) +
@@ -96,7 +121,10 @@ export function Playground({
   useEffect(() => {
     history.replaceState(history.state, "", path);
   }, [path]);
-  const source = useMemo(() => sampleSnapshot(layout.design), [layout]);
+  const source = useMemo(
+    () => local.file ?? sampleSnapshot(layout.design),
+    [layout, local.file]
+  );
   const settings = useMemo(
     () => ({
       ...display,
@@ -125,21 +153,88 @@ export function Playground({
     }),
     [source, display, controls, transparent]
   );
-  const viewer = useViewer(settings, true, revision);
+  const session = useViewer(settings, true, revision);
+  const { state, handle, error } = session;
+  const [engaged, engage] = useState(false);
+  const poster =
+    !engaged &&
+    preview &&
+    !local.file &&
+    !error &&
+    (!state || state.available3D);
+  const picture =
+    (controls ? "fly" : "pg") +
+    (narrow ? "m" : "") +
+    "-" +
+    (options.theme === "dark" ? "dark" : "light");
+  const flightPreview =
+    poster && controls && state?.cameraReady && state.flightAvailable;
+  useEffect(() => {
+    if (!flightPreview) return;
+    const flight = handle.current?.flight;
+    flight?.play();
+    flight?.seek(0.18);
+    flight?.pause();
+  }, [flightPreview, handle]);
+  // Summarize the initial play/seek/pause sequence using the mounted viewer's state.
+  const time = (state?.progress ?? 0) * (state?.durationSeconds ?? 0);
+  const log =
+    flightPreview && state.cameraMode === "paused"
+      ? [
+          { time, name: "command", value: "viewer.flight.pause()" },
+          {
+            time,
+            name: "flightpause",
+            value: 'cameraMode: "' + state.cameraMode + '"',
+          },
+          {
+            time,
+            name: "statechange",
+            value: "progress: " + state.progress.toFixed(2),
+          },
+          {
+            time: 0,
+            name: "flightstart",
+            value: "durationSeconds: " + state.durationSeconds.toFixed(1),
+          },
+          { time: 0, name: "command", value: "viewer.flight.play()" },
+        ]
+      : session.log;
+  const viewer = {
+    ...session,
+    log,
+    command: (value: string) => {
+      setPreview(false);
+      session.command(value);
+    },
+    clear: () => {
+      setPreview(false);
+      session.clear();
+    },
+  };
 
   function apply(next: Preset, settings = next.options) {
+    setPreview(false);
     pick(next);
     set(settings);
     reset((n) => n + 1);
     warn(false);
   }
   const hint = options.flyThrough ? playbackHint(viewer, options) : "";
-  const change = (patch: typeof options) => set({ ...options, ...patch });
+  const change = (patch: typeof options) => {
+    setPreview(false);
+    set({ ...options, ...patch });
+  };
   const trackPicker = (
-    <div className="pg-track">
-      <LayoutPicker layout={layout} choose={choose} />
-      <ChevronDown size={narrow ? 16 : 15} aria-hidden />
-    </div>
+    <TrackPicker
+      layout={layout}
+      local={local}
+      narrow={narrow}
+      choose={(item) => {
+        setPreview(false);
+        choose(item);
+      }}
+    />
   );
   const visibleOptions = useMemo(() => displayOptions(display), [display]);
   const inspector = { viewer, options, change };
@@ -152,7 +247,13 @@ export function Playground({
           role="group"
           aria-label="Playground mode"
         >
-          <button aria-pressed={!controls} onClick={() => showControls(false)}>
+          <button
+            aria-pressed={!controls}
+            onClick={() => {
+              if (flightPreview) handle.current?.flight.stop();
+              showControls(false);
+            }}
+          >
             Configure
           </button>
           <button aria-pressed={controls} onClick={() => showControls(true)}>
@@ -166,7 +267,10 @@ export function Playground({
               <button
                 key={size}
                 aria-pressed={width === size}
-                onClick={() => resize(size)}
+                onClick={() => {
+                  setPreview(false);
+                  resize(size);
+                }}
               >
                 {["Fit", "Desktop", "Phone"][i]}
               </button>
@@ -179,8 +283,11 @@ export function Playground({
           title="Restore Harbour Loop, Interactive settings and JavaScript at full width"
           onClick={() => {
             const fresh = defaults();
+            local.clear();
             choose(fresh.layout);
             apply(presets[0], fresh.options);
+            engage(false);
+            setPreview(true);
             resize("fit");
             select("JavaScript");
           }}
@@ -188,7 +295,11 @@ export function Playground({
           <HeaderIcon name="reset" size={16} />
           <span>Reset</span>
         </button>
-        <CopyButton share label="Share" text={location.origin + path} />
+        <CopyButton
+          share
+          label={local.file ? "Share settings" : "Share"}
+          text={location.origin + path}
+        />
       </header>
       {invalid && (
         <p role="alert">
@@ -200,15 +311,27 @@ export function Playground({
           <div
             className={
               "pg-stage " +
+              (local.file && !controls ? "pg-local " : "") +
               (narrow ? "fit" : width) +
               (transparent ? " checkerboard" : "")
             }
           >
-            <Screen
-              host={viewer.host}
-              error={viewer.error}
-              state={viewer.state}
-            />
+            <div
+              onPointerMove={() => engage(true)}
+              onPointerDown={() => engage(true)}
+              onFocus={() => engage(true)}
+              onWheel={() => engage(true)}
+            >
+              <Screen
+                host={viewer.host}
+                error={viewer.error}
+                state={viewer.state}
+              />
+              {poster && (
+                <img className="pg-poster" alt="" src={pictures[picture]} />
+              )}
+            </div>
+            {!narrow && local.alert}
           </div>
           {controls ? (
             <Playback {...inspector} />
@@ -222,6 +345,8 @@ export function Playground({
           <div className="pg-bottom">
             <PlaygroundCode
               controls={controls}
+              local={local.file}
+              initial={preview}
               narrow={narrow}
               options={visibleOptions}
               format={format}
@@ -244,6 +369,7 @@ export function Playground({
             <PlaygroundOptions
               options={options}
               preset={preset}
+              initial={preview}
               apply={apply}
               change={change}
               narrow={narrow}
@@ -259,13 +385,21 @@ export function Playground({
             <PreviewNotice options={visibleOptions} change={change} />
           )}
           <div className="pg-tools">
-            <button onClick={() => downloadSample(layout.design)}>
+            <button
+              onClick={() =>
+                downloadSample(
+                  layout.design,
+                  preview ? "harbour.snapshot.json" : undefined
+                )
+              }
+            >
               <Download size={15} /> Sample JSON
             </button>
             <a href="/docs/events#events">SDK preview setup</a>
             <p>
-              Serve track.snapshot.json next to your page. Reset restores
-              Harbour Loop and the starting settings.
+              Serve {preview ? "harbour.snapshot.json" : "track.snapshot.json"}{" "}
+              next to your page. Reset restores Harbour Loop and the starting
+              settings.
             </p>
           </div>
         </aside>

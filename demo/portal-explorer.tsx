@@ -1,4 +1,5 @@
-import { Play, Pause, ChevronDown } from "lucide-react";
+import { HeaderIcon } from "./header-icon";
+import { Pause, ChevronDown } from "lucide-react";
 import {
   viewerScenes,
   type PresentationOptions,
@@ -57,28 +58,27 @@ export function Playback({ viewer, options }: Props) {
           disabled={!!hint}
           onClick={() => (running ? pause(viewer) : play(viewer))}
         >
-          {running ? (
-            <Pause size={15} />
-          ) : (
-            <Play size={15} fill="currentColor" />
-          )}
+          {running ? <Pause size={15} /> : <HeaderIcon name="play" size={14} />}
           {running ? "Pause" : "Play"}
         </button>
-        <input
-          aria-label="Seek"
-          type="range"
-          min="0"
-          max="1"
-          step=".001"
-          value={progress}
-          disabled={!!hint}
-          onChange={(event) => {
-            const p = event.target.valueAsNumber;
-            invoke(viewer, "flight.seek(" + p + ")", () =>
-              viewer.handle.current?.flight.seek(p)
-            );
-          }}
-        />
+        <div className="pg-timeline">
+          <span style={{ width: progress * 100 + "%" }} />
+          <input
+            aria-label="Lap position"
+            type="range"
+            min="0"
+            max="1"
+            step=".001"
+            value={progress}
+            disabled={!!hint}
+            onChange={(event) => {
+              const p = event.target.valueAsNumber;
+              invoke(viewer, "flight.seek(" + p + ")", () =>
+                viewer.handle.current?.flight.seek(p)
+              );
+            }}
+          />
+        </div>
         <code>
           {clock(progress * duration)} / {clock(duration)}
         </code>

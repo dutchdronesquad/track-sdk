@@ -319,19 +319,17 @@ try {
     }
   }
   await click("Configure");
-  await page
-    .getByRole("combobox", { name: "Track", exact: true })
-    .selectOption("technical");
+  await page.locator(".pg-track>button").click();
+  await click("Sample tracks");
+  await click("Technical final");
   await action("Daylight").click();
   await page.getByLabel("Obstacle numbers").check();
   await click("Controls");
   await page.reload();
   await page.getByRole("heading", { name: "State now" }).waitFor();
   assert.equal(
-    await page
-      .getByRole("combobox", { name: "Track", exact: true })
-      .inputValue(),
-    "technical"
+    await page.locator(".pg-track>button").innerText(),
+    "Technical final"
   );
   await page.getByText("Scene and layers").click();
   assert.equal(
@@ -344,10 +342,8 @@ try {
   assert.ok(await page.getByLabel("Obstacle numbers").isChecked());
   await click("Reset");
   assert.equal(
-    await page
-      .getByRole("combobox", { name: "Track", exact: true })
-      .inputValue(),
-    "harbour"
+    await page.locator(".pg-track>button").innerText(),
+    "Harbour Loop"
   );
   await click("Controls");
   await page.getByText("Scene and layers").click();
@@ -379,7 +375,11 @@ try {
     .filter({ hasText: /cameraMode\s*"flight"/ })
     .waitFor();
   assert.ok(!decodeURIComponent(page.url()).includes("progress"));
-  await page.getByText(/flightpause/).waitFor();
+  await page
+    .locator(".pg-events")
+    .getByText("flightpause", { exact: true })
+    .first()
+    .waitFor();
   await action("Stop").click();
   const custom = await code();
   assert.match(custom, /flight.pause/);

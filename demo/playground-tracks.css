@@ -1,0 +1,154 @@
+.playground > header {
+  position: relative;
+}
+.pg-track {
+  min-width: 0;
+}
+.playground .pg-track > button {
+  padding: 0 12px;
+  gap: 9px;
+  font-weight: 560;
+  width: 100%;
+  max-width: 28vw;
+}
+.pg-track > button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pg-track svg {
+  flex: none;
+}
+.pg-picker {
+  position: absolute;
+  z-index: 5;
+  left: 254px;
+  top: 62px;
+  width: 400px;
+  padding: 16px;
+  border: 1px solid var(--td-border-strong);
+  border-radius: 14px;
+  background: var(--td-surface);
+  box-shadow: 0 20px 54px rgba(5, 10, 18, 0.32);
+}
+.pg-drop {
+  text-align: center;
+  border: 1.5px dashed var(--td-border-strong);
+  border-radius: 10px;
+  padding: 16px;
+}
+.pg-drop h3 {
+  margin: 0;
+}
+.playground .pg-drop p {
+  margin: 2px 0 12px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--td-text-muted);
+}
+.playground .pg-drop button {
+  border-color: var(--td-border-strong);
+}
+.pg-private {
+  display: flex;
+  gap: 10px;
+  padding: 12px 4px;
+  color: var(--td-text-muted);
+  font-size: 14.5px;
+}
+.pg-private svg {
+  color: var(--td-success);
+}
+.pg-samples {
+  border-top: var(--line);
+  padding-top: 8px;
+}
+.playground .pg-samples button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 8px 0 4px;
+  border: none;
+  background: transparent;
+  font-weight: 560;
+}
+.playground .pg-samples button:first-child {
+  padding: 6px 4px;
+  min-height: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--td-text-muted);
+}
+.pg-samples span {
+  font-size: 14px;
+  font-weight: 440;
+  color: var(--td-text-muted);
+}
+.pg-problem {
+  position: absolute;
+  z-index: 2;
+  right: 20px;
+  top: 20px;
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  width: min(372px, 100% - 40px);
+  border-radius: 12px;
+  border: 1px solid var(--td-error);
+  background: var(--td-error-background);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.pg-problem > svg {
+  color: var(--td-error);
+  flex: none;
+}
+.pg-problem strong {
+  font-weight: 640;
+}
+.playground .pg-problem button {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  flex: none;
+  margin: -10px -12px 0 0;
+  padding: 0;
+}
+@media (max-width: 800px) {
+  .playground .pg-track > button {
+    max-width: none;
+    justify-content: space-between;
+    font-weight: 600;
+    padding: 0 18px;
+    border-color: var(--td-border-strong);
+  }
+  .pg-track {
+    position: relative;
+  }
+  .pg-picker {
+    top: 50px;
+    left: 0;
+    width: 100%;
+  }
+  .pg-problem {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+}
+.pg-private svg,
+.pg-problem > svg {
+  margin-top: 2px;
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .pg-problem {
+    position: relative;
+    inset: auto;
+    margin: 12px auto;
+  }
+}
