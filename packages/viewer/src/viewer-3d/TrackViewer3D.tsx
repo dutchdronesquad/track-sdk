@@ -1,7 +1,7 @@
 "use client";
 
 import { CameraPlayback, useCameraPlayback } from "./CameraPlayback";
-import { alkmaarViewSize } from "../lib/track/alkmaar";
+import { alkmaarViewSize } from "@trackdraw/schema/geometry/alkmaar";
 import { OrbitControls } from "@react-three/drei";
 import { RaceLineCurtainVisible } from "../components/canvas/preview3d/items/RaceLineElevation";
 import { CeilingOutline } from "../components/canvas/preview3d/CeilingOutline";

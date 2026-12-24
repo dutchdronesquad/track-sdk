@@ -280,6 +280,8 @@ test("schema alone installs, imports all entries and typechecks without renderer
       import { getPolyline2DPoints, smoothPolyline3D } from "@trackdraw/schema/geometry/race-line-smoothing";
       import { getAdaptiveCurveSegments } from "@trackdraw/schema/geometry/race-line-segments";
       import { getPolylineArrowMarkers } from "@trackdraw/schema/geometry/race-line-arrows";
+      import { bankPoint, innerEdge, alkmaarDimensions } from "@trackdraw/schema/geometry/alkmaar";
+      if (bankPoint(0, innerEdge).z !== 0 || alkmaarDimensions.width !== 46) throw Error("Unexpected Alkmaar geometry");
       const line = [{x:0,y:0},{x:3,y:4,z:12}] as const;
       if (getRaceLineMetrics(line).totalLength2D !== 5 || polylineLength3D(line) !== 13) throw Error("Unexpected Race Line length");
       if (getAdaptiveCurveSegments(line) !== 78) throw Error("Unexpected 3D segment count");

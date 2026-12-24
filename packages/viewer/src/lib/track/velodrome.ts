@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import {
   bankPoint,
+  lapLength,
+  innerEdge,
+  outerEdge,
   alkmaarNets,
   pillarOffset,
   straightAngle,
   concourseHeight,
   trackWidth,
-} from "./alkmaar";
+} from "@trackdraw/schema/geometry/alkmaar";
 import {
   roofHeight,
   roofPanels,
@@ -103,7 +106,7 @@ function concourseGeometry(count: number) {
   const [stand, shoulder, tip] = perimeter.slice(1, 4);
   const quarter = count / 4;
   for (let i = 0; i < count; i++) {
-    const edge = bankPoint((250 * i) / count, 7.23);
+    const edge = bankPoint((lapLength * i) / count, outerEdge);
     const step = i % (quarter * 2);
     const t = Math.min(step, quarter * 2 - step) / quarter;
     const signX = i < 2 * quarter ? 1 : -1;
@@ -297,9 +300,9 @@ export function createVelodrome(
   const netParts = structure("Net edging");
   const braces = structure("Pillar braces", true);
   for (let i = 0; i <= count; i++) {
-    const s = (250 * i) / count;
-    const edge = bankPoint(s, 7.23);
-    const inner = bankPoint(s, -0.77);
+    const s = (lapLength * i) / count;
+    const edge = bankPoint(s, outerEdge);
+    const inner = bankPoint(s, innerEdge);
     for (const [p, h, v] of [
       [inner, -0.009, 1],
       [edge, edge.z, 0],
@@ -330,7 +333,7 @@ export function createVelodrome(
       j + 4,
       j + 5
     );
-    const next = bankPoint((250 * (i + 1)) / count, 7.23);
+    const next = bankPoint((lapLength * (i + 1)) / count, outerEdge);
     const dx = next.x - edge.x,
       dz = next.y - edge.y;
     const yaw = -Math.atan2(dz, dx);
@@ -432,7 +435,7 @@ export function createVelodrome(
     }
   }
   // Keep the timing stripes parallel to the planks on the straights.
-  const middle = bankPoint(0, trackWidth / 2 - 0.77);
+  const middle = bankPoint(0, innerEdge + trackWidth / 2);
   for (const side of [-1, 1]) {
     for (const [color, x, width, offset] of [
       [0xfaf7eb, 16, 0.66, 0.006],
@@ -541,7 +544,7 @@ export function createVelodrome(
         [0xe5e4d7, 0x53558a, 0xe6e1d6, 0xb5473c, 0xebe6d7][i % 5],
         x,
         concourseHeight + 0.42,
-        -side * (bankPoint(0, 7.23).y + 0.07),
+        -side * (bankPoint(0, outerEdge).y + 0.07),
         4.46,
         0.51,
         0.035
@@ -582,7 +585,11 @@ export function createVelodrome(
     new THREE.PlaneGeometry(10, 0.76),
     new THREE.MeshBasicMaterial({ map: label })
   );
-  panel.position.set(0, concourseHeight + 0.42, bankPoint(0, 7.23).y + 0.1);
+  panel.position.set(
+    0,
+    concourseHeight + 0.42,
+    bankPoint(0, outerEdge).y + 0.1
+  );
   const opposite = panel.clone();
   opposite.position.z *= -1;
   opposite.rotation.y = Math.PI;
