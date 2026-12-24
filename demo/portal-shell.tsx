@@ -1,7 +1,15 @@
 import logo from "./assets/portal/logo-light.svg";
 import { useEffect, useState, type ReactNode } from "react";
 import { HeaderIcon } from "./header-icon";
-import { Moon, Sun } from "lucide-react";
+import {
+  Moon,
+  Sun,
+  BookOpen,
+  PanelsTopLeft,
+  SlidersHorizontal,
+  Blocks,
+  ExternalLink,
+} from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -16,6 +24,7 @@ import "./docs.css";
 import { SearchButton, SearchProvider } from "./docs-search";
 
 export const github = "https://github.com/dutchdronesquad/track-sdk";
+const menuIcons = [SlidersHorizontal, Blocks, PanelsTopLeft, BookOpen];
 const links = [
   ["/playground", "Playground", "Configure a viewer and copy the code"],
   ["/integrations", "Integrations", "From your backend to your visitors"],
@@ -97,21 +106,33 @@ function Header({ page }: { page: string }) {
   }, []);
   const nav = (mobile = false) => (
     <nav aria-label="Developer navigation">
-      {links.map(([href, title, hint]) => (
-        <a
-          key={href}
-          href={href}
-          aria-current={
-            (page === "/explorer" ? "/playground" : page) === href
-              ? "page"
-              : undefined
-          }
-          onClick={() => setOpen(false)}
-        >
-          {title}
-          {mobile && <small>{hint}</small>}
-        </a>
-      ))}
+      {links.map(([href, title, hint], i) => {
+        const Icon = menuIcons[i];
+        return (
+          <a
+            key={href}
+            href={href}
+            aria-current={
+              (page === "/explorer" ? "/playground" : page) === href
+                ? "page"
+                : undefined
+            }
+            onClick={() => setOpen(false)}
+          >
+            {mobile ? (
+              <>
+                <Icon aria-hidden />
+                <span>
+                  {title}
+                  <small>{hint}</small>
+                </span>
+              </>
+            ) : (
+              title
+            )}
+          </a>
+        );
+      })}
     </nav>
   );
   return (
@@ -143,7 +164,9 @@ function Header({ page }: { page: string }) {
             {nav(true)}
             <div className="lab-between">
               <Theme />
-              <a href={github}>GitHub</a>
+              <a href={github}>
+                GitHub <ExternalLink size={15} aria-hidden />
+              </a>
             </div>
           </SheetContent>
         </Sheet>
