@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { HeaderIcon } from "./header-icon";
 import { playgroundTracks as layouts } from "./portal-model";
@@ -21,11 +21,19 @@ export function useLocalTrack() {
   const [loaded, setFile] = useState<{ file: File; breakwater: boolean }>();
   const [problem, report] = useState<Problem>();
   const request = useRef(0);
-  function clear() {
+  const clear = useCallback(() => {
     request.current++;
     setFile(undefined);
     report(undefined);
-  }
+  }, []);
+  useEffect(() => {
+    // A history restore must not reopen a private file from a cached page.
+    window.addEventListener("pagehide", clear);
+    return () => {
+      window.removeEventListener("pagehide", clear);
+      clear();
+    };
+  }, [clear]);
   async function load(next: File) {
     const id = ++request.current;
     const { result, text } = await checkFile(next);
@@ -35,11 +43,17 @@ export function useLocalTrack() {
         result.field === "design.shapes" &&
         text &&
         JSON.parse(text).design?.shapes === undefined;
+      const archive = next.name.toLowerCase().endsWith(".zip");
       report({
         name: next.name,
         detail: missing
           ? "design.shapes is missing. In TrackDraw Studio, choose Export, then Viewer snapshot."
-          : result.field + ": " + result.message,
+          : result.field +
+            ": " +
+            result.message +
+            (archive
+              ? " Export a new offline archive from TrackDraw Studio."
+              : " In TrackDraw Studio, choose Export, then Viewer snapshot."),
       });
       return false;
     }
@@ -142,7 +156,12 @@ export function TrackPicker({
             }}
           >
             <h3>Drop a snapshot or archive here</h3>
-            <p>JSON or .tdviewer.zip</p>
+            <p title="In TrackDraw Studio, choose Export, then Viewer snapshot or offline archive.">
+              JSON or .tdviewer.zip
+            </p>
+            <span id="pg-export-help" hidden>
+              Export a Viewer snapshot or offline archive from TrackDraw Studio.
+            </span>
             <input
               hidden
               ref={input}
@@ -153,7 +172,10 @@ export function TrackPicker({
                 e.target.value = "";
               }}
             />
-            <button onClick={() => input.current?.click()}>
+            <button
+              aria-describedby="pg-export-help"
+              onClick={() => input.current?.click()}
+            >
               Choose a file
             </button>
           </div>

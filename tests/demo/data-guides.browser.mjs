@@ -218,6 +218,20 @@ export async function checkDataGuides(browser, base) {
     await page.evaluate(() => window.stopPreview());
     assert.equal(await page.locator("canvas").count(), 0);
     await page.goto(base + "/playground");
+    await page.evaluate(() => {
+      window.localUrls = new Set();
+      const create = URL.createObjectURL,
+        revoke = URL.revokeObjectURL;
+      URL.createObjectURL = (blob) => {
+        const url = create(blob);
+        window.localUrls.add(url);
+        return url;
+      };
+      URL.revokeObjectURL = (url) => {
+        window.localUrls.delete(url);
+        revoke(url);
+      };
+    });
     await page.locator(".pg-track>button").click();
     await page.locator(".pg-picker input").setInputFiles({
       name: "private.tdviewer.zip",
@@ -242,7 +256,11 @@ export async function checkDataGuides(browser, base) {
     await button("Share settings").click();
     const shared = await page.evaluate(() => window.archiveSource);
     assert.equal(shared, page.url());
-    assert.doesNotMatch(shared, /private/);
+    assert.doesNotMatch(shared, /private|blob:/);
+    await page.waitForFunction(() => window.localUrls.size > 0);
+    await button("Reset").click();
+    await page.waitForFunction(() => window.localUrls.size === 0);
+    await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
   } finally {

@@ -60,6 +60,24 @@ export async function checkPresets(page, base) {
     .waitFor();
   assert.equal(await track.innerText(), "private.json");
   await press("Dismiss");
+  await page.keyboard.press("Escape");
+  await press("Controls");
+  await canvas.waitFor();
+  assert.equal(await track.innerText(), "private.json");
+  assert.doesNotMatch(await page.locator(".pg-events").innerText(), /private/i);
+  await press("Configure");
+  await track.click();
+  await page.locator(".pg-picker input").setInputFiles({
+    name: "broken.zip",
+    buffer: Buffer.from("invalid"),
+    mimeType: "application/zip",
+  });
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "previous track is still loaded" })
+    .waitFor();
+  assert.equal(await track.innerText(), "private.json");
+  await page.keyboard.press("Escape");
   for (const format of ["HTML", "JSON", "React", "JavaScript"]) {
     await press(format);
     assert.doesNotMatch(
@@ -69,6 +87,18 @@ export async function checkPresets(page, base) {
     );
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByText(/Host the file on your own site/).waitFor();
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pagehide", { persisted: true })
+    )
+  );
+  await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
+  await track.click();
+  await page
+    .locator(".pg-picker input")
+    .setInputFiles("demo/race-event/breakwater.snapshot.json");
+  await page.getByText("breakwater.snapshot.json", { exact: true }).waitFor();
   await page.reload();
   await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
   await track.click();

@@ -157,7 +157,7 @@ export function PlaygroundCode({
   return (
     <div className="pg-code">
       {!controls &&
-        !narrow &&
+        (!narrow || local) &&
         (local ? (
           <div className="pg-notice pg-host">
             Host the file on your own site, then replace the path. The file name
