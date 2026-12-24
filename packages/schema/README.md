@@ -98,6 +98,23 @@ Each marker gives `x` and `y` in metres and `angle` in radians from the positive
 
 Use `arrowDistances(length, spacing, closed)` to iterate distances along your own curve. Open lines start one interval from the beginning and closed laps start half an interval in. The endpoint is excluded. The helpers distribute at most 1,000 arrows along a line.
 
+## Sportpaleis Alkmaar
+
+```ts
+import {
+  alkmaarDimensions,
+  bankPoint,
+  outerEdge,
+} from "@trackdraw/schema/geometry/alkmaar";
+
+const bend = bankPoint(62.5, outerEdge);
+const field = { ...design.field, ...alkmaarDimensions };
+```
+
+The first argument measures metres clockwise along the 250 m lap from the middle of a straight. Negative distances and extra laps wrap around. The second measures metres outwards along the slope. Use `innerEdge` and `outerEdge` for the edges and 0.2 for the measuring line. The returned x and y are relative to the court centre and z is height above the floor.
+
+The module also exports the preview bounds (`alkmaarViewSize`) and safety net layout (`alkmaarNets`). The banking profile, bend radius and building envelope are visual estimates.
+
 ## Geometry fixtures for Node.js tests
 
 Import `geometryFixtures` and `poseSettings` from `@trackdraw/schema/testing/geometry` in a test runner. The package root and the viewer do not import these fixtures. Browser resolution of this subpath is disabled.

@@ -28,17 +28,24 @@ export const alkmaarNets = {
   ],
 };
 export const straightAngle = (16 * Math.PI) / 180;
+export const lapLength = 250;
 export const trackWidth = 8;
+export const innerEdge = -0.77;
+export const outerEdge = innerEdge + trackWidth;
 export const concourseHeight = trackWidth * Math.sin(straightAngle);
 const radius = 25;
-const straight = 125 - Math.PI * radius;
+const halfLap = lapLength / 2;
+const straight = halfLap - Math.PI * radius;
 
-// Distance along the 250 m measuring line, clockwise from the middle of a straight.
-// The bank is flat across each section, easing into the bends before the tangent.
+/**
+ * Sample the model in metres relative to the court centre, with z pointing up.
+ * Distance wraps clockwise from the middle of a straight. Across is measured
+ * along the slope, increasing outwards. The measuring line is at 0.2 m.
+ */
 export function bankPoint(distance: number, across: number) {
-  const s = ((distance % 250) + 250) % 250;
-  const side = s < 125 ? 1 : -1;
-  const t = (s % 125) - 62.5;
+  const s = ((distance % lapLength) + lapLength) % lapLength;
+  const side = s < halfLap ? 1 : -1;
+  const t = (s % halfLap) - halfLap / 2;
   const angle = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, t / radius));
   const transition = Math.max(0, Math.min(1, (Math.abs(t) - 17) / 34));
   const slope =
@@ -53,6 +60,6 @@ export function bankPoint(distance: number, across: number) {
         Math.cos(angle) * r -
         Math.max(0, Math.abs(t) - (Math.PI * radius) / 2)),
     y: side * Math.sin(angle) * r,
-    z: (across + 0.77) * Math.sin(slope),
+    z: (across - innerEdge) * Math.sin(slope),
   };
 }

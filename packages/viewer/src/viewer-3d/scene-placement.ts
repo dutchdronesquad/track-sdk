@@ -1,7 +1,7 @@
 import { getPolyline2DDerived } from "../lib/track/polyline-derived";
 import { getShapeLocalBounds } from "../components/canvas/renderers/shape-bounds";
 import type { TrackDesign } from "../types";
-import { alkmaarDimensions } from "../lib/track/alkmaar";
+import { alkmaarDimensions } from "@trackdraw/schema/geometry/alkmaar";
 import type { ViewerScene } from "../viewer-options";
 
 // Use a fixed scale so minimum pixel sizes in the 2D renderer don't become metres.

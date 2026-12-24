@@ -64,6 +64,10 @@
       "types": "./dist/appearance/registry.d.ts",
       "import": "./dist/appearance/registry.js"
     },
+    "./geometry/alkmaar": {
+      "types": "./dist/geometry/alkmaar.d.ts",
+      "import": "./dist/geometry/alkmaar.js"
+    },
     "./geometry/frame-gate": {
       "types": "./dist/geometry/frame-gate.d.ts",
       "import": "./dist/geometry/frame-gate.js"

@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import { alkmaarDimensions, pillarOffset } from "./alkmaar";
+import {
+  alkmaarDimensions,
+  pillarOffset,
+} from "@trackdraw/schema/geometry/alkmaar";
 import type { structure } from "./hall-structure";
 
 // Approximate plan in metres, with the ridge along X. Each turn ends at a

@@ -1,3 +1,4 @@
+import * as alkmaar from "@trackdraw/schema/geometry/alkmaar";
 import { getAdaptiveCurveSegments } from "@trackdraw/schema/geometry/race-line-segments";
 import { getPolylineCurve3Derived } from "../../packages/viewer/src/lib/track/polyline-derived-3d";
 import { getRaceLineMetrics } from "@trackdraw/schema/geometry/race-line-metrics";
@@ -90,6 +91,22 @@ if (studio) {
     load("geometry"),
     load("polyline-derived-3d"),
   ]);
+  const venue = await load("alkmaar");
+  it("matches Studio’s Alkmaar layout and banking over the full lap", () => {
+    expect(alkmaar.alkmaarDimensions).toEqual(venue.alkmaarDimensions);
+    expect(alkmaar.alkmaarViewSize).toEqual(venue.alkmaarViewSize);
+    expect(alkmaar.alkmaarNets).toEqual(venue.alkmaarNets);
+    expect(alkmaar.pillarOffset).toBe(venue.pillarOffset);
+    expect(alkmaar.concourseHeight).toBe(venue.concourseHeight);
+    for (let distance = 0; distance < 250; distance += 0.5) {
+      for (const across of [-0.77, 0.2, 7.23]) {
+        expect(
+          alkmaar.bankPoint(distance, across),
+          `distance ${distance}, across ${across}`
+        ).toEqual(venue.bankPoint(distance, across));
+      }
+    }
+  });
   it.each(geometryFixtures)("Studio follows $line.id", (fixture) => {
     const { line, placement } = fixture;
     for (const arrowSpacing of [2.5, 15]) {
