@@ -1,4 +1,8 @@
 import { getRaceLineMetrics } from "@trackdraw/schema/geometry/race-line-metrics";
+import {
+  getPolyline2DPoints,
+  smoothPolyline3D,
+} from "@trackdraw/schema/geometry/race-line-smoothing";
 import path from "node:path";
 import { expect, it } from "vitest";
 import {
@@ -77,14 +81,23 @@ if (studio) {
     import(
       /* @vite-ignore */ path.resolve(studio, "src/lib/track", name + ".ts")
     );
-  const [lines, camera, locations] = await Promise.all([
+  const [lines, camera, locations, geometry] = await Promise.all([
     load("polyline-derived"),
     load("fpvCamera"),
     load("locations"),
+    load("geometry"),
   ]);
   it.each(geometryFixtures)("Studio follows $line.id", (fixture) => {
     const { line, placement } = fixture;
-    checkLine(fixture, lines.getPolyline2DDerived(line));
+    const derived = lines.getPolyline2DDerived(line);
+    checkLine(fixture, derived);
+    const options = { closed: line.closed, samplesPerSegment: 18 };
+    expect(getPolyline2DPoints(line.points, options)).toEqual(
+      derived.smoothPoints
+    );
+    expect(smoothPolyline3D(line.points, options)).toEqual(
+      geometry.smoothPolyline3D(line.points, options)
+    );
     checkFlight(
       fixture,
       camera.createFpvFlightPath(line, { lapOnly: line.closed }),
