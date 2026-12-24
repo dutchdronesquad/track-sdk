@@ -267,7 +267,12 @@ try {
   await page.keyboard.press("Enter");
   await page.getByRole("dialog").waitFor();
   const menu = page.locator(".portal-menu");
-  assert.ok((await menu.boundingBox()).width < 390);
+  const phone = page.viewportSize();
+  assert.equal((await menu.boundingBox()).width, phone.width);
+  assert.equal((await menu.boundingBox()).height, phone.height);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  assert.equal((await menu.boundingBox()).width, 352);
+  await page.setViewportSize(phone);
   assert.equal(await menu.locator("nav a").count(), 4);
   assert.equal(
     await menu.evaluate((el) => el.scrollWidth <= el.clientWidth),

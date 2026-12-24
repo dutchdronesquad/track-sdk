@@ -164,6 +164,13 @@
   border-left: 1px solid var(--td-border);
   box-shadow: -8px 0 42px #0f172a24;
 }
+@media (width < 640px) {
+  .demo-sheet.portal-menu {
+    width: 100%;
+    border-left: 0;
+    box-shadow: none;
+  }
+}
 .portal-menu > .portal-brand {
   width: min(182px, 100% - 48px);
   height: 64px;
