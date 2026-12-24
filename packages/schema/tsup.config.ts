@@ -12,6 +12,7 @@ export default defineConfig({
     "geometry/race-line-metrics": "src/geometry/race-line-metrics.ts",
     "geometry/race-line-segments": "src/geometry/race-line-segments.ts",
     "geometry/race-line-smoothing": "src/geometry/race-line-smoothing.ts",
+    "geometry/venue-placement": "src/geometry/venue-placement.ts",
     "geometry/tunnel": "src/geometry/tunnel.ts",
     "shape-types": "src/shape-types.ts",
     "snapshot/types": "src/snapshot/types.ts",

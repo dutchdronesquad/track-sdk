@@ -1,3 +1,5 @@
+import { getAlkmaarPlacement } from "@trackdraw/schema/geometry/venue-placement";
+import { geometryFixtures } from "@trackdraw/schema/testing/geometry";
 import { it, expect } from "vitest";
 import { getScenePlacement } from "../../packages/viewer/src/viewer-3d/scene-placement";
 import { snapshotFixture } from "../helpers/snapshot";
@@ -54,4 +56,32 @@ it("preserves native venue coordinates and handles an empty course", () => {
   delete design.field.venue;
   design.shapes = [];
   expect(getScenePlacement(design, "alkmaar").offset).toEqual([0, 0, 0]);
+});
+
+it.each(geometryFixtures)(
+  "places $line.id without a renderer",
+  ({ line, placement }) => {
+    const { field } = snapshotFixture().design;
+    const result = getAlkmaarPlacement({ field, shapes: [line] }, () => null);
+    expect(result.field).toMatchObject(placement.field);
+    expect(result.tooLarge).toBe(placement.tooLarge);
+    result.offset.forEach((v, i) =>
+      expect(v).toBeCloseTo(placement.offset[i], 7)
+    );
+  }
+);
+
+it("fits an exact-width rotated footprint and reports overflow without scaling", () => {
+  const { design } = snapshotFixture();
+  const gate = design.shapes[0];
+  gate.rotation = 90;
+  const place = (depth: number) =>
+    getAlkmaarPlacement(design, (_, ppm) => ({
+      x: -ppm,
+      y: (-depth * ppm) / 2,
+      width: 2 * ppm,
+      height: depth * ppm,
+    }));
+  expect(place(46)).toMatchObject({ tooLarge: false, offset: [13, 0, 11] });
+  expect(place(47)).toMatchObject({ tooLarge: true, offset: [13, 0, 11] });
 });

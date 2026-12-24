@@ -88,6 +88,10 @@
       "types": "./dist/geometry/race-line-smoothing.d.ts",
       "import": "./dist/geometry/race-line-smoothing.js"
     },
+    "./geometry/venue-placement": {
+      "types": "./dist/geometry/venue-placement.d.ts",
+      "import": "./dist/geometry/venue-placement.js"
+    },
     "./geometry/tunnel": {
       "types": "./dist/geometry/tunnel.d.ts",
       "import": "./dist/geometry/tunnel.js"
