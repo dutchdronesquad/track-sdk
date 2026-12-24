@@ -416,7 +416,7 @@
   font: 400 12.5px var(--td-font-code);
 }
 .pg-state {
-  padding: 16px 0;
+  padding: 16px 0 30px;
 }
 .pg-state h3 {
   margin-bottom: 6px;
@@ -555,14 +555,6 @@
 .pg-stage {
   position: relative;
 }
-.pg-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
 .pg-timeline {
   position: relative;
   display: flex;
@@ -634,8 +626,8 @@
 .playground .pg-formats .lab-button {
   border-bottom: 0;
 }
-.pg-stage:has(.pg-poster) .lab-screen {
-  opacity: 0;
+.pg-stage:has(.viewer-poster) {
+  overflow: hidden;
 }
 @media (max-width: 800px) {
   .playground .pg-settings summary {
@@ -651,9 +643,6 @@
 @media (max-width: 800px) {
   .pg-layout .pg-settings > .pg-notice {
     margin-top: 30px;
-  }
-  .pg-inspector .pg-state {
-    padding-bottom: 30px;
   }
 }
 .playground:has(.pg-picker)

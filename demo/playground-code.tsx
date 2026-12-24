@@ -19,7 +19,7 @@ export function PreviewNotice({
   return (
     <div className="pg-notice">
       <span>
-        Only what differs from the default is shown.{" "}
+        {"Only what differs from the default is shown. "}
         {preview.length > 0 && (
           <em>
             {`${preview.join(" and ")} ${preview.length === 1 ? "needs" : "need"} the preview build.`}

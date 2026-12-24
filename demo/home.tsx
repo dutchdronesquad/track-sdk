@@ -309,6 +309,7 @@ export function Home() {
         <div>
           {routes.map(([href, title, description]) => (
             <a href={href} key={title}>
+              <span className="way-art" aria-hidden="true" />
               <div>
                 <strong>{title}</strong>
                 {description}

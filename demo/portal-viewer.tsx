@@ -173,7 +173,8 @@ export function Screen({
   error,
   state,
   poster,
-}: { poster?: string } & Pick<
+  onPosterDismiss,
+}: { poster?: string; onPosterDismiss?: () => void } & Pick<
   ReturnType<typeof useViewer>,
   "host" | "error" | "state"
 >) {
@@ -187,11 +188,13 @@ export function Screen({
         state.view === "3d" &&
         state.cameraMode !== "flight"));
   function interact() {
-    activate(true);
+    if (onPosterDismiss) onPosterDismiss();
+    else activate(true);
   }
   return (
     <div
       className="lab-screen"
+      onPointerMove={showPoster && onPosterDismiss ? interact : undefined}
       onPointerDown={showPoster ? interact : undefined}
       onWheel={showPoster ? interact : undefined}
       onFocus={showPoster ? interact : undefined}

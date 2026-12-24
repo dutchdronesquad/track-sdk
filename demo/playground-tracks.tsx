@@ -57,13 +57,12 @@ export function useLocalTrack() {
       <HeaderIcon name="warning" size={20} />
       <div>
         <strong>
-          {problem.name}{" "}
           {problem.name.toLowerCase().endsWith(".zip")
-            ? "could not be opened as an archive."
-            : "is not a viewer snapshot."}
+            ? `${problem.name} could not be opened as an archive.`
+            : `${problem.name} is not a viewer snapshot.`}
         </strong>
         <br />
-        First problem: {problem.detail} Your previous track is still loaded.
+        {`First problem: ${problem.detail} Your previous track is still loaded.`}
       </div>
       <button aria-label="Dismiss" onClick={() => report(undefined)}>
         <X size={18} />
