@@ -72,7 +72,7 @@ const defaults: PresentationOptions = {
   showRaceLineCurtain: true,
   showObstacleNumbers: false,
   showScenePicker: false,
-  show3DAxes: true,
+  // Keep explicit axis settings in snippets for older viewer versions.
   autoRotate: false,
 };
 function differences<T extends object>(value: T, base: T): T {

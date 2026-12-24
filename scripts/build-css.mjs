@@ -41,6 +41,12 @@ css.walkRules((rule) => {
     return `:where(.trackdraw-viewer) ${selector}`;
   });
 });
+// Scoped controls must compete with unlayered host element rules. Preserve
+// base-before-utility order and keep theme variables in their own layer.
+css.walkAtRules("layer", (layer) => {
+  if (layer.nodes && ["base", "utilities"].includes(layer.params))
+    layer.replaceWith(...layer.nodes);
+});
 const animations = new Map();
 css.walkAtRules("keyframes", (rule) => {
   animations.set(rule.params, `tdv-${rule.params}`);

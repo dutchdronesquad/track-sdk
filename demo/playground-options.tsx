@@ -89,7 +89,7 @@ export function PlaygroundOptions({
       />
       <Toggle
         label="Axes"
-        checked={o.show3DAxes ?? !transparent}
+        checked={o.show3DAxes ?? false}
         update={(show3DAxes) => change({ show3DAxes })}
       />
     </>

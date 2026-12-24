@@ -16,6 +16,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import {
   Suspense,
   useEffect,
+  useLayoutEffect,
   forwardRef,
   useCallback,
   useImperativeHandle,
@@ -115,6 +116,15 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
       () => resolveAsset ?? createAssetResolver(assetsBaseUrl),
       [assetsBaseUrl, resolveAsset]
     );
+    const manualRef = useRef(false);
+    const geometryChangedRef = useRef(false);
+    const markGeometryChanged = useCallback(() => {
+      geometryChangedRef.current = true;
+    }, []);
+    const markManual = useCallback(() => {
+      manualRef.current = true;
+    }, []);
+    const courseRef = useRef<THREE.Group>(null);
     const sceneRef = useRef<THREE.Group>(null);
 
     const scene = presentation ? "grid" : environment;
@@ -138,6 +148,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
     const cz = field.height / 2;
     const longest = Math.max(field.width, field.height);
 
+    const maxDistance = Math.max(120, longest * 20);
     const [axisQuaternion, setAxisQuaternion] = useState<QuaternionState>([
       0, 0, 0, 1,
     ]);
@@ -157,7 +168,10 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
     const shapeNodes = useMemo(
       () =>
         shapes.map((shape) => (
-          <Suspense key={shape.id} fallback={null}>
+          <Suspense
+            key={shape.id}
+            fallback={<AwaitShape onReady={markGeometryChanged} />}
+          >
             <MemoShape3D
               assetResolver={assetResolver}
               gateBackColor={gateBackColors?.[shape.id]}
@@ -168,7 +182,14 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
             />
           </Suspense>
         )),
-      [assetResolver, gateBackColors, handleShapeSelect, shapes, t]
+      [
+        assetResolver,
+        gateBackColors,
+        handleShapeSelect,
+        markGeometryChanged,
+        shapes,
+        t,
+      ]
     );
 
     return (
@@ -178,10 +199,14 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
           background: presentation ? "transparent" : t.bg,
           overscrollBehaviorX: "none",
           overscrollBehaviorY: "none",
-          touchAction: "none",
         }}
       >
         <Canvas
+          className="viewer-orbit"
+          onPointerMove={(event) => {
+            if (event.buttons && !playback.locked) markManual();
+          }}
+          onWheelCapture={isMobile ? markManual : undefined}
           frameloop={active ? "always" : "never"}
           shadows="percentage"
           camera={{
@@ -267,7 +292,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
             <RaceLineCurtainVisible.Provider
               value={!playback.flying && showRaceLineCurtain}
             >
-              <group position={offset}>
+              <group ref={courseRef} position={offset}>
                 <FlagMotion playing={active}>{shapeNodes}</FlagMotion>
               </group>
             </RaceLineCurtainVisible.Provider>
@@ -280,22 +305,27 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
               />
             )}
           </group>
-          {presentation && (
-            <PresentationOverview
-              sceneRef={sceneRef}
-              controlsRef={orbitControlsRef}
-              revision={resetRevision}
-              design={design}
-            />
-          )}
+          <PresentationOverview
+            sceneRef={presentation ? sceneRef : courseRef}
+            field={presentation ? undefined : field}
+            scene={scene}
+            home={presentation ? undefined : camera}
+            locked={playback.locked}
+            manualRef={manualRef}
+            geometryChangedRef={geometryChangedRef}
+            controlsRef={orbitControlsRef}
+            revision={resetRevision}
+            design={design}
+          />
 
           <ScreenshotHelper onReady={handleScreenshotReady} />
           <WheelBridge
-            key={resetRevision}
+            key={scene + resetRevision + design.updatedAt}
+            onMove={markManual}
             controlsRef={orbitControlsRef}
             enabled={!isMobile && !playback.locked}
             minDistance={camera?.minDistance ?? (presentation ? 0.1 : 8)}
-            maxDistance={Math.max(120, longest * (presentation ? 20 : 3))}
+            maxDistance={maxDistance}
           />
           <OrbitGroundConstraint controlsRef={orbitControlsRef} />
           {showGizmo && !playback.locked ? (
@@ -312,7 +342,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
               target={camera?.target ?? [cx, 0, cz]}
               maxPolarAngle={ORBIT_MAX_POLAR_ANGLE}
               minDistance={camera?.minDistance ?? (presentation ? 0.1 : 8)}
-              maxDistance={Math.max(120, longest * (presentation ? 20 : 3))}
+              maxDistance={maxDistance}
               mouseButtons={{
                 LEFT: THREE.MOUSE.ROTATE,
                 MIDDLE: THREE.MOUSE.DOLLY,
@@ -335,7 +365,7 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
               target={camera?.target ?? [cx, 0, cz]}
               maxPolarAngle={ORBIT_MAX_POLAR_ANGLE}
               minDistance={camera?.minDistance ?? (presentation ? 0.1 : 8)}
-              maxDistance={Math.max(120, longest * (presentation ? 20 : 3))}
+              maxDistance={maxDistance}
               mouseButtons={{
                 LEFT: THREE.MOUSE.ROTATE,
                 MIDDLE: THREE.MOUSE.PAN,
@@ -344,9 +374,6 @@ const TrackViewer3D = forwardRef<TrackViewer3DHandle, TrackViewer3DProps>(
             />
           )}
           <CameraPlayback
-            home={camera}
-            presentation={presentation}
-            revision={resetRevision}
             playback={playback}
             controls={orbitControlsRef}
             offset={offset}
@@ -389,28 +416,57 @@ function ContextLossGuard({ onUnavailable }: { onUnavailable(): void }) {
   return null;
 }
 
+// Removing a Suspense fallback signals a new mesh without traversing the
+// entire framed course continuously while the camera is idle.
+function AwaitShape({ onReady }: { onReady: () => void }) {
+  useLayoutEffect(() => onReady, [onReady]);
+  return null;
+}
+
 /** Refit when geometry finishes loading, the host resizes, or reset is requested. */
 function PresentationOverview({
   sceneRef,
+  home,
+  manualRef,
+  geometryChangedRef,
+  field,
+  locked,
+  scene,
   controlsRef,
   revision,
   design,
 }: {
+  field?: { width: number; height: number };
+  home?: ViewerCamera3D;
+  manualRef: { current: boolean };
+  geometryChangedRef: { current: boolean };
+  locked: boolean;
+  scene: string;
   sceneRef: { current: THREE.Group | null };
   controlsRef: { current: OrbitControlsImpl | null };
   revision: string;
   design: TrackDesign;
 }) {
-  const { camera, size } = useThree();
+  const { size } = useThree();
   const lastBounds = useRef("");
   const lastCheck = useRef(0);
-  useEffect(() => {
+  const pose = home && [...home.position, ...home.target].join(":");
+  useLayoutEffect(() => {
+    manualRef.current = false;
     lastBounds.current = "";
-  }, [revision, design, size.width, size.height]);
+  }, [revision, design, scene, pose, manualRef, sceneRef]);
+  useLayoutEffect(() => {
+    if (!home && (!field || !manualRef.current)) lastBounds.current = "";
+  }, [field, home, manualRef, size.width, size.height]);
   useFrame((state) => {
+    const { camera } = state;
+    if (locked || (field && manualRef.current) || (home && lastBounds.current))
+      return;
     if (
       lastBounds.current &&
-      state.clock.elapsedTime - lastCheck.current < 0.25
+      (field
+        ? !geometryChangedRef.current
+        : state.clock.elapsedTime - lastCheck.current < 0.25)
     )
       return;
     lastCheck.current = state.clock.elapsedTime;
@@ -420,9 +476,12 @@ function PresentationOverview({
       !(camera instanceof THREE.PerspectiveCamera)
     )
       return;
-    const bounds = getPresentationBounds(sceneRef.current);
-    if (bounds.isEmpty()) return;
-    const key = [...bounds.min.toArray(), ...bounds.max.toArray()].join(":");
+    geometryChangedRef.current = false;
+    const bounds = home ? null : getPresentationBounds(sceneRef.current, field);
+    if (bounds?.isEmpty()) return;
+    const key = bounds
+      ? [...bounds.min.toArray(), ...bounds.max.toArray()].join(":")
+      : "custom";
     if (key === lastBounds.current) return;
     lastBounds.current = key;
     const controls = controlsRef.current;
@@ -430,7 +489,16 @@ function PresentationOverview({
     const damping = controls.enableDamping;
     controls.enableDamping = false;
     controls.reset();
-    controls.target.copy(fitPresentationCamera(camera, bounds));
+    if (home) {
+      controls.target.set(...home.target);
+      camera.position.set(...home.position);
+      camera.near = 0.1;
+      camera.far = 500;
+    } else if (bounds) {
+      controls.target.copy(fitPresentationCamera(camera, bounds));
+      camera.far = Math.max(camera.far, controls.maxDistance * 2);
+    }
+    camera.updateProjectionMatrix();
     controls.update();
     controls.saveState();
     controls.enableDamping = damping;

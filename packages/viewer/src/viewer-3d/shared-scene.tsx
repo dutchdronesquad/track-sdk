@@ -334,12 +334,14 @@ function panPerspectiveCamera(
 }
 
 export function WheelBridge({
+  onMove,
   controlsRef,
   enabled,
   minDistance,
   maxDistance,
 }: {
   controlsRef: { current: OrbitControlsImpl | null };
+  onMove: () => void;
   enabled: boolean;
   minDistance: number;
   maxDistance: number;
@@ -355,6 +357,7 @@ export function WheelBridge({
     const element = gl.domElement;
 
     const queueZoomDistance = (rawDeltaY: number) => {
+      onMove();
       const controls = controlsRef.current;
       if (!controls || !controls.enabled) return;
 
@@ -369,12 +372,10 @@ export function WheelBridge({
     };
 
     const handleWheel = (event: WheelEvent) => {
-      if (event.metaKey) return;
-
       const controls = controlsRef.current;
       if (!controls || !controls.enabled) return;
 
-      const isPinchZoom = event.ctrlKey && event.deltaMode === 0;
+      const isPinchZoom = event.ctrlKey || event.metaKey;
       const hasHorizontalScroll = Math.abs(event.deltaX) > 0.01;
       const now = Date.now();
       if (hasHorizontalScroll) {
@@ -392,6 +393,7 @@ export function WheelBridge({
 
       if (isTrackpadGesture) {
         if (!(camera instanceof THREE.PerspectiveCamera)) return;
+        onMove();
         panPerspectiveCamera(
           camera,
           controls.target,
@@ -464,7 +466,7 @@ export function WheelBridge({
         true
       );
     };
-  }, [camera, controlsRef, enabled, gl, maxDistance, minDistance]);
+  }, [camera, controlsRef, enabled, gl, maxDistance, minDistance, onMove]);
 
   useEffect(() => {
     if (!enabled) {

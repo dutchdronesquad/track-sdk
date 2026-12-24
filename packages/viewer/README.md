@@ -150,6 +150,12 @@ Use `showGrid3D` to overlay the planning grid on scenery and `showSafetyNets` to
 
 Both views render gym benches and vaulting boxes at their stored dimensions. Race Lines use a blue–purple–orange height scale and a separate dashed approach from the pads. Framed 3D shows the translucent curtain by default. Transparent presentation hides it. Override either default with `showRaceLineCurtain`. The Race Line and its ground trace stay visible. Hosts can override `labels.raceLineStart` and `labels.raceLineStartFinish`. In 3D, the ceiling outline follows the field height setting and the height label respects `unitSystem`.
 
+## Release notes for the next version
+
+The wheel now scrolls the surrounding page by default. Hold Ctrl or Cmd while scrolling to zoom. Set `interaction: "full"` to restore direct wheel zoom and capture touch gestures. In the default `"page"` mode, vertical swipes scroll the page, horizontal swipes pan or orbit, and two fingers zoom and pan. Fullscreen captures gestures automatically. Use `"none"` to disable course gestures while keeping buttons available.
+
+Framed 3D fits the field and obstacles on load, track or scene changes, and resize until you move the camera. Reset fits the current viewport again. An explicit `camera3D` overrides this framing. Set `show3DAxes: true` to restore the orientation axes. The first `onViewStateChange` callback now waits for WebGL detection.
+
 ## Fly-through and camera controls
 
 Use a Race Line to show the course from a pilot’s perspective. For a looping event display, start in 3D and enable autoplay.
@@ -220,7 +226,7 @@ button.onclick = () => {
 ```
 
 - Commands return whether the request was accepted. Rendering is asynchronous. Wait for `cameraReady` before sending commands. Switching to 2D suspends playback and disables commands until 3D returns. Enable `flyThrough` in framed 3D with a flyable Race Line for flight commands.
-- Use `camera.setView("top")`, `camera.setView("orbit")`, `camera.startRotation()`, `camera.stopRotation()` and `camera.reset()`. Orbit restores the previous orbit pose. Reset returns to the configured opening camera or fitted transparent overview.
+- Use `camera.setView("top")`, `camera.setView("orbit")`, `camera.startRotation()`, `camera.stopRotation()` and `camera.reset()`. Orbit restores the previous orbit pose. Reset returns to the configured opening camera or fitted overview.
 - Use `flight.play()`, `flight.pause()`, `flight.resume()`, `flight.seek(0.5)` and `flight.stop()`. Play also resumes a paused flight. Seeking pauses at a fraction from 0 to 1. Invalid positions return false. Stop returns to orbit.
 - Each listener receives a read-only `ViewerState` snapshot with effective `view`, `available3D`, selected `scene` (including auto), `cameraReady`, `cameraMode`, `flightAvailable`, normalized `progress` and `durationSeconds`. Camera modes are orbit, rotate, top, flight and paused. Progress resets when leaving flight. Continuous playback reports about ten times per second at most.
 - Subscribe to `statechange`, `viewchange`, `scenechange`, `camerachange`, `flightstart`, `flightpause`, `flightresume`, `flightprogress`, `flightstop` or `flightend`. Camera events report mode changes. Natural completion emits `flightend` and interruption emits `flightstop`. Both built-in and custom controls feed the same events.

@@ -343,10 +343,11 @@ export function Transparent() {
               "3D, whole course in view",
             ],
             [
-              "Toolbar, axes, height curtain",
+              "Toolbar and height curtain",
               "On",
               "Off, unless you turn them on",
             ],
+            ["3D axes", "Off by default", "Off by default"],
             ["camera3D", "Used", "Ignored"],
             ["Fly-through", "Yes, in the preview build", "No"],
             ["Without WebGL2", "2D plan", "2D plan with its own background"],

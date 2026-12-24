@@ -1,3 +1,5 @@
+import { getScenePlacement } from "../../packages/viewer/src/viewer-3d/scene-placement";
+import { snapshotFixture } from "../helpers/snapshot";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import {
@@ -67,4 +69,50 @@ it("fits physical floor and rotated obstacles while excluding shader-only grid b
   expect(bounds.min.y).toBeCloseTo(0);
   expect(bounds.max.x).toBeGreaterThan(30);
   expect(bounds.max.z).toBeGreaterThan(20);
+});
+
+describe("framed course overview", () => {
+  for (const scene of ["grid", "daylight", "hall", "alkmaar"] as const) {
+    it.each([
+      [320, 240],
+      [640, 360],
+      [1920, 1080],
+    ])(
+      `fits the field, obstacle and Race Line in ${scene} at %i × %i`,
+      (width, height) => {
+        const { design } = snapshotFixture();
+        const { field, offset } = getScenePlacement(design, scene);
+        const course = new THREE.Group();
+        course.position.set(...offset);
+        const obstacle = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 2));
+        obstacle.position.set(1, 3, 1);
+        const end = new THREE.Vector3(
+          design.field.width + 1,
+          8,
+          design.field.height
+        );
+        const line = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([obstacle.position, end])
+        );
+        course.add(obstacle, line);
+        const bounds = getPresentationBounds(course, field);
+        const camera = new THREE.PerspectiveCamera(46, width / height);
+        fitPresentationCamera(camera, bounds);
+        for (const point of [
+          new THREE.Vector3(),
+          new THREE.Vector3(field.width, 0, field.height),
+          new THREE.Vector3(0, 0, field.height),
+          new THREE.Vector3(field.width, 0, 0),
+          end.add(course.position),
+          obstacle.position.clone().add(course.position),
+        ]) {
+          expect(bounds.containsPoint(point)).toBe(true);
+          const p = point.project(camera);
+          expect(
+            Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z))
+          ).toBeLessThan(1);
+        }
+      }
+    );
+  }
 });

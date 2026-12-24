@@ -32,6 +32,7 @@ import {
 import { mergeViewerLabels, type TrackViewerLabels } from "../i18n/labels";
 import type { MeasurementUnitSystem, TrackDesign } from "../types";
 import { getViewerDesignShapes } from "../design-derived";
+import type { TrackDrawViewerOptions } from "../viewer-options";
 import { ShapeNode } from "./ShapeNode";
 
 export interface TrackViewer2DHandle {
@@ -44,6 +45,7 @@ export interface TrackViewer2DProps {
   unitSystem?: MeasurementUnitSystem;
   theme?: "light" | "dark";
   labels?: Partial<TrackViewerLabels["canvasOverlay"]>;
+  interaction?: TrackDrawViewerOptions["interaction"];
   mobileRulersEnabled?: boolean;
   showObstacleNumbers?: boolean;
 }
@@ -55,6 +57,7 @@ const TrackViewer2D = memo(
       unitSystem = "metric",
       theme = "light",
       labels: labelOverrides,
+      interaction = "page",
       mobileRulersEnabled = false,
       showObstacleNumbers = false,
     },
@@ -392,8 +395,12 @@ const TrackViewer2D = memo(
         ref={containerRef}
         className="relative h-full w-full overflow-hidden"
         style={{
-          cursor: isStageDragging ? "grabbing" : "grab",
-          touchAction: "none",
+          cursor:
+            interaction === "none"
+              ? "default"
+              : isStageDragging
+                ? "grabbing"
+                : "grab",
         }}
       >
         <div
@@ -408,8 +415,12 @@ const TrackViewer2D = memo(
             <span>{fieldLabel}</span>
             <span className="text-border">·</span>
             <span>{tCanvas.grid(gridLabel)}</span>
-            <span className="text-border">·</span>
-            <span>{tCanvas.viewerPanZoom}</span>
+            {interaction === "full" && (
+              <>
+                <span className="text-border">·</span>
+                <span>{tCanvas.viewerPanZoom}</span>
+              </>
+            )}
           </div>
         </div>
         <div
@@ -440,7 +451,8 @@ const TrackViewer2D = memo(
           width={viewportSize.width}
           height={viewportSize.height}
           ref={handleStageRef}
-          draggable
+          draggable={interaction !== "none"}
+          preventDefault={interaction === "full"}
           onDragStart={() => {
             setManualView(true);
             setIsStageDragging(true);

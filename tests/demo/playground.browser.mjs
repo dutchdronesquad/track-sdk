@@ -1,3 +1,4 @@
+import { checkEmbed } from "./embed.browser.mjs";
 import { checkExamples } from "./examples.browser.mjs";
 import { checkDocsLayout } from "./docs-layout.browser.mjs";
 import { checkHomeLayout } from "./home-layout.browser.mjs";
@@ -23,6 +24,7 @@ const browser = await chromium.launch({
       : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 try {
+  await checkEmbed(browser);
   const page = await browser.newPage({
     viewport: { width: 1024, height: 740 },
   });
