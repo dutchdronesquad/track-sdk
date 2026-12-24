@@ -62,6 +62,11 @@ export async function checkRace(page, base) {
     (await page.locator(".race-track .lab-screen").boundingBox()).height,
     300
   );
+  const poster = page.locator(".race-track .viewer-poster");
+  await poster.waitFor();
+  await canvas.hover();
+  await page.mouse.wheel(0, -120);
+  await poster.waitFor({ state: "detached" });
   await click("Fly the final");
   await page.getByRole("button", { name: "Stop flight" }).waitFor();
   const previous = await canvas.elementHandle();

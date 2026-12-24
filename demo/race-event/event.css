@@ -410,10 +410,15 @@
   font-weight: 700;
   color: #1d1a10;
 }
+.event-content .race-track {
+  overflow: hidden;
+  border-radius: 8px;
+}
 .event-content .lab-screen {
   background: transparent;
   height: 470px;
-  border-radius: 8px;
+  overflow: visible;
+  border-radius: 0;
 }
 .race-controls {
   position: absolute;

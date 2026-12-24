@@ -161,6 +161,10 @@
   inset: 0;
   opacity: 0;
 }
+/* Skip painting the covered canvas without removing its pointer target. */
+:is(.event-content, .live-demo) .lab-screen:has(.viewer-poster) canvas {
+  content-visibility: hidden;
+}
 .viewer-poster {
   display: block;
   width: 100%;

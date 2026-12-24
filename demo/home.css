@@ -400,6 +400,9 @@
   .live-demo {
     margin-top: 68px;
   }
+  .live-demo .viewer-poster {
+    position: relative;
+  }
   .live-demo .lab-screen {
     margin: 20px 0 14px;
   }

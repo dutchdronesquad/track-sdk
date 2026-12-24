@@ -1,4 +1,5 @@
 const paths = {
+  dismiss: <path d="M6 6l12 12M18 6 6 18" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   warning: <path d="M12 4 2.8 20h18.4ZM12 10v4M12 17v.01" />,
   play: <path d="M7 5v14l12-7Z" fill="currentColor" />,

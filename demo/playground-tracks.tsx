@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { HeaderIcon } from "./header-icon";
 import { playgroundTracks as layouts } from "./portal-model";
 import breakwater from "./race-event/breakwater.snapshot.json";
@@ -65,7 +65,7 @@ export function useLocalTrack() {
         {`First problem: ${problem.detail} Your previous track is still loaded.`}
       </div>
       <button aria-label="Dismiss" onClick={() => report(undefined)}>
-        <X size={18} />
+        <HeaderIcon name="dismiss" size={18} />
       </button>
     </div>
   );

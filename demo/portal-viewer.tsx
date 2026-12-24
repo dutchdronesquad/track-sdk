@@ -196,7 +196,7 @@ export function Screen({
       className="lab-screen"
       onPointerMove={showPoster && onPosterDismiss ? interact : undefined}
       onPointerDown={showPoster ? interact : undefined}
-      onWheel={showPoster ? interact : undefined}
+      onWheelCapture={showPoster ? interact : undefined}
       onFocus={showPoster ? interact : undefined}
     >
       <div className="viewer-mount" ref={host} />
