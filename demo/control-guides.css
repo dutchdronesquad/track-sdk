@@ -108,6 +108,8 @@
   position: relative;
 }
 .control-timeline > div > div:after {
+  z-index: 1;
+  pointer-events: none;
   content: "";
   position: absolute;
   right: -8px;
@@ -122,6 +124,7 @@
   inset: 0;
   width: 100%;
   margin: 0;
+  color-scheme: light;
   opacity: 0.01;
   accent-color: var(--td-link);
   cursor: pointer;

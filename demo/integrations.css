@@ -258,25 +258,21 @@
   .integration-art > a,
   .integration-art .mini-server,
   .mini-publish {
-    position: relative;
+    position: static;
     inset: auto;
     width: 100%;
   }
-  .integration-art .mini-server {
-    margin: 34px 0;
+  .integration-art .mini-server,
+  .mini-publish {
+    z-index: auto;
   }
-  .mini-server:before,
-  .mini-server:after {
-    content: "";
-    position: absolute;
+  .publish-line {
     width: 3px;
     height: 34px;
-    left: calc(50% - 1.5px);
-    top: -35px;
+    margin: 0 auto;
     background: linear-gradient(#2f6bff, #8b5cf6);
   }
-  .mini-server:after {
-    top: calc(100% + 1px);
+  .mini-server + .publish-line {
     background: linear-gradient(#8b5cf6, #ff7a2f);
   }
   .integration-art .race-picture {

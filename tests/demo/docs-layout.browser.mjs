@@ -35,6 +35,18 @@ export async function checkDocsLayout(page, base) {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width
     );
+    await page.evaluate(() =>
+      window.scrollTo({ top: 320, behavior: "instant" })
+    );
+    await page.keyboard.press("/");
+    await page.getByRole("combobox", { name: "Search docs" }).fill("curtain");
+    await check(
+      ".search-panel",
+      phone ? { x: 14, y: 14, width: 362 } : { x: 380, y: 110, width: 682 }
+    );
+    await page.keyboard.press("Escape");
+    await page.locator(".search-panel").waitFor({ state: "hidden" });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     if (phone) {
       assert.equal(
         await page

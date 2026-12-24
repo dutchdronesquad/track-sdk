@@ -42,7 +42,7 @@ body:has(> .search-overlay) {
   background: light-dark(rgba(15, 20, 28, 0.45), rgba(0, 0, 0, 0.6));
 }
 .search-panel {
-  position: fixed;
+  position: absolute;
   z-index: 2000;
   top: min(14vh, 110px);
   left: max(14px, 50% - 340px);
@@ -384,7 +384,8 @@ body:has(> .search-overlay) {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: 17px;
+  background: var(--td-background);
   border: 2px solid var(--td-link);
   font-size: 15px;
 }
@@ -454,6 +455,11 @@ body:has(> .search-overlay) {
 .quick-result .quick-picture {
   height: 262px;
   border-radius: 12px;
+  background: var(--td-viewer-background);
+}
+.quick-result .quick-picture img {
+  position: static;
+  display: block;
 }
 @media (max-width: 1179px) {
   .quick-start {
