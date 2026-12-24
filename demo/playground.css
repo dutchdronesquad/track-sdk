@@ -439,7 +439,7 @@
     overflow-y: auto;
   }
   .pg-layout .pg-inspector {
-    max-height: max(892px, 100dvh - 132px);
+    max-height: max(891px, 100dvh - 132px);
   }
   .pg-settings > section:last-of-type {
     padding-bottom: 54px;
@@ -635,7 +635,9 @@
   opacity: 0;
 }
 @media (max-width: 800px) {
-  .playground summary {
+  .playground .pg-settings summary {
+    color: var(--td-text);
+    line-height: normal;
     min-height: 55px;
     letter-spacing: normal;
   }
@@ -644,9 +646,6 @@
   }
 }
 @media (max-width: 800px) {
-  .playground summary {
-    line-height: normal;
-  }
   .pg-layout .pg-settings > .pg-notice {
     margin-top: 30px;
   }

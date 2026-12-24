@@ -29,7 +29,12 @@ function Toggle({
     <label className="pg-toggle">
       <span>
         {label}
-        {preview && <small> Preview</small>}
+        {preview && (
+          <>
+            {" "}
+            <small>Preview</small>
+          </>
+        )}
       </span>
       <input
         type="checkbox"

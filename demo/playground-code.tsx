@@ -22,8 +22,7 @@ export function PreviewNotice({
         Only what differs from the default is shown.{" "}
         {preview.length > 0 && (
           <em>
-            {preview.join(" and ")} {preview.length === 1 ? "needs" : "need"}{" "}
-            the preview build.
+            {`${preview.join(" and ")} ${preview.length === 1 ? "needs" : "need"} the preview build.`}
           </em>
         )}
       </span>
