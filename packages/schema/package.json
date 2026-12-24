@@ -71,6 +71,11 @@
     "./geometry/tunnel": {
       "types": "./dist/geometry/tunnel.d.ts",
       "import": "./dist/geometry/tunnel.js"
+    },
+    "./testing/geometry": {
+      "types": "./dist/testing/geometry.d.ts",
+      "browser": null,
+      "import": "./dist/testing/geometry.js"
     }
   },
   "repository": {

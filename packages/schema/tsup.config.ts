@@ -3,6 +3,7 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: {
     index: "src/index.ts",
+    "testing/geometry": "src/testing/geometry.ts",
     presentation: "src/presentation.ts",
     "appearance/registry": "src/appearance/registry.ts",
     "geometry/frame-gate": "src/geometry/frame-gate.ts",
