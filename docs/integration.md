@@ -215,6 +215,8 @@ For direction arrows, use `@trackdraw/schema/geometry/race-line-arrows`. The 2D 
 
 Use `@trackdraw/schema/geometry/alkmaar` to read the model dimensions and sample the bank without a renderer. The court measures 46 × 42 m. The origin of `bankPoint(distance, across)` is the court centre. For a top-left field origin, add half the court width to x and half the height to y. Use the original z for elevation. The bank is an approximation for display.
 
+The estimated building layout is available from `@trackdraw/schema/geometry/alkmaar-shell`. The wall perimeter uses horizontal XZ coordinates in metres from the centre. Each wall’s `clearance(x, z)` is positive inside. Use `roofHeight(z)` for the central pitch and `roofFacet(a, b, c).heightAt(x, z)` for a folded panel with XYZ vertices and vertical Y. Points outside that triangle return `undefined`.
+
 ## Comparing geometry with Studio
 
 The SDK test suite checks three fictional courses from `@trackdraw/schema/testing/geometry`. These Node.js fixtures stay out of browser builds. To compare a trusted Studio checkout with dependencies installed, run the following from the SDK root.

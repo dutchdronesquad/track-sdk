@@ -68,6 +68,10 @@
       "types": "./dist/geometry/alkmaar.d.ts",
       "import": "./dist/geometry/alkmaar.js"
     },
+    "./geometry/alkmaar-shell": {
+      "types": "./dist/geometry/alkmaar-shell.d.ts",
+      "import": "./dist/geometry/alkmaar-shell.js"
+    },
     "./geometry/frame-gate": {
       "types": "./dist/geometry/frame-gate.d.ts",
       "import": "./dist/geometry/frame-gate.js"
