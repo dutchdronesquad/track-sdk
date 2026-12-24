@@ -279,9 +279,11 @@ test("schema alone installs, imports all entries and typechecks without renderer
       import { getRaceLineMetrics, polylineLength3D } from "@trackdraw/schema/geometry/race-line-metrics";
       import { getPolyline2DPoints, smoothPolyline3D } from "@trackdraw/schema/geometry/race-line-smoothing";
       import { getAdaptiveCurveSegments } from "@trackdraw/schema/geometry/race-line-segments";
+      import { getPolylineArrowMarkers } from "@trackdraw/schema/geometry/race-line-arrows";
       const line = [{x:0,y:0},{x:3,y:4,z:12}] as const;
       if (getRaceLineMetrics(line).totalLength2D !== 5 || polylineLength3D(line) !== 13) throw Error("Unexpected Race Line length");
       if (getAdaptiveCurveSegments(line) !== 78) throw Error("Unexpected 3D segment count");
+      if (getPolylineArrowMarkers(line, 2.5)[0]?.x !== 1.5) throw Error("Unexpected arrow position");
       const lap = [...line, {x: 6, y: 1}] as const;
       const options = {closed: true, samplesPerSegment: 18};
       if (getPolyline2DPoints(lap, options).length !== 53 || smoothPolyline3D(lap, options).at(-1)?.z !== 0) throw Error("Unexpected closed Race Line");

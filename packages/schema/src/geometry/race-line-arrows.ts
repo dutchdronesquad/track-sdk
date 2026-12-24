@@ -1,22 +1,55 @@
-import { distance2D } from "@trackdraw/schema/geometry/race-line-metrics";
-import type { PolylinePoint } from "../types";
+import { distance2D } from "./race-line-metrics.js";
+import type { PolylinePoint } from "../shape-types.js";
 import {
   getPolyline2DPoints,
   type SmoothPolylineOptions,
-} from "@trackdraw/schema/geometry/race-line-smoothing";
+} from "./race-line-smoothing.js";
 
+const MAX_ARROWS = 1000;
+
+/** Distances in metres along a curve. Closed laps start half a spacing from the seam. */
+export function* arrowDistances(
+  length: number,
+  spacing: number,
+  closed: boolean
+) {
+  if (
+    !Number.isFinite(length) ||
+    length <= 0 ||
+    !Number.isFinite(spacing) ||
+    spacing <= 0
+  )
+    return;
+  const step = Math.max(spacing, length / MAX_ARROWS);
+  let target = closed ? step / 2 : step;
+  for (
+    let count = 0;
+    target < length && count < MAX_ARROWS;
+    count++, target += step
+  ) {
+    yield target;
+  }
+}
+
+/** Place arrows on a Race Line using its 2D sampling options. */
 export function getPolylineArrowMarkers(
-  points: PolylinePoint[],
+  points: readonly PolylinePoint[],
   spacing: number,
   options?: SmoothPolylineOptions & { smooth?: boolean }
 ): Array<{ x: number; y: number; angle: number }> {
-  const closed = options?.closed ?? false;
-  const smoothPoints = getPolyline2DPoints(points, {
-    ...options,
-    closed,
-    smooth: options?.smooth ?? true,
-  });
+  return arrowMarkersAlongCurve(
+    getPolyline2DPoints(points, options),
+    spacing,
+    options?.closed ?? false
+  );
+}
 
+/** Use existing 2D samples, including the closing edge for a lap. Angles are in radians. */
+export function arrowMarkersAlongCurve(
+  smoothPoints: readonly PolylinePoint[],
+  spacing: number,
+  closed: boolean
+) {
   if (smoothPoints.length < 2 || spacing <= 0) return [];
 
   const distances = [0];
@@ -30,17 +63,10 @@ export function getPolylineArrowMarkers(
   const totalLength = distances.at(-1) ?? 0;
   if (totalLength < spacing) return [];
 
-  // Tiny user-supplied spacing must never allocate an unbounded marker list.
-  const effectiveSpacing = Math.max(spacing, totalLength / 1000);
-  const startOffset = closed ? effectiveSpacing / 2 : effectiveSpacing;
   const markers: Array<{ x: number; y: number; angle: number }> = [];
 
   let segmentIndex = 1;
-  for (
-    let target = startOffset;
-    target < totalLength && markers.length < 1000;
-    target += effectiveSpacing
-  ) {
+  for (const target of arrowDistances(totalLength, spacing, closed)) {
     while (
       segmentIndex < distances.length &&
       distances[segmentIndex] < target

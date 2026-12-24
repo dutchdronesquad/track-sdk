@@ -4,7 +4,7 @@ import {
   getPolylineSegment2DPoints,
   getPolylineSegment3DPoints,
 } from "@trackdraw/schema/geometry/race-line-smoothing";
-import { getPolylineArrowMarkers } from "./geometry";
+import { arrowMarkersAlongCurve } from "@trackdraw/schema/geometry/race-line-arrows";
 import { getDesignShapes } from "./design";
 import type { PolylinePoint, PolylineShape, TrackDesign } from "../types";
 import { DEFAULT_POLYLINE_STROKE_WIDTH } from "./constants";
@@ -52,26 +52,24 @@ export function getPolyline2DDerived(
   const cached = cache.get(cacheKey);
   if (cached) return cached;
 
+  const sampling = {
+    closed: path.closed ?? false,
+    smooth: path.smooth ?? true,
+    samplesPerSegment: POLYLINE_2D_SAMPLES_PER_SEGMENT,
+  };
+  const smoothPoints = getPolyline2DPoints(path.points, sampling);
   const next: Cached2DPolylineMetrics = {
     arrowMarkers: path.showArrows
-      ? getPolylineArrowMarkers(path.points, path.arrowSpacing ?? 15, {
-          closed: path.closed ?? false,
-          smooth: path.smooth ?? true,
-          samplesPerSegment: POLYLINE_2D_SAMPLES_PER_SEGMENT,
-        })
+      ? arrowMarkersAlongCurve(
+          smoothPoints,
+          path.arrowSpacing ?? 15,
+          sampling.closed
+        )
       : [],
     boundsByPpm: new Map(),
     ...getRaceLineMetrics(path.points),
-    smoothSegmentPoints: getPolylineSegment2DPoints(path.points, {
-      closed: path.closed ?? false,
-      smooth: path.smooth ?? true,
-      samplesPerSegment: POLYLINE_2D_SAMPLES_PER_SEGMENT,
-    }),
-    smoothPoints: getPolyline2DPoints(path.points, {
-      closed: path.closed ?? false,
-      smooth: path.smooth ?? true,
-      samplesPerSegment: POLYLINE_2D_SAMPLES_PER_SEGMENT,
-    }),
+    smoothSegmentPoints: getPolylineSegment2DPoints(path.points, sampling),
+    smoothPoints,
     smoothPxByPpm: new Map(),
     smoothSegmentPxByPpm: new Map(),
   };
