@@ -433,14 +433,25 @@
   color: var(--td-link);
   font-weight: 600;
 }
-@media (min-width: 1101px) {
-  .pg-layout aside {
-    background: var(--td-background);
-    max-height: max(868px, 100dvh - 132px);
-    overflow-y: auto;
+/* Keep settings in the page flow. Pin the preview only when the viewer,
+   code and navigation fit together without hiding the lower controls. */
+@media (min-width: 1101px) and (min-height: 1024px) {
+  .pg-output {
+    position: sticky;
+    top: 0;
   }
-  .pg-layout .pg-inspector {
-    max-height: max(891px, 100dvh - 132px);
+}
+@media (min-width: 1101px) {
+  .pg-output {
+    align-self: start;
+    min-height: max(868px, 100dvh - 132px);
+    box-shadow: 1px 0 var(--td-border);
+  }
+  .pg-controls .pg-output {
+    min-height: max(891px, 100dvh - 132px);
+  }
+  .pg-layout aside {
+    border-left-color: transparent;
   }
   .pg-settings > section:last-of-type {
     padding-bottom: 54px;
