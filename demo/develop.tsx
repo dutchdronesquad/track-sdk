@@ -6,13 +6,16 @@ import type {
 } from "@trackdraw/viewer";
 import { Preview } from "./preview";
 import { recipes, recipeCode, downloadSample, eventTracks } from "./examples";
-import { Gallery, Livestream } from "./example-gallery";
+import { Gallery, GalleryDetail } from "./example-gallery";
 import "./develop.css";
 
 export function Develop() {
-  const recipe = new URLSearchParams(location.search).get("recipe");
+  const query = new URLSearchParams(location.search);
+  const example = query.get("example");
+  if (example) return <GalleryDetail id={example} />;
+  const recipe = query.get("recipe");
   if (!recipe) return <Gallery />;
-  if (recipe === "livestream") return <Livestream />;
+  if (recipe === "livestream") return <GalleryDetail id="livestream" />;
   return <RecipeDemo />;
 }
 function RecipeDemo() {

@@ -71,4 +71,82 @@ export async function checkExamples(page, base) {
     JSON.parse(url.searchParams.get("options")).presentation,
     "transparent"
   );
+
+  await button("Try the live overlay").click();
+  const canvas = page.locator(".host-preview canvas:visible").first();
+  await canvas.waitFor();
+  await page.goto(base + "/develop");
+  const cards = page.locator(".gallery-grid a");
+  await cards.first().waitFor();
+  const paths = await cards.evaluateAll((links) => links.map((a) => a.href));
+  assert.equal(new Set(paths).size, 9);
+  let article;
+  for (const path of paths) {
+    const id = new URL(path).searchParams.get("example");
+    if (!id) continue;
+    await page.goto(path);
+    await canvas.waitFor();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      390,
+      id
+    );
+    if (id === "season") {
+      await page.getByLabel("Round").selectOption("harbour");
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".overlay-intro a")
+          ?.href.includes("track=harbour")
+      );
+    }
+    if (id === "custom") {
+      await button("Play").click();
+      await button("Pause").click();
+    }
+    if (id === "analysis")
+      await page
+        .getByText(/m climb/)
+        .first()
+        .waitFor();
+    const open = link("Open in Playground");
+    const settings = new URL(await open.getAttribute("href"), base)
+      .searchParams;
+    assert.equal(
+      settings.get("track"),
+      id === "season" ? "harbour" : "breakwater"
+    );
+    if (id === "article") {
+      await page.evaluate(() =>
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (text) => {
+              window.exampleScript = text;
+            },
+          },
+        })
+      );
+      await page
+        .locator(".overlay-guide > div:last-child")
+        .getByRole("button", { name: "Copy", exact: true })
+        .first()
+        .click();
+      article = await page.evaluate(() => window.exampleScript);
+      assert.match(article, /breakwater.snapshot.json/);
+      const old = await canvas.elementHandle();
+      await open.click();
+      await page.locator(".pg-stage canvas:visible").first().waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("track"), "breakwater");
+      assert.equal(
+        JSON.parse(new URL(page.url()).searchParams.get("options"))
+          .showRaceLineCurtain,
+        false
+      );
+      await old.dispose();
+    }
+  }
+  await page.goto(base + "/develop?recipe=embed");
+  await page.locator(".recipe-mount canvas:visible").first().waitFor();
+  await page.goto(base + "/showcase");
+  await page.locator("canvas:visible").first().waitFor();
+  return article;
 }
