@@ -37,7 +37,9 @@ After building, serve the repository over HTTP and open [the transparent present
 
 [Renovate](.github/renovate.json) extends the shared [Dutch Drone Squad dependency policy](https://github.com/dutchdronesquad/.github/blob/main/renovate-base.json). Scheduling, labels, the dependency dashboard, GitHub Actions digest pinning and minor/patch automerge, and automated lock-file maintenance are maintained centrally.
 
-Local rules enable vulnerability alerts and group npm minor and patch updates with automerge. Radix UI and Vitest each have a package-family rule for related updates. Major updates do not enable automerge.
+The shared Node.js preset enables vulnerability alerts and groups npm minor and patch updates with automerge. Local rules group major updates for Radix UI and Vitest separately. Major updates do not enable automerge.
+
+Renovate uses npm 11 for lockfile generation. npm 12.2.3 rejected the Tailwind Oxide WASM registry tarball with `EALLOWREMOTE` during the 4.3.3 to 4.3.5 update (see [npm/cli#9800](https://github.com/npm/cli/issues/9800)). Remove both the npm constraint and its `renovate-config` rule once a newer npm release can refresh Oxide in a clean checkout with the default remote policy and the resulting lockfile passes `npm ci`.
 
 The Renovate GitHub App needs access to this repository, and the configuration must reach the default branch before it can take effect. Repository permissions and required status checks still govern merging. See the [Renovate configuration reference](https://docs.renovatebot.com/configuration-options/) for option behavior.
 

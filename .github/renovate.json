@@ -1,7 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>dutchdronesquad/.github:renovate-node"],
+  "constraints": {
+    "npm": "^11.0.0"
+  },
   "packageRules": [
+    {
+      "description": "Stay on npm 11 until a Tailwind Oxide lockfile refresh passes with npm 12's default remote policy (npm/cli#9800).",
+      "matchManagers": ["renovate-config"],
+      "matchDepNames": ["npm"],
+      "allowedVersions": "<12"
+    },
     {
       "groupName": "Radix UI",
       "groupSlug": "radix-ui",
