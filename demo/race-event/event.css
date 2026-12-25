@@ -487,9 +487,6 @@
 .race-source {
   margin-top: 24px;
 }
-.race-source h3 span {
-  color: var(--td-preview);
-}
 @media (max-width: 1180px) {
   .management-grid {
     grid-template-columns: minmax(260px, 35%) minmax(0, 1fr);

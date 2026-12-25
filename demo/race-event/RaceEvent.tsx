@@ -351,14 +351,8 @@ function Frontend({
       </div>
       {source && (
         <section className="race-source" id="react-example">
-          <h3>
-            React example · Loading, views and flight <span>Preview</span>
-          </h3>
-          <p>
-            Use the viewer from the{" "}
-            <a href="/docs/events#events">SDK preview</a> for flight controls.
-            Pass the Inertia props shown in Backend.
-          </p>
+          <h3>React example · Loading, views and flight</h3>
+          <p>Pass the Inertia props shown in Backend.</p>
           <Code value={reactExample} />
         </section>
       )}

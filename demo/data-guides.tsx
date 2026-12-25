@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { Snippet } from "./guide-code";
+import { npmVersion } from "./npm-version";
 import { HeaderIcon } from "./header-icon";
 import { ReferenceTable } from "./reference-table";
 import { Check } from "lucide-react";
@@ -228,7 +229,7 @@ for (const shape of design.shapes) console.log(shape.kind, shape.id);`}
           rows={[
             [
               <strong key="package">Package</strong>,
-              <code key="packageVersion">1.3.0</code>,
+              <code key="packageVersion">{npmVersion}</code>,
               "You install a new viewer or schema",
             ],
             [

@@ -66,11 +66,6 @@
   border: 0;
   padding: 0;
 }
-.settings-page > p:first-of-type a {
-  font-weight: 560;
-  color: var(--td-preview);
-  text-decoration: none;
-}
 .settings-page > p:first-of-type:hover .settings-toggle,
 .settings-toggle:focus-visible,
 .settings-toggle[aria-expanded="true"],
@@ -118,11 +113,6 @@
 }
 .guide-setting a code {
   font: inherit;
-}
-.guide-setting strong,
-.settings-page h2 small {
-  color: var(--td-preview);
-  font: 560 13px/1.5 var(--td-font);
 }
 .guide-setting > div > span {
   margin-left: auto;

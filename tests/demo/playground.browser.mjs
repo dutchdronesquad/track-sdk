@@ -34,7 +34,7 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   const base = "https://portal.test";
   const action = (name) =>
-    page.locator("aside").getByRole("button", { name, exact: true });
+    page.locator(".pg-panel").getByRole("button", { name, exact: true });
   const button = (name) => page.getByRole("button", { name, exact: true });
   const click = (name) => button(name).click();
   const code = () => page.locator(".pg-code code").first().innerText();
@@ -229,8 +229,7 @@ try {
   }
   await page.goto(base + "/docs/events#state");
   assert.equal(await page.locator("h2:target").textContent(), "The state");
-  await page.goto(base + "/docs/events#events");
-  await page.locator("#events pre").waitFor();
+  await page.goto(base + "/docs/events", { waitUntil: "networkidle" });
   await page.locator("#subscribe button").filter({ hasText: "React" }).click();
   assert.match(
     await page.locator("#subscribe pre").innerText(),
@@ -325,7 +324,7 @@ try {
     assert.fail("Install the published Quick start viewer first");
   await click("Hall");
   await page.locator(".live-demo code").filter({ hasText: "hall" }).waitFor();
-  await click("Fly the lap (preview)");
+  await click("Fly the lap");
   await click("Stop flight");
   const article = await checkExamples(page, base);
   const eventExample = await checkRace(page, base);
@@ -342,34 +341,40 @@ try {
           ?.getBoundingClientRect().x === left,
       width === 390 ? 20 : 24
     );
-    for (const mode of ["Configure", "Controls"]) {
+    for (const mode of ["Settings", "Controls"]) {
       await click(mode);
       await page.locator(".playback-hint").waitFor({ state: "hidden" });
       const mobile = width === 390;
-      const controls = mode === "Controls";
+      const playback = mode === "Controls" ? 68 : 0;
       const screen = await page.locator(".viewer-mount").boundingBox();
-      assert.deepEqual(screen, {
-        x: 0,
-        y: mobile ? 136 : 132,
-        width: mobile ? 390 : 1068,
-        height: mobile ? 286 : controls ? 440 : 468,
-      });
-      const codeBox = await page.locator(".pg-code pre").boundingBox();
-      assert.equal(
-        codeBox?.y,
-        mobile ? (controls ? 536 : 467) : controls ? 686 : 697
+      assert.deepEqual(
+        { ...screen, height: Math.round(screen.height) },
+        {
+          x: 0,
+          y: mobile ? 65 : 120,
+          width: mobile ? 390 : 1000,
+          height: mobile ? 262 : 844 - 120 - playback,
+        }
       );
-      assert.equal(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-        width
+      // The tool fills the window: the page does not scroll and has no footer.
+      assert.deepEqual(
+        await page.evaluate(() => {
+          const { scrollWidth, scrollHeight } = document.documentElement;
+          return [scrollWidth, scrollHeight, document.querySelector("footer")];
+        }),
+        [width, 844, null]
       );
+      if (!mobile) {
+        const dock = await page.locator(".pg-dock").boundingBox();
+        assert.equal(dock.y + dock.height, 844);
+      }
     }
   }
-  await click("Configure");
+  const scene = page.getByRole("combobox", { name: "Scene", exact: true });
+  await click("Settings");
   await page.locator(".pg-track>button").click();
-  await click("Sample tracks");
-  await click("Technical final");
-  await action("Daylight").click();
+  await page.getByRole("button", { name: /^Technical final/ }).click();
+  await scene.selectOption("daylight");
   await page.getByLabel("Obstacle numbers").check();
   await click("Controls");
   await page.reload();
@@ -378,24 +383,16 @@ try {
     await page.locator(".pg-track>button").innerText(),
     "Technical final"
   );
-  await page.getByText("Scene and layers").click();
-  assert.equal(
-    await page
-      .getByRole("combobox", { name: "Scene", exact: true })
-      .inputValue(),
-    "daylight"
-  );
-  await click("Configure");
+  await click("Settings");
+  assert.equal(await scene.inputValue(), "daylight");
   assert.ok(await page.getByLabel("Obstacle numbers").isChecked());
   await click("Reset");
   assert.equal(
     await page.locator(".pg-track>button").innerText(),
     "Harbour Loop"
   );
-  await click("Controls");
-  await page.getByText("Scene and layers").click();
-  const scene = page.getByRole("combobox", { name: "Scene", exact: true });
   await scene.selectOption("hall");
+  await click("Controls");
   await page
     .locator(".pg-events")
     .filter({ hasText: /statechange\s*hall/ })
@@ -410,7 +407,7 @@ try {
     .locator(".pg-events")
     .getByText("viewer.flight.pause()", { exact: true })
     .waitFor();
-  await click("Configure");
+  await click("Settings");
   await click("Controls");
   await page
     .locator(".pg-state")
@@ -428,29 +425,29 @@ try {
     .first()
     .waitFor();
   await action("Stop").click();
+  await click("JavaScript");
   const custom = await code();
   assert.match(custom, /flight.pause/);
   await click("React");
   assert.match(await code(), /useSyncExternalStore/);
+  await click("Events");
   await click("Clear");
   await page.getByText("Waiting for an action…").waitFor();
-  await click("Configure");
+  await click("Settings");
   await click("Phone");
   assert.equal((await page.locator(".viewer-mount").boundingBox())?.width, 390);
-  await click("Desktop");
+  await click("Full width");
   assert.equal(
     (await page.locator(".viewer-mount").boundingBox())?.width,
-    1068
+    1000
   );
-  await click("Fit");
-  await click("Use npm 1.3.0 only");
-  await button("Use npm 1.3.0 only").waitFor({ state: "detached" });
   await click("JSON");
-  assert.doesNotMatch(await code(), /"flight"|"camera"|"controls"/);
   await click("Interactive");
   const download = page.waitForEvent("download");
-  await click("Sample JSON");
+  await page.locator(".pg-track>button").click();
+  await click("Download Harbour Loop");
   snapshot = await (await download).path();
+  await page.keyboard.press("Escape");
   const examples = {};
   for (const format of ["JavaScript", "React", "HTML", "JSON"]) {
     await click(format);

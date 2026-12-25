@@ -11,6 +11,7 @@ import { Portal } from "./portal-shell";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { quickStart } from "./portal-model";
 import { QuickStart, Frameworks } from "./start-guides";
+import { npmVersion } from "./npm-version";
 const { playground } = quickStart;
 function Heading({ index }: { index: number }) {
   const [id, label] = guides.overview.sections[index];
@@ -46,7 +47,7 @@ function Overview() {
           </p>
           <div className="install-command">
             <pre>
-              <span>npm</span> install @trackdraw/viewer@1.3.0
+              <span>npm</span> install @trackdraw/viewer@{npmVersion}
             </pre>
           </div>
           <div className="lab-actions">
@@ -117,7 +118,7 @@ function Overview() {
           ["/docs/configuration", "Configuration", "Every setting and default"],
           ["/docs/methods", "Methods", "mountTrack() to destroy()"],
           ["/docs/events", "Events and state", "on() and getState()"],
-          ["/docs/versions", "Versions", "npm, preview and planned"],
+          ["/docs/versions", "Versions", "npm and the preview build"],
         ].map(([href, title, hint]) => (
           <div key={href}>
             <a href={href}>{title}</a>

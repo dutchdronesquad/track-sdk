@@ -5,7 +5,6 @@ import { useDarkTheme } from "./use-dark-theme";
 import light from "./assets/portal/fly-light.webp";
 import dark from "./assets/portal/fly-dark.webp";
 import { Pause } from "lucide-react";
-import { github } from "./portal-shell";
 import { useViewer } from "./portal-viewer";
 import { ReferenceTable } from "./reference-table";
 import {
@@ -154,7 +153,6 @@ export function CustomControls() {
         <a className="control-primary" href={controlsUrl}>
           Try the commands live
         </a>
-        <a href="/docs/versions#preview">Needs the preview build</a>
       </div>
       <LiveControls />
       <section>
@@ -261,27 +259,20 @@ export function Methods() {
   return (
     <>
       <div className="method-note">
-        Methods without a label are on npm. <b>Preview</b> methods need the
-        preview build. <a href="/docs/versions#planned">See what changes</a>
+        All methods are on npm. Used an earlier preview build?{" "}
+        <a href="/docs/versions#planned">See which names changed</a>
       </div>
       {methods.map((group) => (
         <section className="method-group" key={group.id}>
           <h2 id={group.id}>{group.title}</h2>
           {group.items.map(([name, summary, signature, description]) => {
             if (name === directViewer[0]) return null;
-            const preview =
-              name.startsWith("camera.") ||
-              name.startsWith("flight.") ||
-              ["setView", "setScene", "setLayers"].includes(name) ||
-              name === "on" ||
-              name === "getState";
             const seek = name === "flight.seek";
             return (
               <details key={name} id={methodId(name)} open={seek}>
                 <summary>
                   <code>{name}()</code>
                   <span>{summary}</span>
-                  <b>{preview && "Preview"}</b>
                   <svg
                     width="16"
                     height="16"
@@ -336,28 +327,8 @@ off(); // when this toolbar is removed`;
 
 export function Events() {
   const [language, select] = useState("JavaScript");
-  useEffect(() => {
-    function reveal() {
-      if (location.hash === "#events") {
-        const preview = document.getElementById("events");
-        if (preview instanceof HTMLDetailsElement) preview.open = true;
-      }
-    }
-    reveal();
-    window.addEventListener("hashchange", reveal);
-    return () => window.removeEventListener("hashchange", reveal);
-  }, []);
   return (
     <>
-      <details id="events">
-        <summary>Needs the preview build</summary>
-        <p>
-          Clone <a href={github}>track-sdk</a> alongside your app. Run{" "}
-          <code>npm ci</code> on main in the SDK repository to build both
-          packages. In your app, install the local packages.
-        </p>
-        <Snippet code="npm install ../track-sdk/packages/schema ../track-sdk/packages/viewer" />
-      </details>
       <div id="subscribe">
         <Snippet
           key={language}

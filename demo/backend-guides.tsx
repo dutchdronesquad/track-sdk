@@ -11,7 +11,7 @@ import ts from "../examples/backend.ts?raw";
 import cms from "../examples/cms.mjs?raw";
 import "./backend-guides.css";
 
-const preview = "TypeScript (preview)";
+const typescript = "TypeScript";
 function Samples({ samples }: { samples: Record<string, string> }) {
   const [active, setActive] = useState(Object.keys(samples)[0]);
   const ready = useHydrated();
@@ -35,7 +35,7 @@ function Samples({ samples }: { samples: Record<string, string> }) {
 }
 const projects: Record<string, string> = {
   Laravel: php,
-  [preview]: ts,
+  [typescript]: ts,
   curl: curl(1),
 };
 const laravelList = `$response = Http::baseUrl('https://trackdraw.app/api/v1')
@@ -191,7 +191,7 @@ await db.eventTracks.update(round, {
 });`;
 export function LivePinned() {
   const ready = useHydrated();
-  const [language, select] = useState(preview);
+  const [language, select] = useState(typescript);
   return (
     <>
       <div id="compare" className="revision-lines">
@@ -280,7 +280,7 @@ export function LivePinned() {
         <div className="backend-code">
           <Snippet
             key={language}
-            heading={[preview, "Laravel"].map((name) => (
+            heading={[typescript, "Laravel"].map((name) => (
               <button
                 key={name}
                 disabled={!ready}
@@ -290,8 +290,8 @@ export function LivePinned() {
                 {name}
               </button>
             ))}
-            code={language === preview ? cms.trim() : php.trim()}
-            display={language === preview ? pinnedExample : undefined}
+            code={language === typescript ? cms.trim() : php.trim()}
+            display={language === typescript ? pinnedExample : undefined}
           />
         </div>
       </section>
@@ -307,8 +307,7 @@ export function LivePinned() {
         <h2 id="presentation">Store how it looks</h2>
         <p>
           Keep viewer settings next to the track, not inside it.
-          parsePresentation() rejects keys, addresses and unknown fields.{" "}
-          <span>Preview</span>
+          parsePresentation() rejects keys, addresses and unknown fields.
         </p>
         <Snippet
           code={`import { parsePresentation } from "@trackdraw/schema/presentation";

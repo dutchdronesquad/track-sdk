@@ -6,8 +6,7 @@ export const Route = createFileRoute("/explorer")({
     meta: [
       {
         name: "description",
-        content:
-          "Test camera commands, playback and viewer events in the SDK preview.",
+        content: "Test camera commands, playback and viewer events live.",
       },
       { title: "API explorer · TrackDraw Developers" },
     ],

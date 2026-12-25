@@ -142,11 +142,6 @@
   background: var(--td-surface);
   font-weight: 620;
 }
-.preview-label {
-  color: var(--td-preview);
-  font-weight: 560;
-  font-size: 13px;
-}
 .live-demo code .scene-name {
   color: var(--td-code-string);
 }
@@ -408,7 +403,6 @@
   }
   .live-demo .lab-between > a,
   .live-demo .view-tabs[data-view="3d"],
-  .live-demo .preview-label,
   .live-demo .scene-prefix,
   .real-pages .lab-between > a {
     display: none;

@@ -3,6 +3,9 @@ name: Demo deployment
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [Publish to npm]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +18,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy demo
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: cf-demo
       url: https://developers.trackdraw.app/
@@ -38,5 +42,7 @@ jobs:
       - name: Build and deploy demo
         run: npm run deploy:demo
         env:
+          # The release tag. Empty on other events, which read the version from npm.
+          TRACKDRAW_VERSION: ${{ github.event.workflow_run.head_branch }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

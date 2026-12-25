@@ -1,280 +1,252 @@
+import { useId, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
-import type { PresentationOptions } from "@trackdraw/schema/presentation";
-import { presets, type Preset, changedSettings } from "./playground-presets";
+import {
+  viewerScenes,
+  type PresentationOptions,
+} from "@trackdraw/schema/presentation";
+import { presets, type Preset } from "./playground-presets";
+import { presetPictures } from "./playground-pictures";
 import { scenes } from "./portal-settings";
 import { hasControl, toggleControl, startingOptions } from "./portal-model";
+import { useDarkTheme } from "./use-dark-theme";
 
 type Props = {
   options: PresentationOptions;
-  change: (patch: PresentationOptions) => void;
+  /** The label names the setting for Undo and marks its row. */
+  change: (patch: PresentationOptions, label: string) => void;
   preset: Preset;
   apply: (preset: Preset) => void;
-  narrow: boolean;
-  initial: boolean;
+  /** Label of the last changed setting. */
+  changed?: string;
+  status: string;
+  undo?: () => void;
+  /** Saves the current camera. Missing while there is no camera to read. */
+  saveCamera?: () => void;
+  clearCamera?: () => void;
+  children?: ReactNode;
 };
-function Toggle({
-  label,
-  checked,
-  update,
-  preview = false,
-  disabled = false,
-}: {
-  label: string;
-  checked: boolean;
-  update: (checked: boolean) => void;
-  preview?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <label className="pg-toggle">
-      <span>
-        {label}
-        {preview && (
-          <>
-            {" "}
-            <small>Preview</small>
-          </>
-        )}
-      </span>
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => update(e.target.checked)}
-      />
-    </label>
-  );
-}
+
 export function PlaygroundOptions({
   options: o,
   change,
   preset,
   apply,
-  narrow,
-  initial,
+  changed,
+  status,
+  undo,
+  saveCamera,
+  clearCamera,
+  children,
 }: Props) {
-  const edits = changedSettings(
-    o,
-    initial ? { ...preset.options, theme: o.theme } : preset.options
-  );
+  const id = useId();
+  const dark = useDarkTheme();
   const transparent = o.presentation === "transparent";
   const flight = o.flight;
-  const theme = (
-    <div className="pg-choice">
-      Theme
-      <div className="pg-segments" role="group" aria-label="Theme">
-        {(["light", "dark"] as const).map((theme) => (
+  const view = o.initialView ?? (transparent ? "3d" : "2d");
+  const row = (label: string) => ({
+    className: "pg-row",
+    "data-changed": changed === label || undefined,
+  });
+  const toggle = (
+    label: string,
+    checked: boolean,
+    patch: (checked: boolean) => PresentationOptions,
+    disabled = false
+  ) => (
+    <label {...row(label)}>
+      <span>{label}</span>
+      <input
+        type="checkbox"
+        role="switch"
+        aria-checked={checked}
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => change(patch(e.target.checked), label)}
+      />
+    </label>
+  );
+  const choice = <T extends string>(
+    label: string,
+    value: T,
+    items: readonly (readonly [T, string])[],
+    patch: (value: T) => PresentationOptions
+  ) => (
+    <div {...row(label)}>
+      <span>{label}</span>
+      <div className="pg-segments" role="group" aria-label={label}>
+        {items.map(([key, name]) => (
           <button
-            key={theme}
-            aria-pressed={(o.theme ?? "light") === theme}
-            onClick={() => change({ theme })}
+            key={key}
+            aria-pressed={value === key}
+            onClick={() => change(patch(key), label)}
           >
-            {theme === "light" ? "Light" : "Dark"}
+            {name}
           </button>
         ))}
       </div>
     </div>
   );
-  const layers = (
+  return (
     <>
-      <Toggle
-        label="Height curtain"
-        checked={o.showRaceLineCurtain ?? !transparent}
-        update={(showRaceLineCurtain) => change({ showRaceLineCurtain })}
-      />
-      <Toggle
-        label="Obstacle numbers"
-        checked={o.showObstacleNumbers ?? false}
-        update={(showObstacleNumbers) => change({ showObstacleNumbers })}
-      />
-      <Toggle
-        label="Axes"
-        checked={o.show3DAxes ?? false}
-        update={(show3DAxes) => change({ show3DAxes })}
-      />
-    </>
-  );
-  const basicFlight = transparent ? (
-    <p>Choose a framed preset for scenes, camera buttons and flight.</p>
-  ) : (
-    <>
-      <Toggle
-        label="Let visitors fly"
-        preview
-        checked={!!flight}
-        update={(on) =>
-          change({ flight: on ? startingOptions.flight : undefined })
-        }
-      />
-      {flight && (
-        <Toggle
-          label="Repeat the lap"
-          checked={flight.loop ?? false}
-          update={(loop) => change({ flight: { ...flight, loop } })}
-        />
-      )}
-    </>
-  );
-  const groups = {
-    Layers: layers,
-    Buttons: (
-      <>
-        {narrow && theme}
-        <Toggle
-          label="View switch"
-          checked={hasControl(o, "view")}
-          update={(on) => change(toggleControl(o, "view", on))}
-        />
-        <Toggle
-          label="Camera buttons"
-          disabled={transparent}
-          checked={hasControl(o, "camera")}
-          update={(on) => change(toggleControl(o, "camera", on))}
-        />
-        <Toggle
-          label="Scene picker"
-          disabled={transparent}
-          checked={hasControl(o, "scene")}
-          update={(on) => change(toggleControl(o, "scene", on))}
-        />
-        {flight && (
-          <Toggle
-            label="Playback buttons"
-            checked={hasControl(o, "flight")}
-            update={(on) => change(toggleControl(o, "flight", on))}
-          />
-        )}
-      </>
-    ),
-    Camera: (
-      <>
-        <label>
-          Start view
-          <select
-            value={o.initialView ?? (transparent ? "3d" : "2d")}
-            onChange={(e) =>
-              change({ initialView: e.target.value === "3d" ? "3d" : "2d" })
-            }
-          >
-            <option value="3d">3D overview</option>
-            <option value="2d">2D map</option>
-          </select>
+      {children}
+      <section className="pg-presets">
+        <div>
+          <h2 id={id}>Start from</h2>
+          <p role="status">{status}</p>
+          {undo && <button onClick={undo}>Undo</button>}
+        </div>
+        <div role="group" aria-labelledby={id}>
+          {presets.map((item) => (
+            <button
+              key={item.id}
+              title={item.description}
+              aria-pressed={preset === item}
+              onClick={() => apply(item)}
+            >
+              <img src={presetPictures[item.id][dark ? 1 : 0]} alt="" />
+              {item.name}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>Look</h2>
+        <label {...row("Scene")}>
+          <span>Scene</span>
+          <span className="pg-select">
+            <select
+              disabled={transparent}
+              value={o.scene3D ?? "auto"}
+              onChange={(e) =>
+                change(
+                  { scene3D: viewerScenes.find((s) => s === e.target.value) },
+                  "Scene"
+                )
+              }
+            >
+              {viewerScenes.map((scene) => (
+                <option key={scene} value={scene}>
+                  {scenes[scene]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={15} aria-hidden />
+          </span>
         </label>
-        <Toggle
-          label="Auto-rotate"
-          preview
-          checked={!!o.camera?.rotate}
-          update={(rotate) => change({ camera: { rotate } })}
-        />
-        <button
-          disabled={transparent}
-          onClick={() => change({ scene3D: "auto" })}
-        >
-          Use saved venue
-        </button>
-      </>
-    ),
-    Flight: (
-      <>
-        {narrow && basicFlight}
+        {choice(
+          "Theme",
+          o.theme ?? "light",
+          [
+            ["light", "Light"],
+            ["dark", "Dark"],
+            ["auto", "Auto"],
+          ],
+          (theme) => ({ theme })
+        )}
+        {choice(
+          "Opens in",
+          view,
+          [
+            ["3d", "3D"],
+            ["2d", "2D"],
+          ],
+          (initialView) => ({ initialView })
+        )}
+        <div {...row("Camera angle")}>
+          <span>Camera</span>
+          {clearCamera && (
+            <button className="pg-link" onClick={clearCamera}>
+              Clear
+            </button>
+          )}
+          <button
+            className="pg-small"
+            disabled={!saveCamera}
+            title="Start visitors from the angle you see now"
+            onClick={saveCamera}
+          >
+            Use this angle
+          </button>
+        </div>
+        {toggle("Auto-rotate", !!o.camera?.rotate, (rotate) => ({
+          camera: rotate ? { rotate } : undefined,
+        }))}
+      </section>
+      <section>
+        <h2>On the track</h2>
+        {toggle(
+          "Height curtain",
+          o.showRaceLineCurtain ?? !transparent,
+          (showRaceLineCurtain) => ({ showRaceLineCurtain })
+        )}
+        {toggle(
+          "Obstacle numbers in 2D",
+          !!o.showObstacleNumbers,
+          (showObstacleNumbers) => ({ showObstacleNumbers })
+        )}
+        {toggle("Axes", !!o.show3DAxes, (show3DAxes) => ({
+          show3DAxes,
+        }))}
+      </section>
+      <section>
+        <h2>Buttons in the viewer</h2>
+        {toggle("2D and 3D", hasControl(o, "view"), (on) =>
+          toggleControl(o, "view", on)
+        )}
+        {toggle(
+          "Camera buttons",
+          hasControl(o, "camera"),
+          (on) => toggleControl(o, "camera", on),
+          transparent
+        )}
+        {toggle(
+          "Fly",
+          !!flight && hasControl(o, "flight"),
+          (on) => toggleControl(o, "flight", on),
+          !flight
+        )}
+        {toggle(
+          "Scene picker",
+          hasControl(o, "scene"),
+          (on) => toggleControl(o, "scene", on),
+          transparent
+        )}
+      </section>
+      <section>
+        <h2>Flight</h2>
+        {toggle(
+          "Visitors can fly the lap",
+          !!flight,
+          (on) => ({ flight: on ? startingOptions.flight : undefined }),
+          transparent
+        )}
         {flight && (
           <>
-            <Toggle
-              label="Autoplay"
-              checked={!!flight.autoplay}
-              update={(autoplay) => change({ flight: { ...flight, autoplay } })}
-            />
-            <label>
-              Speed · {flight.speed ?? 7} m/s
+            {toggle("Start by itself", !!flight.autoplay, (autoplay) => ({
+              flight: { ...flight, autoplay },
+            }))}
+            {toggle("Repeat", !!flight.loop, (loop) => ({
+              flight: { ...flight, loop },
+            }))}
+            <label {...row("Speed")}>
+              <span>Speed</span>
               <input
                 type="range"
                 min="1"
                 max="40"
                 value={flight.speed ?? 7}
                 onChange={(e) =>
-                  change({
-                    flight: { ...flight, speed: e.target.valueAsNumber },
-                  })
+                  change(
+                    { flight: { ...flight, speed: e.target.valueAsNumber } },
+                    "Speed"
+                  )
                 }
               />
+              <code>{flight.speed ?? 7} m/s</code>
             </label>
           </>
         )}
-      </>
-    ),
-  };
-  return (
-    <>
-      <section className="pg-presets">
-        <h3 id="presets">Start from a preset</h3>
-        <div role="group" aria-labelledby="presets">
-          {presets.map((item) => (
-            <button
-              key={item.id}
-              aria-pressed={preset === item}
-              onClick={() => apply(item)}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
-        <p role="status">
-          {preset.description +
-            " " +
-            (edits
-              ? `You changed ${edits} ${edits === 1 ? "setting" : "settings"}.`
-              : "No settings changed.")}
-        </p>
       </section>
-      <section>
-        <h3>Look</h3>
-        <div className="pg-choice">
-          Scene
-          <div className="pg-segments" role="group" aria-label="3D scene">
-            {(["daylight", "hall", "alkmaar", "grid"] as const).map(
-              (scene3D) => (
-                <button
-                  key={scene3D}
-                  disabled={transparent}
-                  aria-pressed={o.scene3D === scene3D}
-                  onClick={() => change({ scene3D })}
-                >
-                  {scene3D === "hall"
-                    ? "Hall"
-                    : scene3D === "alkmaar"
-                      ? "Alkmaar"
-                      : scenes[scene3D]}
-                </button>
-              )
-            )}
-          </div>
-        </div>
-        {!narrow && theme}
-      </section>
-      {!narrow && (
-        <>
-          <section>
-            <h3>Layers</h3>
-            {layers}
-          </section>
-          <section>
-            <h3>Flight</h3>
-            {basicFlight}
-          </section>
-        </>
-      )}
-      {Object.entries(groups).map(([name, content]) =>
-        !narrow &&
-        (name === "Layers" || (name === "Flight" && !flight)) ? null : (
-          <details key={name}>
-            <summary>
-              {!narrow && name === "Flight" ? "Flight options" : name}
-              <ChevronDown size={18} />
-            </summary>
-            {content}
-          </details>
-        )
-      )}
     </>
   );
 }

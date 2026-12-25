@@ -135,8 +135,7 @@ export const guides = {
   configuration: {
     group: "Show a track",
     title: "Configuration",
-    description:
-      "Every setting with its default. A setting without a label is on npm. Settings marked Preview need the preview build.",
+    description: "Every setting with its default. All of them are on npm.",
     sections: [
       ...settings.map(
         ({ id, title }) => [id, title, "Viewer settings and defaults."] as const
@@ -216,11 +215,6 @@ export const guides = {
       ],
       ["react", "In React", "Read viewer state with useSyncExternalStore."],
       ["errors", "Errors", "Handle rejected loads and 3D fallback."],
-      [
-        "events",
-        "SDK preview setup",
-        "Install the local viewer and schema packages.",
-      ],
     ],
   },
   backend: {
@@ -419,8 +413,7 @@ export const guides = {
   versions: {
     group: "Help",
     title: "Versions",
-    description:
-      "What you get from npm, what is only in the preview build, and what will still change.",
+    description: "What you get from npm, and how to try the preview build.",
     sections: [
       ["features", "What is where", "Compare SDK features by version."],
       [
@@ -431,8 +424,8 @@ export const guides = {
       ["preview", "Preview build", "Build from the main branch for testing."],
       [
         "planned",
-        "Preview migration",
-        "Check changes to preview names.",
+        "Moving from an earlier preview",
+        "Check which preview names changed.",
         "migration",
       ],
     ],

@@ -1,6 +1,6 @@
 # Viewer demo deployment
 
-The demo is a static developer portal for TrackDraw. The CMS and race event examples simulate project edits in browser memory and never connect to a private API. It includes a transparent hero, a fictional event with switchable qualifying/final layouts, a track briefing, obstacle previews, developer recipes and separate scenario tools. Labels identify the site as a demo and its tracks/events as samples. Examples follow this repository's source, including options that may not yet be released on npm.
+The demo is a static developer portal for TrackDraw. The CMS and race event examples simulate project edits in browser memory and never connect to a private API. It includes a transparent hero, a fictional event with switchable qualifying/final layouts, a track briefing, obstacle previews, developer recipes and separate scenario tools. Labels identify the site as a demo and its tracks/events as samples. Examples follow this repository's source. Install commands use the latest version on npm.
 
 Public demo: [TrackDraw Viewer demo](https://developers.trackdraw.app/).
 
@@ -30,7 +30,7 @@ After publishing, verify the demo identity, qualifying/final switching, 2D/3D co
 
 `.github/workflows/demo.yml` deploys through the GitHub environment `cf-demo` and can run manually with `workflow_dispatch`. Configure repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` for the intended account, using the [Edit Cloudflare Workers API token template](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) scoped to the intended account and the `trackdraw.app` zone. Never copy a local OAuth credential into CI. Environment protection rules can gate publishing independently of package releases.
 
-Pushes to `main` publish automatically through `cf-demo`. Configure its deployment credentials before merging the demo workflow. Deployments run typecheck, lint and tests before building; concurrent publishes are serialized. Pull requests validate the minified site and Wrangler dry-run but do not publish.
+Pushes to `main` publish automatically through `cf-demo`, and so does every successful `Publish to npm` run. The site reads its npm version at build time from the npm registry, or from `TRACKDRAW_VERSION` when set, so a release needs no version edits in `demo/`. Configure its deployment credentials before merging the demo workflow. Deployments run typecheck, lint and tests before building; concurrent publishes are serialized. Pull requests validate the minified site and Wrangler dry-run but do not publish.
 
 The GitHub environment is a deployment/credential boundary. The Cloudflare target remains the dedicated `trackdraw-developers` Worker in `wrangler.demo.jsonc`; no additional Wrangler environment is required for this single demo target. `developers.trackdraw.app` is the primary custom hostname. Keep `viewer.trackdraw.app` attached to the same Worker for permanent redirects. Both hosts map `/develop` directly to `/examples`. Other legacy paths and query strings stay intact. Browsers carry fragments across the redirect.
 

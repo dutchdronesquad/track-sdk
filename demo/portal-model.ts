@@ -199,7 +199,34 @@ export function snippets(options: PresentationOptions, compact = false) {
   };
 }
 
-// Keep the npm starter independent of preview-only flight controls.
+// Drop quotes around option names and put short lists and objects on one line.
+export function formatOptions(code: string) {
+  const inline = (text: string, block: RegExp) =>
+    text.replace(block, (whole, start: string, items: string, end: string) => {
+      const line = start + items.trim().replace(/\s*\n\s*/g, " ") + end;
+      return line.length <= 60 ? line : whole;
+    });
+  // Lists first, so an object that holds only short lists can follow.
+  const lists = inline(code, /^( *"\w+": \[)\n([^[\]{}]+)(\])/gm);
+  return inline(lists, /^( *"\w+": \{)(\n[^{}]+)(\})/gm)
+    .replace(/^( *"\w+": \{)(\S.*\S)(\},?)$/gm, "$1 $2 $3")
+    .replace(/"(\w+)": /g, "$1: ");
+}
+// First and last line of an option, or -1 when the code does not contain it.
+export function settingLines(code: string, name?: string): [number, number] {
+  const lines = code.split("\n");
+  const from = name
+    ? lines.findIndex((line) => new RegExp(`^ *"?${name}"?:`).test(line))
+    : -1;
+  if (from < 0 || !/[[{]$/.test(lines[from])) return [from, from];
+  const indent = lines[from].search(/\S/);
+  const end = lines.findIndex(
+    (line, i) => i > from && line.search(/\S/) === indent
+  );
+  return [from, end < 0 ? from : end];
+}
+
+// Keep the npm starter free of flight controls.
 const starterTrack = layouts[0];
 const starterOptions = {
   initialView: "3d",

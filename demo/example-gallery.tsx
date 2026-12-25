@@ -18,6 +18,7 @@ import season from "./assets/portal/sh-season.webp";
 import analysis from "./assets/portal/sh-analysis.webp";
 import hero from "./assets/portal/sh-hero.webp";
 import "./playground.css";
+import { npmVersion } from "./npm-version";
 import "./example-gallery.css";
 
 const filters = [
@@ -41,7 +42,6 @@ const cards = [
     text: "Flies laps by itself between heats. Nobody has to touch it.",
     setting: "flight.autoplay: true",
     category: "Run an event",
-    preview: true,
     id: "screen",
   },
   {
@@ -74,7 +74,6 @@ const cards = [
     text: "Speed, timeline and camera in the style of your site.",
     setting: "showViewControls: false",
     category: "Build a tool",
-    preview: true,
     id: "custom",
   },
   {
@@ -205,11 +204,6 @@ export function Gallery() {
                 <p>{card.text}</p>
                 <div>
                   <code>{card.setting}</code>
-                  {"preview" in card && (
-                    <>
-                      &nbsp; <span>Preview</span>
-                    </>
-                  )}
                 </div>
               </a>
             ))}
@@ -287,7 +281,6 @@ function Detail({ card }: { card: Card }) {
   const isOverlay = id === "livestream";
   const [active, activate] = useState(false);
   const setup = setups[id];
-  const preview = "preview" in card;
   const [track, select] = useState(projects[1]);
   const files = id === "season" ? [projects[1], projects[0]] : [track];
   const markup =
@@ -339,28 +332,16 @@ function Detail({ card }: { card: Card }) {
             </div>
           ))}
           <h2>Install</h2>
-          {preview && (
-            <p>
-              Preview build required. Clone{" "}
-              <a href="https://github.com/dutchdronesquad/track-sdk">
-                track-sdk
-              </a>{" "}
-              alongside your app and run <code>npm ci</code> there. Then run
-              this in your app.
-            </p>
-          )}
           <ExampleCode
             files={{
-              "": preview
-                ? "npm install ../track-sdk/packages/schema ../track-sdk/packages/viewer"
-                : "npm install @trackdraw/viewer@1.3.0" +
-                  (id === "analysis" ? " @trackdraw/schema@1.3.0" : ""),
+              "":
+                `npm install @trackdraw/viewer@${npmVersion}` +
+                (id === "analysis" ? ` @trackdraw/schema@${npmVersion}` : ""),
             }}
           />
           <p>
-            {preview
-              ? "Save the sample track in your public folder."
-              : "Works with the version on npm. Save the sample track in your public folder."}
+            Works with the version on npm. Save the sample track in your public
+            folder.
           </p>
           {files.map((file) => (
             <button

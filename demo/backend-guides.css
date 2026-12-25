@@ -128,12 +128,6 @@
 .live-or-pinned-guide .backend-code {
   margin: 0;
 }
-.live-or-pinned-guide section p span {
-  font-size: 13px;
-  font-weight: 560;
-  color: var(--td-preview);
-  white-space: nowrap;
-}
 .guide .rest-api-guide > p:first-of-type {
   margin-bottom: 16px;
 }

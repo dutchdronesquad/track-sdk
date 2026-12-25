@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { guides } from "./guides";
 import { github } from "./portal-shell";
 import { ExampleCode } from "./example-panels";
+import { npmVersion } from "./npm-version";
 import "./help-guides.css";
 
 const symptoms = guides.troubleshooting.sections;
@@ -38,9 +39,9 @@ const checks: Record<Symptom, [string, ReactNode][]> = {
     [
       "Does the installed build support the control?",
       <>
-        Expect <code>getState</code> in the preview only. If it is missing, use
-        the <a href="/docs/versions#preview">preview build</a> or remove preview
-        controls.
+        Expect <code>getState</code> on the mounted viewer. If it is missing,{" "}
+        <a href="/docs/versions#install">update both packages</a> to 1.4.0 or
+        later.
       </>,
     ],
   ],
@@ -71,8 +72,11 @@ const checks: Record<Symptom, [string, ReactNode][]> = {
   ],
   flight: [
     [
-      "Which build do you use?",
-      <>Expect the preview build. If not: Flying is not on npm yet.</>,
+      "Which version do you use?",
+      <>
+        Expect 1.4.0 or later. If not:{" "}
+        <a href="/docs/versions#install">Update both packages</a>.
+      </>,
     ],
     [
       "Is there a Race Line in the track?",
@@ -259,9 +263,9 @@ const features = [
   ["Show and replace a track", "mountTrack() setSource()", true],
   ["2D, 3D, scenes and transparent", "scene3D presentation", true],
   ["Read and validate files", "@trackdraw/schema", true],
-  ["Fly the lap", "flight", false],
-  ["Your own controls", "getState() on() flight camera", false],
-  ["TypeScript client for servers", "@trackdraw/viewer/server", false],
+  ["Fly the lap", "flight", true],
+  ["Your own controls", "getState() on() flight camera", true],
+  ["TypeScript client for servers", "@trackdraw/viewer/server", true],
 ] as const;
 const planned = [
   ["flight.seek(0.5)", "flight.seek(seconds)"],
@@ -283,7 +287,7 @@ export function Versions() {
     <>
       <div id="features" role="table" aria-label="What is where">
         <div role="row">
-          {["", "Name in the SDK", "npm 1.3.0", "Preview build"].map(
+          {["", "Name in the SDK", `npm ${npmVersion}`, "Preview build"].map(
             (label) => (
               <span
                 key={label}
@@ -317,15 +321,15 @@ export function Versions() {
         </p>
         <ExampleCode
           files={{
-            "": "npm install @trackdraw/viewer@1.3.0 @trackdraw/schema@1.3.0",
+            "": `npm install @trackdraw/viewer@${npmVersion} @trackdraw/schema@${npmVersion}`,
           }}
         />
       </section>
       <section>
         <h2 id="preview">Try the preview build</h2>
         <p>
-          For testing only, because names will change. Build it from the main
-          branch next to your project.
+          For testing what is not on npm yet. Names can still change. Build it
+          from the main branch next to your project.
         </p>
         <ExampleCode
           files={{
@@ -340,17 +344,17 @@ export function Versions() {
         />
       </section>
       <section>
-        <h2 id="planned">Preview migration</h2>
+        <h2 id="planned">Moving from an earlier preview</h2>
         <p>
           <a href={github + "/issues/83"}>
-            Options from 1.3.0 keep working in every 1.x version. Preview names
-            on the left are replaced.
+            Released options keep working in every 1.x version. The names on the
+            left only existed in preview builds before 1.4.0.
           </a>
         </p>
         <div role="table" aria-label="Preview changes">
           <div role="row">
             <span role="columnheader">Earlier preview</span>
-            <span role="columnheader">Current preview</span>
+            <span role="columnheader">On npm since 1.4.0</span>
           </div>
           {planned.map(([before, after]) => (
             <div role="row" key={before}>

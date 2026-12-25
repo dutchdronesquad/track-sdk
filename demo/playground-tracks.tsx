@@ -1,24 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
+import { downloadSample } from "./examples";
 import { HeaderIcon } from "./header-icon";
 import { playgroundTracks as layouts } from "./portal-model";
-import breakwater from "./race-event/breakwater.snapshot.json";
 import { checkFile } from "./track-check";
 import "./playground-tracks.css";
 
 type Layout = (typeof layouts)[number];
+/** File name of a sample, used by the download and the copied code. */
+export const sampleFile = (layout: Layout) => layout.id + ".snapshot.json";
 type Problem = { name: string; detail: string };
 const samples = [
-  ["harbour", "46 × 32 m, outdoor"],
-  ["breakwater", "46 × 32 m, outdoor"],
-  ["club", "24 × 14 m, indoor"],
-  ["no-line", "To test a missing flight"],
+  ["harbour", "outdoor"],
+  ["breakwater", "outdoor"],
+  ["club", "indoor"],
+  ["no-line", "to test a missing flight"],
   ["technical", ""],
   ["circuit", ""],
-];
+].map(([id, detail]) => {
+  const track = layouts.find((l) => l.id === id)!;
+  const { width, height } = track.design.field;
+  const size = `${width} × ${height} m`;
+  return { track, detail: detail ? size + ", " + detail : size };
+});
 
 export function useLocalTrack() {
-  const [loaded, setFile] = useState<{ file: File; breakwater: boolean }>();
+  const [file, setFile] = useState<File>();
   const [problem, report] = useState<Problem>();
   const request = useRef(0);
   const clear = useCallback(() => {
@@ -58,12 +65,7 @@ export function useLocalTrack() {
       return false;
     }
     report(undefined);
-    // Only the unchanged sample can use its bundled preview. A filename or a
-    // claimed snapshot ID alone cannot identify the contents of a local file.
-    const sample =
-      !next.name.toLowerCase().endsWith(".zip") &&
-      JSON.stringify(JSON.parse(text)) === JSON.stringify(breakwater);
-    setFile({ file: next, breakwater: sample });
+    setFile(next);
     return true;
   }
   const alert = problem && (
@@ -84,8 +86,7 @@ export function useLocalTrack() {
     </div>
   );
   return {
-    file: loaded?.file,
-    breakwater: loaded?.breakwater,
+    file,
     load,
     clear,
     alert,
@@ -95,16 +96,16 @@ export function useLocalTrack() {
 export function TrackPicker({
   layout,
   choose,
+  loaded,
   local,
-  narrow,
 }: {
   layout: Layout;
   choose: (next: Layout) => void;
+  /** Runs after a local file replaces the track. */
+  loaded: () => void;
   local: ReturnType<typeof useLocalTrack>;
-  narrow: boolean;
 }) {
   const [open, toggle] = useState(false);
-  const [more, expand] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -130,7 +131,10 @@ export function TrackPicker({
     };
   }, [open]);
   async function read(file?: File) {
-    if (file && (await local.load(file))) close();
+    if (file && (await local.load(file))) {
+      loaded();
+      close();
+    }
   }
   return (
     <div ref={root} className="pg-track">
@@ -143,7 +147,7 @@ export function TrackPicker({
       >
         {local.file && <HeaderIcon name="file" size={16} />}
         <span>{local.file?.name ?? layout.name}</span>
-        <ChevronDown size={narrow ? 16 : 15} />
+        <ChevronDown size={15} />
       </button>
       {open && (
         <div role="dialog" aria-label="Choose a track" className="pg-picker">
@@ -155,9 +159,9 @@ export function TrackPicker({
               void read(e.dataTransfer.files[0]);
             }}
           >
-            <h3>Drop a snapshot or archive here</h3>
+            <h2>Drop your own track here</h2>
             <p title="In TrackDraw Studio, choose Export, then Viewer snapshot or offline archive.">
-              JSON or .tdviewer.zip
+              Snapshot JSON or .tdviewer.zip
             </p>
             <span id="pg-export-help" hidden>
               Export a Viewer snapshot or offline archive from TrackDraw Studio.
@@ -179,6 +183,7 @@ export function TrackPicker({
               Choose a file
             </button>
           </div>
+          {local.alert}
           <div className="pg-private">
             <HeaderIcon name="lock" size={17} />
             <span>
@@ -186,35 +191,37 @@ export function TrackPicker({
               shared links, and gone after a reload.
             </span>
           </div>
-          {narrow && local.alert}
           <div className="pg-samples">
-            <button
-              aria-expanded={more}
-              title="Show additional sample tracks"
-              onClick={() => expand(!more)}
-            >
-              Sample tracks
-            </button>
-            {samples.slice(0, more ? samples.length : 4).map(([id, detail]) => {
-              const item = layouts.find((l) => l.id === id)!;
-              return (
+            <h2>Sample tracks</h2>
+            {samples.map(({ track, detail }) => (
+              <div key={track.id}>
                 <button
-                  key={id}
+                  aria-current={
+                    (!local.file && layout.id === track.id) || undefined
+                  }
                   onClick={() => {
                     local.clear();
-                    choose(item);
+                    choose(track);
                     close();
                   }}
                 >
-                  {item.name}
-                  {detail && <span>{detail}</span>}
+                  {track.name}
+                  <span>{detail}</span>
                 </button>
-              );
-            })}
+                <button
+                  aria-label={"Download " + track.name}
+                  title="Download the snapshot"
+                  onClick={() =>
+                    downloadSample(track.design, sampleFile(track))
+                  }
+                >
+                  <Download size={16} aria-hidden />
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       )}
-      {narrow && !open && local.alert}
     </div>
   );
 }
