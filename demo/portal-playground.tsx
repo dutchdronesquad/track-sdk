@@ -1,60 +1,76 @@
 import { useEffect, useMemo, useState } from "react";
+import type { PresentationOptions } from "@trackdraw/schema/presentation";
 import { HeaderIcon } from "./header-icon";
-import { Download } from "lucide-react";
-import { downloadSample, sampleSnapshot } from "./examples";
+import { sampleSnapshot } from "./examples";
 import {
   layouts,
-  startingOptions,
   narrowCamera,
   wideCamera,
   readPlayground,
   playgroundPath,
-  snippets,
   displayOptions,
 } from "./portal-model";
 import { Screen, CopyButton, useViewer } from "./portal-viewer";
 import { useNarrow } from "./portal-settings";
-import { presets, selectedPreset, type Preset } from "./playground-presets";
-import { Explorer, Events, Playback, playbackHint } from "./portal-explorer";
+import {
+  changedSettings,
+  presets,
+  selectedPreset,
+  type Preset,
+} from "./playground-presets";
+import { Explorer, Playback, playbackHint } from "./portal-explorer";
+import { PlaygroundOptions } from "./playground-options";
+import { ControlsCode, PlaygroundCode, type Format } from "./playground-code";
+import { sampleFile, TrackPicker, useLocalTrack } from "./playground-tracks";
 import "./playground.css";
 
-import { PlaygroundOptions } from "./playground-options";
-import { PlaygroundCode } from "./playground-code";
-import { TrackPicker, useLocalTrack } from "./playground-tracks";
-
-import liveLight from "./assets/portal/live-light.webp";
-import liveDark from "./assets/portal/live-dark.webp";
-import pglight from "./assets/portal/pg-light.webp";
-import pgdark from "./assets/portal/pg-dark.webp";
-import pgmlight from "./assets/portal/pgm-light.webp";
-import pgmdark from "./assets/portal/pgm-dark.webp";
-import flylight from "./assets/portal/fly-light.webp";
-import flydark from "./assets/portal/fly-dark.webp";
-import flymlight from "./assets/portal/flym-light.webp";
-import flymdark from "./assets/portal/flym-dark.webp";
-const pictures: Record<string, string> = {
-  "pg-light": pglight,
-  "pg-dark": pgdark,
-  "pgm-light": pgmlight,
-  "pgm-dark": pgmdark,
-  "fly-light": flylight,
-  "fly-dark": flydark,
-  "flym-light": flymlight,
-  "flym-dark": flymdark,
+type Camera = NonNullable<PresentationOptions["camera3D"]>;
+type Edit = {
+  options: PresentationOptions;
+  preset: Preset;
+  label: string;
+  setting?: string;
 };
-function defaults() {
-  const dark =
-    getComputedStyle(document.documentElement).colorScheme === "dark";
+const siteTheme = () =>
+  getComputedStyle(document.documentElement).colorScheme === "dark"
+    ? "dark"
+    : "light";
+// Interactive opens in the scene that suits the site theme. Every preset keeps
+// that theme, so the viewer matches the page until someone chooses otherwise.
+function presetOptions(preset: Preset): PresentationOptions {
+  const theme = siteTheme();
   return {
-    layout: layouts.find((l) => l.id === "harbour")!,
-    options: {
-      ...startingOptions,
-      scene3D: dark ? ("hall" as const) : ("daylight" as const),
-      theme: dark ? ("dark" as const) : ("light" as const),
-    },
-    invalid: false,
+    ...preset.options,
+    ...(preset.id === "interactive"
+      ? { scene3D: theme === "dark" ? "hall" : "daylight" }
+      : {}),
+    theme,
   };
 }
+const harbour = layouts.find((l) => l.id === "harbour")!;
+const harbourCamera: Camera = { position: [23, 31, 46], target: [23, 0, 18] };
+const harbourPhoneCamera: Camera = {
+  position: [23, 41, 58],
+  target: [23, 0, 18],
+};
+const round = (value: number) => Math.round(value * 10) / 10;
+// The sample angles fill a viewer of about 5:4. Step back when it is taller, so
+// the whole course stays in view on small windows and at phone width.
+function frame({ position, target }: Camera, phone: boolean): Camera {
+  const height = Math.max(560, innerHeight - 64) - 56;
+  const panel = innerWidth >= 1800 ? 480 : innerWidth > 1100 ? 440 : 360;
+  const aspect = phone
+    ? 390 / Math.min(724, height - 32)
+    : (innerWidth - panel) / height;
+  const step = Math.max(1, 1.25 / aspect);
+  return {
+    position: position.map((value, i) =>
+      Math.round(target[i] + (value - target[i]) * step)
+    ) as Camera["position"],
+    target,
+  };
+}
+
 export function Playground({
   startWithControls = false,
 }: {
@@ -64,18 +80,20 @@ export function Playground({
     const query = new URLSearchParams(location.search);
     return query.has("options") || query.has("track")
       ? readPlayground(location.search)
-      : defaults();
+      : {
+          layout: harbour,
+          options: presetOptions(presets[0]),
+          invalid: false,
+        };
   });
-  const [controls, showControls] = useState(
+  const [tab, open] = useState<"settings" | "controls" | "code">(() =>
     startWithControls ||
-      new URLSearchParams(location.search).get("tab") === "controls"
+    new URLSearchParams(location.search).get("tab") === "controls"
+      ? "controls"
+      : "settings"
   );
-
+  const controls = tab === "controls";
   const local = useLocalTrack();
-
-  const [preview, setPreview] = useState(
-    () => !location.search || location.search === "?tab=controls"
-  );
   const [layout, choose] = useState(initial.layout);
   const [options, set] = useState(initial.options);
   const [preset, pick] = useState(() =>
@@ -83,42 +101,40 @@ export function Playground({
       ? presets[0]
       : selectedPreset(location.search, initial.options)
   );
+  const [edits, setEdits] = useState<Edit[]>([]);
+  const last = edits.at(-1);
+  // Saving the current angle must not reload a viewer that already shows it.
+  const [saved, keep] = useState<{ camera: Camera; shown?: Camera }>();
 
   const transparent = options.presentation === "transparent";
-  const [format, select] =
-    useState<keyof ReturnType<typeof snippets>>("JavaScript");
-  const [width, resize] = useState(() => {
-    const value = new URLSearchParams(location.search).get("width");
-    return value === "mobile" || value === "desktop" ? value : "fit";
-  });
-  const phone = width === "mobile";
+  const [format, select] = useState<Format>("JavaScript");
+  const [phone, setPhone] = useState(
+    () => new URLSearchParams(location.search).get("width") === "mobile"
+  );
   const [invalid, warn] = useState(initial.invalid);
   const [revision, reset] = useState(0);
   const narrow = useNarrow();
-  const display = useMemo(
-    () =>
-      transparent || local.file || layout.id === "club"
-        ? options
-        : {
-            ...options,
-            camera3D:
-              options.camera3D ??
-              (layout.id === "harbour" || layout.id === "no-line"
-                ? ({
-                    position: phone || narrow ? [23, 41, 54] : [23, 32, 48],
-                    target: [23, 0, 16.5],
-                  } as typeof wideCamera)
-                : phone || narrow
-                  ? narrowCamera
-                  : wideCamera),
-          },
-    [local.file, options, phone, narrow, transparent, layout.id]
-  );
+  const display = useMemo(() => {
+    // Local files and the small indoor course use the viewer's own framing.
+    if (options.camera3D || transparent || local.file || layout.id === "club")
+      return options;
+    const onHarbour = layout.id === "harbour" || layout.id === "no-line";
+    return {
+      ...options,
+      camera3D: narrow
+        ? onHarbour
+          ? harbourPhoneCamera
+          : narrowCamera
+        : frame(onHarbour ? harbourCamera : wideCamera!, phone),
+    };
+  }, [local.file, options, narrow, phone, transparent, layout.id]);
+  const camera3D =
+    saved && saved.camera === display.camera3D ? saved.shown : display.camera3D;
   const path =
     playgroundPath(layout.id, options) +
     "&preset=" +
     preset.id +
-    (width === "fit" ? "" : "&width=" + width) +
+    (phone ? "&width=mobile" : "") +
     (controls ? "&tab=controls" : "");
   useEffect(() => {
     history.replaceState(history.state, "", path);
@@ -130,6 +146,7 @@ export function Playground({
   const settings = useMemo(
     () => ({
       ...display,
+      camera3D,
       // Controls supplies its own transport and view buttons for the same session.
       ...(controls && !transparent
         ? {
@@ -146,232 +163,232 @@ export function Playground({
           : ("2d" as const)),
       onViewChange: (initialView: "2d" | "3d") =>
         set((prev) => ({ ...prev, initialView })),
-      onSceneChange: (scene3D: typeof options.scene3D) =>
+      onSceneChange: (scene3D: PresentationOptions["scene3D"]) =>
         set((prev) => ({ ...prev, scene3D })),
     }),
-    [source, display, controls, transparent]
+    [source, display, camera3D, controls, transparent]
   );
-  const session = useViewer(settings, true, revision);
-  const { state, handle, error } = session;
-  const [engaged, engage] = useState(false);
-  const poster =
-    !engaged &&
-    preview &&
-    (!local.file || (local.breakwater && !narrow && !controls)) &&
-    !error &&
-    (!state || state.available3D);
-  const picture =
-    (controls ? "fly" : "pg") +
-    (narrow ? "m" : "") +
-    "-" +
-    (options.theme === "dark" ? "dark" : "light");
-  const pictureUrl = local.breakwater
-    ? options.theme === "dark"
-      ? liveDark
-      : liveLight
-    : pictures[picture];
-  const flightPreview =
-    poster && controls && state?.cameraReady && state.flightAvailable;
-  useEffect(() => {
-    if (!flightPreview) return;
-    const viewer = handle.current;
-    if (viewer) viewer.flight.seek(viewer.getState().durationSeconds * 0.18);
-  }, [flightPreview, handle]);
-  const viewer = {
-    ...session,
-    command: (value: string) => {
-      setPreview(false);
-      session.command(value);
-    },
-    clear: () => {
-      setPreview(false);
-      session.clear();
-    },
-  };
+  const viewer = useViewer(settings, true, revision);
+  const { state, handle } = viewer;
 
-  function apply(next: Preset, settings = next.options) {
-    setPreview(false);
+  function remember(label: string, setting?: string) {
+    setEdits((prev) => {
+      // One Undo takes back a whole drag on the speed slider.
+      if (label === "Speed" && prev.at(-1)?.label === label) return prev;
+      return [...prev.slice(-49), { options, preset, label, setting }];
+    });
+  }
+  function change(patch: PresentationOptions, label: string) {
+    remember(label, Object.keys(patch)[0]);
+    set({ ...options, ...patch });
+  }
+  function apply(next: Preset) {
+    remember("Preset");
     pick(next);
-    set(settings);
+    set(presetOptions(next));
     reset((n) => n + 1);
     warn(false);
   }
-  const hint = options.flight ? playbackHint(viewer, options) : "";
-  const change = (patch: typeof options) => {
-    setPreview(false);
-    set({ ...options, ...patch });
-  };
+  function undo() {
+    if (!last) return;
+    setEdits(edits.slice(0, -1));
+    set(last.options);
+    pick(last.preset);
+    if (last.label === "Preset") reset((n) => n + 1);
+  }
+  function restart() {
+    local.clear();
+    choose(harbour);
+    pick(presets[0]);
+    set(presetOptions(presets[0]));
+    setEdits([]);
+    keep(undefined);
+    setPhone(false);
+    select("JavaScript");
+    reset((n) => n + 1);
+    warn(false);
+  }
+  // A saved angle belongs to one track.
+  function dropCamera() {
+    const without = ({ camera3D: _, ...rest }: PresentationOptions) => rest;
+    keep(undefined);
+    set(without);
+    setEdits((prev) =>
+      prev
+        .filter((edit) => edit.setting !== "camera3D")
+        .map((edit) => ({ ...edit, options: without(edit.options) }))
+    );
+  }
+  const canSave =
+    state?.view === "3d" &&
+    state.cameraReady &&
+    state.cameraMode !== "flight" &&
+    state.cameraMode !== "paused";
+  function saveCamera() {
+    const pose = handle.current?.camera.getPose();
+    if (!pose) return;
+    const camera: Camera = {
+      position: pose.position.map(round) as Camera["position"],
+      target: pose.target.map(round) as Camera["target"],
+    };
+    keep({ camera, shown: camera3D });
+    change({ camera3D: camera }, "Camera angle");
+  }
+  const count = changedSettings(options, presetOptions(preset));
+  const status = last
+    ? last.label + " changed"
+    : count
+      ? `${count} ${count === 1 ? "setting" : "settings"} changed`
+      : "";
+  const hint = controls || options.flight ? playbackHint(viewer, options) : "";
+  const visibleOptions = useMemo(() => {
+    const { camera3D: camera, ...rest } = displayOptions(display);
+    return camera ? { ...rest, camera3D: camera } : rest;
+  }, [display]);
   const trackPicker = (
     <TrackPicker
       layout={layout}
       local={local}
-      narrow={narrow}
+      loaded={dropCamera}
       choose={(item) => {
-        setPreview(false);
+        dropCamera();
         choose(item);
       }}
     />
   );
-  const visibleOptions = useMemo(() => displayOptions(display), [display]);
-  const inspector = { viewer, options, change };
+  const actions = (
+    <>
+      <button
+        className="pg-action"
+        aria-label="Reset"
+        title="Restore Harbour Loop and the starting settings"
+        onClick={restart}
+      >
+        <HeaderIcon name="reset" size={16} />
+        <span>Reset</span>
+      </button>
+      <CopyButton
+        share
+        label={local.file ? "Share settings" : "Share"}
+        text={location.origin + path}
+      />
+    </>
+  );
+  const code = (
+    <PlaygroundCode
+      source={
+        !local.file
+          ? "/" + sampleFile(layout)
+          : local.file.name.toLowerCase().endsWith(".zip")
+            ? "/path/to/your-track.tdviewer.zip"
+            : "/path/to/your-track.snapshot.json"
+      }
+      local={!!local.file}
+      narrow={narrow}
+      options={visibleOptions}
+      format={format}
+      select={select}
+      setting={last?.setting}
+    />
+  );
+  // Code has its own tab on phones only.
+  const current = tab === "code" && !narrow ? "settings" : tab;
   return (
-    <main className={controls ? "playground pg-controls" : "playground"}>
+    <main className="playground" data-tab={current}>
       <h1 className="visually-hidden">Playground</h1>
-      <header>
-        <div
-          className="pg-segments pg-mode"
-          role="group"
-          aria-label="Playground mode"
-        >
-          <button
-            aria-pressed={!controls}
-            onClick={() => {
-              if (flightPreview) handle.current?.flight.stop();
-              showControls(false);
-            }}
-          >
-            Configure
-          </button>
-          <button aria-pressed={controls} onClick={() => showControls(true)}>
-            Controls
-          </button>
-        </div>
-        {!narrow && trackPicker}
+      <div className="pg-view">
         {!narrow && (
-          <div className="pg-segments" role="group" aria-label="Preview width">
-            {(["fit", "desktop", "mobile"] as const).map((size, i) => (
-              <button
-                key={size}
-                aria-pressed={width === size}
-                onClick={() => {
-                  setPreview(false);
-                  resize(size);
-                }}
-              >
-                {["Fit", "Desktop", "Phone"][i]}
+          <div className="pg-bar">
+            {trackPicker}
+            <div
+              className="pg-segments"
+              role="group"
+              aria-label="Preview width"
+            >
+              <button aria-pressed={!phone} onClick={() => setPhone(false)}>
+                Full width
               </button>
-            ))}
+              <button aria-pressed={phone} onClick={() => setPhone(true)}>
+                Phone
+              </button>
+            </div>
+            {actions}
           </div>
         )}
-        <button
-          className="pg-reset"
-          aria-label="Reset"
-          title="Restore Harbour Loop, Interactive settings and JavaScript at full width"
-          onClick={() => {
-            const fresh = defaults();
-            local.clear();
-            choose(fresh.layout);
-            apply(presets[0], fresh.options);
-            engage(false);
-            setPreview(true);
-            resize("fit");
-            select("JavaScript");
-          }}
+        {invalid && (
+          <p role="alert" className="pg-hint">
+            This link had invalid options. Showing the default settings.
+          </p>
+        )}
+        <div
+          className={
+            "pg-stage" +
+            (phone && !narrow ? " mobile" : "") +
+            (transparent ? " checkerboard" : "")
+          }
         >
-          <HeaderIcon name="reset" size={16} />
-          <span>Reset</span>
-        </button>
-        <CopyButton
-          share
-          label={local.file ? "Share settings" : "Share"}
-          text={location.origin + path}
-        />
-      </header>
-      {invalid && (
-        <p role="alert">
-          This link had invalid options. Showing the default settings.
-        </p>
-      )}
-      <div className="pg-layout">
-        <div className="pg-output">
-          <div
-            className={
-              "pg-stage " +
-              (local.file && !controls ? "pg-local " : "") +
-              (narrow ? "fit" : width) +
-              (transparent ? " checkerboard" : "")
-            }
-          >
-            <Screen
-              host={viewer.host}
-              error={viewer.error}
-              state={viewer.state}
-              poster={poster ? pictureUrl : undefined}
-              onPosterDismiss={() => engage(true)}
-            />
-            {!narrow && local.alert}
-          </div>
-          {controls ? (
-            <Playback {...inspector} />
-          ) : (
-            hint && (
-              <p role="status" className="playback-hint">
-                {hint}
-              </p>
-            )
-          )}
-          <div className="pg-bottom">
-            <PlaygroundCode
-              controls={controls}
-              local={local.file}
-              initial={preview}
-              narrow={narrow}
-              options={visibleOptions}
-              format={format}
-              select={select}
-            />
-            {controls && !narrow && <Events viewer={viewer} />}
-          </div>
+          <Screen host={viewer.host} error={viewer.error} state={state} />
         </div>
-        <aside className={controls ? "pg-inspector" : "pg-settings"}>
-          {narrow && !controls && (
-            <section>
-              <h3>Track</h3>
-              {trackPicker}
-            </section>
-          )}
-          {controls ? (
-            <Explorer {...inspector} />
-          ) : (
-            <PlaygroundOptions
-              options={options}
-              preset={preset}
-              initial={preview}
-              apply={apply}
-              change={change}
-              narrow={narrow}
-            />
-          )}
-          {narrow && controls && (
-            <>
-              <Events viewer={viewer} />
-              {trackPicker}
-            </>
-          )}
-          {narrow && !controls && (
-            <div className="pg-notice">
-              Only what differs from the default is shown.
-            </div>
-          )}
-          <div className="pg-tools">
-            <button
-              onClick={() =>
-                downloadSample(
-                  layout.design,
-                  preview ? "harbour.snapshot.json" : undefined
+        {controls && !hint && <Playback viewer={viewer} options={options} />}
+        {hint && (
+          <p role="status" className="pg-hint playback-hint">
+            {hint}
+          </p>
+        )}
+      </div>
+      <div className="pg-panel">
+        <div className="pg-tabs">
+          <div role="group" aria-label="Playground panel">
+            {(["settings", "controls", "code"] as const).map(
+              (name) =>
+                (narrow || name !== "code") && (
+                  <button
+                    key={name}
+                    aria-pressed={current === name}
+                    onClick={() => open(name)}
+                  >
+                    {name[0].toUpperCase() + name.slice(1)}
+                  </button>
                 )
-              }
-            >
-              <Download size={15} /> Sample JSON
-            </button>
-            <a href="/docs/versions#install">Install the SDK</a>
-            <p>
-              Serve {preview ? "harbour.snapshot.json" : "track.snapshot.json"}{" "}
-              next to your page. Reset restores Harbour Loop and the starting
-              settings.
-            </p>
+            )}
           </div>
-        </aside>
+          {narrow && actions}
+        </div>
+        {current !== "code" && (
+          <div className="pg-scroll" key={current}>
+            {controls ? (
+              <Explorer viewer={viewer} options={options} />
+            ) : (
+              <PlaygroundOptions
+                options={options}
+                change={change}
+                preset={preset}
+                apply={apply}
+                changed={last?.label}
+                status={status}
+                undo={last && undo}
+                saveCamera={canSave ? saveCamera : undefined}
+                clearCamera={
+                  options.camera3D &&
+                  (() => change({ camera3D: undefined }, "Camera angle"))
+                }
+              >
+                {narrow && (
+                  <section className="pg-row pg-track-row">
+                    <h2>Track</h2>
+                    {trackPicker}
+                  </section>
+                )}
+              </PlaygroundOptions>
+            )}
+            {narrow && controls && <ControlsCode viewer={viewer} narrow />}
+          </div>
+        )}
+        {(!narrow || current === "code") && (
+          <div className="pg-dock">
+            {controls ? <ControlsCode viewer={viewer} narrow={false} /> : code}
+          </div>
+        )}
       </div>
     </main>
   );
