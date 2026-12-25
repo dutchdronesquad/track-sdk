@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import type { FieldSpec } from "../types";
 
-import { alkmaarFloor, wallSegments, eave } from "./alkmaar-shell";
+import { alkmaarFloor } from "./alkmaar-shell";
+import { wallSegments, eave } from "@trackdraw/schema/geometry/alkmaar-shell";
 import { structure } from "./hall-structure";
 import {
   createVelodrome,

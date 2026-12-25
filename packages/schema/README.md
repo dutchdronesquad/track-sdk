@@ -115,6 +115,8 @@ The first argument measures metres clockwise along the 250 m lap from the middle
 
 The module also exports the preview bounds (`alkmaarViewSize`) and safety net layout (`alkmaarNets`). The banking profile, bend radius and building envelope are visual estimates.
 
+The estimated building layout is available from `@trackdraw/schema/geometry/alkmaar-shell`. The wall perimeter uses horizontal XZ coordinates in metres from the centre. Each wall’s `clearance(x, z)` is positive inside. Use `roofHeight(z)` for the central pitch and `roofFacet(a, b, c).heightAt(x, z)` for a folded panel with XYZ vertices and vertical Y. Points outside that triangle return `undefined`.
+
 ## Geometry fixtures for Node.js tests
 
 Import `geometryFixtures` and `poseSettings` from `@trackdraw/schema/testing/geometry` in a test runner. The package root and the viewer do not import these fixtures. Browser resolution of this subpath is disabled.

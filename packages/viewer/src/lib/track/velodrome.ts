@@ -12,11 +12,11 @@ import {
 } from "@trackdraw/schema/geometry/alkmaar";
 import {
   roofHeight,
-  roofPanels,
   eave,
   perimeter,
   type wallSegments,
-} from "./alkmaar-shell";
+} from "@trackdraw/schema/geometry/alkmaar-shell";
+import { roofPanels } from "./alkmaar-shell";
 import { structure } from "./hall-structure";
 
 export function paintInfield(ctx: CanvasRenderingContext2D, lines = false) {

@@ -1,40 +1,12 @@
 import * as THREE from "three";
 import {
-  alkmaarDimensions,
-  pillarOffset,
-} from "@trackdraw/schema/geometry/alkmaar";
+  perimeter,
+  eave,
+  roofFacet,
+  roofSection,
+  mixRoofPoint,
+} from "@trackdraw/schema/geometry/alkmaar-shell";
 import type { structure } from "./hall-structure";
-
-// Approximate plan in metres, with the ridge along X. Each turn ends at a
-// point between two diagonal walls. The two longer walls carry the stands.
-export const perimeter: THREE.Vector2Tuple[] = [
-  [-27, -39],
-  [27, -39],
-  [42, -32],
-  [60, 0],
-  [42, 32],
-  [27, 39],
-  [-27, 39],
-  [-42, 32],
-  [-60, 0],
-  [-42, -32],
-];
-export const wallSegments = perimeter.map(([x, z], i) => {
-  const [endX, endZ] = perimeter[(i + 1) % perimeter.length];
-  const dx = endX - x,
-    dz = endZ - z;
-  const length = Math.hypot(dx, dz);
-  const nx = -dz / length,
-    nz = dx / length;
-  return {
-    length,
-    stands: dz === 0,
-    centerX: x + dx / 2,
-    centerZ: z + dz / 2,
-    yaw: Math.atan2(nx, nz),
-    clearance: (px: number, pz: number) => (px - x) * nx + (pz - z) * nz,
-  };
-});
 
 export function alkmaarFloor() {
   const shape = new THREE.Shape(
@@ -48,11 +20,6 @@ export function alkmaarFloor() {
 }
 
 type Point = THREE.Vector3Tuple;
-// Published clear height at the ridge. Eave and fold heights are estimates.
-export const ridgeHeight = alkmaarDimensions.ceilingHeight;
-export const roofHeight = (z: number) => ridgeHeight - Math.abs(z) * 0.11;
-export const eave = 7.25;
-
 // A pitched central lantern and two fans of folded steel roof panels.
 // Valleys sit between the ridges radiating from each column. The outer
 // skirt ends at the same vertices as the walls and the floor.
@@ -66,18 +33,8 @@ export function roofPanels(
   // across a single bend, especially beneath the folds in the roof.
   const facets: Array<(x: number, z: number) => number | undefined> = [];
   function face(a: Point, b: Point, c: Point, color: number, outer = 0xdde1e6) {
-    const dx = b[0] - a[0],
-      dz = b[2] - a[2],
-      ex = c[0] - a[0],
-      ez = c[2] - a[2];
-    const det = dx * ez - ex * dz;
-    facets.push((x, z) => {
-      const u = ((x - a[0]) * ez - (z - a[2]) * ex) / det;
-      const v = ((z - a[2]) * dx - (x - a[0]) * dz) / det;
-      if (u >= -1e-6 && v >= -1e-6 && u + v <= 1.000001)
-        return a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]);
-    });
-    const outside = det < 0 ? [a, b, c] : [a, c, b];
+    const { heightAt, vertices: outside } = roofFacet(a, b, c);
+    facets.push(heightAt);
     const tint = new THREE.Color(color);
     for (const p of [...outside].reverse()) {
       vertices.push(...p);
@@ -93,23 +50,20 @@ export function roofPanels(
     face(a, b, c, color, 0xbecdd5);
     face(a, c, d, color, 0xbecdd5);
   }
-  const mix = (a: Point, b: Point, t: number): Point => [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-  ];
-  const ridge = pillarOffset;
-  const innerTip = 4;
-  const tipHeight = roofHeight(32);
-  for (const side of [-1, 1]) {
-    const at = (x: number, z: number): Point => [x, roofHeight(z), side * z];
-    const lip = (x: number): Point => [x, eave, side * 39];
-    const left = at(-ridge, 0),
-      right = at(ridge, 0);
-    const innerLeft = at(-innerTip, 32),
-      innerRight = at(innerTip, 32);
-    const l = mix(left, innerLeft, 13 / 32),
-      r = mix(right, innerRight, 13 / 32);
+  for (const side of [-1, 1] as const) {
+    const {
+      at,
+      lip,
+      left,
+      right,
+      innerLeft,
+      innerRight,
+      l,
+      r,
+      ridge,
+      innerTip,
+      wing: wingPoints,
+    } = roofSection(side);
     quad(left, right, r, l, 0xadb9cd);
     face(l, r, innerRight, 0x817e79, 0xdbdfe3);
     face(l, innerRight, innerLeft, 0x817e79, 0xe6e8ed);
@@ -120,15 +74,9 @@ export function roofPanels(
         const x = ridge - ((ridge - innerTip) * z) / 32;
         beam(0xa19995, at(-x, z), at(x, z), 0.075, 0.13);
       }
-    for (const end of [-1, 1]) {
-      const peak: Point = [end * ridge, ridgeHeight, 0];
-      const inner = at(end * innerTip, 32);
-      const outer: Point = [end * 41, tipHeight, side * 30];
-      const nose: Point = [end * 58, tipHeight, 0];
-      const corner: Point = [end * 42, eave, side * 32];
-      const tip: Point = [end * 60, eave, 0];
-      const shoulder: Point = [end * 24, 8.18, side * 18];
-      const valley: Point = [end * 41, 8.14, side * 10];
+    for (const end of [-1, 1] as const) {
+      const { peak, inner, outer, nose, corner, tip, shoulder, valley } =
+        wingPoints(end);
       function wing(a: Point, v: Point, b: Point) {
         face(peak, a, v, 0x837d76, 0xf1f3f5);
         face(peak, v, b, 0x666163, 0xc0c7d1);
@@ -137,8 +85,20 @@ export function roofPanels(
         if (full)
           for (let j = 1; j < 24; j++) {
             const t = j / 24;
-            beam(0xa19890, mix(peak, a, t), mix(peak, v, t), 0.07, 0.1);
-            beam(0x928981, mix(peak, v, t), mix(peak, b, t), 0.07, 0.1);
+            beam(
+              0xa19890,
+              mixRoofPoint(peak, a, t),
+              mixRoofPoint(peak, v, t),
+              0.07,
+              0.1
+            );
+            beam(
+              0x928981,
+              mixRoofPoint(peak, v, t),
+              mixRoofPoint(peak, b, t),
+              0.07,
+              0.1
+            );
           }
       }
       wing(inner, shoulder, outer);

@@ -7,6 +7,7 @@ export default defineConfig({
     presentation: "src/presentation.ts",
     "appearance/registry": "src/appearance/registry.ts",
     "geometry/alkmaar": "src/geometry/alkmaar.ts",
+    "geometry/alkmaar-shell": "src/geometry/alkmaar-shell.ts",
     "geometry/frame-gate": "src/geometry/frame-gate.ts",
     "geometry/race-line-arrows": "src/geometry/race-line-arrows.ts",
     "geometry/race-line-metrics": "src/geometry/race-line-metrics.ts",
