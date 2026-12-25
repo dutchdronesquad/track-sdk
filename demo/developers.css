@@ -14,7 +14,7 @@
   font-display: swap;
 }
 .portal,
-.demo-sheet.portal-menu {
+.portal-menu-panel {
   background: var(--td-background);
   color: var(--td-text);
   font: 16px/1.5 var(--td-font);
@@ -23,6 +23,7 @@
   min-height: 100vh;
 }
 .portal-nav,
+.portal-menu,
 .portal-home main {
   -webkit-font-smoothing: antialiased;
 }
@@ -30,8 +31,7 @@
   width: min(1240px, 100% - 40px);
   margin-inline: auto;
 }
-.portal :is(h1, h2),
-.portal-menu nav a {
+.portal :is(h1, h2) {
   font-stretch: var(--td-heading-stretch);
   font-weight: 630;
   letter-spacing: -0.03em;
@@ -63,13 +63,12 @@
   text-underline-offset: 4px;
 }
 .portal :focus-visible,
-.demo-sheet.portal-menu :focus-visible {
+.portal-menu :focus-visible {
   outline: 3px solid var(--td-link);
   outline-offset: 3px;
 }
 .portal-nav .portal-width,
-.portal-nav nav,
-.portal-menu .lab-between {
+.portal-nav nav {
   display: flex;
   align-items: center;
   gap: 26px;
@@ -116,8 +115,7 @@
 }
 
 .portal-nav button,
-.portal-menu button,
-.portal-menu .demo-sheet-close {
+.portal-menu button {
   background: transparent;
   color: inherit;
   border: 0;
@@ -126,9 +124,10 @@
   min-height: 44px;
   font: inherit;
 }
-.portal-nav button:hover,
-.portal-menu button:hover {
-  background: var(--td-fill);
+@media (hover: hover) {
+  .portal-nav button:hover {
+    background: var(--td-fill);
+  }
 }
 .theme-toggle > span {
   align-items: center;
@@ -154,124 +153,227 @@
 .menu-toggle {
   display: none;
 }
-.demo-sheet.portal-menu {
-  width: min(85vw, 22rem);
-  padding: max(0px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
-    16px;
+.menu-lines {
+  position: relative;
+  width: 18px;
+  height: 14px;
+}
+.menu-lines i {
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    translate 250ms var(--menu-ease),
+    rotate 250ms var(--menu-ease),
+    opacity 150ms;
+}
+.menu-lines i:nth-child(2) {
+  top: 6px;
+}
+.menu-lines i:nth-child(3) {
+  top: 12px;
+}
+[aria-expanded="true"] > .menu-lines i {
+  &:nth-child(1) {
+    translate: 0 6px;
+    rotate: 45deg;
+  }
+  &:nth-child(2) {
+    opacity: 0;
+  }
+  &:nth-child(3) {
+    translate: 0 -6px;
+    rotate: -45deg;
+  }
+}
+/* The menu below the header. The backdrop animates on the dialog, the panel inside it. */
+:root {
+  --menu-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html:has(.portal-menu[data-state="open"]) {
+  overflow: hidden;
+}
+.portal-menu {
+  --menu-from: inset(0 0 100% 0 round 0 0 20px 20px);
+  --menu-to: inset(0 0 0 0 round 0 0 20px 20px);
+  --menu-shift: none;
+  --menu-in: 280ms;
+  --menu-out: 180ms;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  outline: none;
+  background: light-dark(rgb(15 18 22 / 0.4), rgb(2 4 6 / 0.65));
+  backdrop-filter: blur(5px);
+}
+.portal-menu-panel {
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--td-border);
-  box-shadow: -8px 0 42px #0f172a24;
-}
-.portal-menu > .portal-brand {
-  width: min(182px, 100% - 48px);
-  height: 64px;
-}
-.portal-menu .demo-sheet-close {
-  top: calc(10px + env(safe-area-inset-top));
-  right: max(6px, env(safe-area-inset-right));
-  border: 0;
-  color: var(--td-text-muted);
-  border-radius: var(--td-radius-control);
-}
-@media (width < 640px) {
-  body:has(.portal-menu) {
-    overflow: hidden;
-  }
-  .demo-sheet.portal-menu {
-    width: 100%;
-    height: auto;
-    border-left: 0;
-    box-shadow: none;
-    padding-top: 0;
-  }
-  .portal-menu .demo-sheet-close {
-    display: none;
-  }
-}
-@media (width < 640px) and (prefers-reduced-motion: no-preference) {
-  .demo-sheet.portal-menu {
-    clip-path: inset(0);
-  }
-  .portal-menu[data-state="open"] {
-    animation: portal-expand 230ms ease-out;
-  }
-  .portal-menu[data-state="closed"] {
-    animation: portal-collapse 180ms ease-in;
-  }
-}
-@keyframes portal-expand {
-  from {
-    clip-path: inset(0 0 100%);
-  }
-}
-@keyframes portal-collapse {
-  to {
-    clip-path: inset(0 0 100%);
-  }
-}
-.portal-menu nav {
-  margin: 20px 0;
-  border-radius: 16px;
-  border: 1px solid var(--td-border);
-  background: var(--td-surface);
+  max-height: 100%;
+  padding: 4px 8px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 20px 20px;
 }
 .portal-menu nav a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  font-size: 14px;
-  font-weight: 550;
-  line-height: 1.35;
-}
-.portal-menu nav a:first-child {
-  border-radius: 15px 15px 0 0;
-}
-.portal-menu nav a:last-child {
-  border-radius: 0 0 15px 15px;
-}
-.portal-menu nav a + a {
-  border-top: 1px solid var(--td-border);
-}
-.portal-menu nav a:hover,
-.portal-menu nav [aria-current] {
-  background: var(--td-background-quiet);
-  text-decoration: none;
-}
-.portal-menu nav svg {
-  flex: none;
-  padding: 7px;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--td-fill);
-}
-.portal-menu nav [aria-current] svg {
-  background: color-mix(in srgb, var(--td-link) 12%, transparent);
-}
-.portal-menu small {
-  display: block;
-  margin-top: 3px;
-  font: 400 12px/1.45 var(--td-font);
-  color: var(--td-text-muted);
-}
-.portal-menu .lab-between {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--td-border);
-  gap: 8px;
-  font-size: 14px;
+  gap: 14px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
   font-weight: 500;
 }
-.portal-menu .lab-between :is(a, button) {
+.portal-menu nav a:hover {
+  background: var(--td-fill);
+  text-decoration: none;
+}
+.portal-menu nav a:focus-visible {
+  outline-offset: -3px;
+}
+.portal-menu nav svg {
+  color: var(--td-text-muted);
+}
+.portal-menu nav [aria-current] {
+  background: color-mix(in srgb, var(--td-link) 9%, transparent);
+}
+.portal-menu nav [aria-current] svg {
+  color: inherit;
+}
+.portal-menu-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  margin: 10px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--td-border);
+}
+.portal-menu-tools > a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 6px;
+  font-size: 15px;
+  color: var(--td-text-muted);
+}
+.theme-choice {
+  display: flex;
+  margin-right: -4px;
+}
+.portal-menu .theme-choice button {
+  display: grid;
+  place-items: center;
+  color: var(--td-text-muted);
+}
+.theme-choice span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
+}
+.portal-menu .theme-choice :is(button:hover, [aria-pressed="true"]) {
+  color: var(--td-text);
+}
+.theme-choice [aria-pressed="true"] span {
+  background: var(--td-fill);
+}
+/* A phone on its side */
+@media (width >= 640px) and (height < 500px) {
+  .portal-menu nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+  }
+  .portal-menu-tools {
+    margin-top: 0;
+    border-top: 0;
+  }
+}
+/* Tablets */
+@media (width >= 640px) and (height >= 500px) {
+  .portal-menu {
+    --menu-from: none;
+    --menu-to: none;
+    --menu-shift: 100% 0;
+    --menu-in: 340ms;
+    --menu-out: 220ms;
+  }
+  .portal-menu-panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 352px;
+    padding: 16px 8px;
+    border-radius: 0;
+    border-left: 1px solid var(--td-border);
+  }
+  .portal-menu-tools {
+    margin-top: auto;
+  }
+}
+.portal-menu[data-state="open"] {
+  animation: portal-backdrop var(--menu-in) ease-out;
+}
+.portal-menu[data-state="closed"] {
+  animation: portal-backdrop-out var(--menu-out) ease-out forwards;
+}
+.portal-menu[data-state="open"] > .portal-menu-panel {
+  animation: portal-panel var(--menu-in) var(--menu-ease);
+}
+.portal-menu[data-state="closed"] > .portal-menu-panel {
+  animation: portal-panel-out var(--menu-out) ease-out forwards;
+}
+@keyframes portal-backdrop {
+  from {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes portal-backdrop-out {
+  to {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes portal-panel {
+  from {
+    clip-path: var(--menu-from);
+    translate: var(--menu-shift);
+  }
+  to {
+    clip-path: var(--menu-to);
+    translate: none;
+  }
+}
+@keyframes portal-panel-out {
+  from {
+    clip-path: var(--menu-to);
+    translate: none;
+  }
+  to {
+    clip-path: var(--menu-from);
+    translate: var(--menu-shift);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-menu[data-state="open"] {
+    animation: portal-fade 120ms linear;
+  }
+  .portal-menu[data-state="closed"],
+  .portal-menu[data-state] > .portal-menu-panel {
+    animation: none;
+  }
+  .menu-lines i {
+    transition: none;
+  }
+}
+@keyframes portal-fade {
+  from {
+    opacity: 0;
+  }
 }
 .portal-footer {
   margin-top: clamp(70px, 9vw, 135px);

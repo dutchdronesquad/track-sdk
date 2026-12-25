@@ -13,11 +13,9 @@ import { searchGuides } from "./guides";
 
 const OpenSearch = createContext(() => {});
 export function SearchButton({
-  onOpen,
   header,
   missing,
 }: {
-  onOpen?: () => void;
   header?: boolean;
   missing?: boolean;
 }) {
@@ -27,10 +25,7 @@ export function SearchButton({
       className="docs-search"
       aria-label="Search docs"
       aria-haspopup="dialog"
-      onClick={() => {
-        onOpen?.();
-        open();
-      }}
+      onClick={open}
     >
       {header || missing ? (
         <HeaderIcon name="search" size={missing ? 19 : 16} />
