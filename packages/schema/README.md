@@ -98,6 +98,10 @@ Each marker gives `x` and `y` in metres and `angle` in radians from the positive
 
 Use `arrowDistances(length, spacing, closed)` to iterate distances along your own curve. Open lines start one interval from the beginning and closed laps start half an interval in. The endpoint is excluded. The helpers distribute at most 1,000 arrows along a line.
 
+## Placing a course in Alkmaar
+
+Use `getAlkmaarPlacement(design, localBounds)` from `@trackdraw/schema/geometry/venue-placement`. The callback receives an obstacle and pixels per metre. Return its unrotated local rectangle in pixels or `null` to skip it. The helper accounts for rotation, Race Lines and lead-ins, and ignores labels. Apply the returned XYZ offset in metres with vertical Y. An oversized course stays at its original scale and sets `tooLarge`. Native Alkmaar designs keep their coordinates.
+
 ## Sportpaleis Alkmaar
 
 ```ts

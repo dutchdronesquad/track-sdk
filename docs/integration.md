@@ -211,6 +211,10 @@ To match the viewer’s 3D curve resolution, pass those sampled 3D points to `ge
 
 For direction arrows, use `@trackdraw/schema/geometry/race-line-arrows`. The 2D viewer calls `arrowMarkersAlongCurve` with its existing plan samples. The 3D viewer uses `arrowDistances` with a minimum spacing of one metre and takes the direction from the curve tangent. Both use `line.arrowSpacing ?? 15` in metres when `line.showArrows` is enabled.
 
+## Placing a course in Alkmaar
+
+Use `getAlkmaarPlacement(design, localBounds)` from `@trackdraw/schema/geometry/venue-placement`. The callback receives an obstacle and pixels per metre. Return its unrotated local rectangle in pixels or `null` to skip it. The helper accounts for rotation, Race Lines and lead-ins, and ignores labels. Apply the returned XYZ offset in metres with vertical Y. An oversized course stays at its original scale and sets `tooLarge`. Native Alkmaar designs keep their coordinates.
+
 ## Alkmaar venue coordinates
 
 Use `@trackdraw/schema/geometry/alkmaar` to read the model dimensions and sample the bank without a renderer. The court measures 46 × 42 m. The origin of `bankPoint(distance, across)` is the court centre. For a top-left field origin, add half the court width to x and half the height to y. Use the original z for elevation. The bank is an approximation for display.
