@@ -181,6 +181,11 @@ async function checkEdits(page, press) {
       (b) => b.textContent === "Use this angle" && !b.disabled
     )
   );
+  // The button can be enabled before the new scene listens to the mouse.
+  // OrbitControls sets this inline style on its element once it does.
+  await page
+    .locator('.pg-stage .viewer-orbit[style*="touch-action: none"]')
+    .waitFor();
   const before = await code.innerText();
   const { x, y, width, height } = await canvas.boundingBox();
   await page.mouse.move(x + width / 2, y + height / 3);
