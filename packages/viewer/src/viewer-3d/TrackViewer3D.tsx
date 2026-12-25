@@ -547,6 +547,8 @@ function PresentationOverview({
       controls.target.copy(fitPresentationCamera(camera, bounds));
       camera.far = Math.max(camera.far, controls.maxDistance * 2);
     }
+    // Match Studio’s orbit depth precision on the bank and infield.
+    if (field && scene === "alkmaar") camera.near = 0.05;
     camera.updateProjectionMatrix();
     controls.update();
     controls.saveState();
