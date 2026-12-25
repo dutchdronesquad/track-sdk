@@ -268,6 +268,9 @@ try {
     390
   );
   await button("Open navigation").focus();
+  const header = page.locator(".portal-nav");
+  const headerBox = await header.boundingBox();
+  const toggleBox = await button("Open navigation").boundingBox();
   await page.keyboard.press("Enter");
   await page.getByRole("dialog").waitFor();
   const menu = page.locator(".portal-menu");
@@ -275,8 +278,15 @@ try {
   const menuAnimation = () =>
     menu.evaluate((el) => getComputedStyle(el).animationName);
   assert.equal(await menuAnimation(), "none");
-  assert.equal((await menu.boundingBox()).width, phone.width);
-  assert.equal((await menu.boundingBox()).height, phone.height);
+  assert.deepEqual(await header.boundingBox(), headerBox);
+  assert.deepEqual(await button("Close navigation").boundingBox(), toggleBox);
+  assert.equal(await menu.locator(".portal-brand, .docs-search").count(), 0);
+  assert.deepEqual(await menu.boundingBox(), {
+    x: 0,
+    y: headerBox.y + headerBox.height,
+    width: phone.width,
+    height: phone.height - headerBox.y - headerBox.height,
+  });
   await page.setViewportSize({ width: 768, height: 1024 });
   assert.equal((await menu.boundingBox()).width, 352);
   await page.setViewportSize(phone);
@@ -292,11 +302,15 @@ try {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const [width, animation] of [
     [640, "demo-sheet-enter"],
-    [639, "portal-slide-down"],
+    [639, "portal-expand"],
   ]) {
     await page.setViewportSize({ width, height: phone.height });
     await click("Open navigation");
     assert.equal(await menuAnimation(), animation);
+    if (width < 640) {
+      assert.equal((await menu.boundingBox()).y, headerBox.height);
+      assert.equal(await page.locator(".demo-sheet-overlay").count(), 0);
+    }
     await click("Close navigation");
     await page.waitForSelector(".menu-toggle:focus");
   }
