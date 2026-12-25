@@ -360,7 +360,7 @@ export function Transparent() {
       </section>
       <div className="track-action">
         The complete page for a stream, ready to copy.
-        <a href="/develop?recipe=livestream">Open the livestream overlay</a>
+        <a href="/examples?recipe=livestream">Open the livestream overlay</a>
       </div>
     </>
   );

@@ -28,7 +28,7 @@ const menuIcons = [SlidersHorizontal, Blocks, PanelsTopLeft, BookOpen];
 const links = [
   ["/playground", "Playground", "Configure a viewer and copy the code"],
   ["/integrations", "Integrations", "From your backend to your visitors"],
-  ["/develop", "Examples", "Finished pages to start from"],
+  ["/examples", "Examples", "Finished pages to start from"],
   ["/docs", "Docs", "Guides, settings, controls and help"],
 ];
 const groups: [string, string[][]][] = [

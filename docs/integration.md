@@ -2,7 +2,7 @@
 
 For project selection, backend authentication and pinned event snapshots, see the [CMS integration guide](cms.md).
 
-Try the [developer portal](https://viewer.trackdraw.app/), [playground](https://viewer.trackdraw.app/playground), [API explorer](https://viewer.trackdraw.app/explorer), [CMS simulation](https://viewer.trackdraw.app/cms) for practical website embeds and the [developer examples](https://viewer.trackdraw.app/develop) for live previews, copyable HTML/JavaScript and sample tracks. These examples follow the current development source and may include options not yet available in the latest npm release.
+Try the [developer portal](https://developers.trackdraw.app/), [playground](https://developers.trackdraw.app/playground), [API explorer](https://developers.trackdraw.app/explorer), [CMS simulation](https://developers.trackdraw.app/cms) for practical website embeds and the [developer examples](https://developers.trackdraw.app/examples) for live previews, copyable HTML/JavaScript and sample tracks. These examples follow the current development source and may include options not yet available in the latest npm release.
 
 ## Simple website embed
 
@@ -147,7 +147,7 @@ Online texture URLs are stable and may receive compatible artwork updates indepe
 
 ## Offline track archives
 
-[Check a snapshot locally](https://viewer.trackdraw.app/docs/snapshots#check) or [download the offline example](https://viewer.trackdraw.app/docs/archives). In Studio, Export → Viewer Snapshot produces a ZIP. Extract snapshot.json for JSON-only use.
+[Check a snapshot locally](https://developers.trackdraw.app/docs/snapshots#check) or [download the offline example](https://developers.trackdraw.app/docs/archives). In Studio, Export → Viewer Snapshot produces a ZIP. Extract snapshot.json for JSON-only use.
 
 A `.tdviewer.zip` contains `snapshot.json` and exactly the texture files listed in its manifest, under `assets/...`. It contains no executable code. The viewer's static script/CSS must be installed separately on the host. MultiGP images are included only for the track that uses them, not redistributed inside this npm package.
 

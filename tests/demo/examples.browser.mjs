@@ -6,7 +6,7 @@ export async function checkExamples(page, base) {
   for (const width of [1440, 390]) {
     const phone = width === 390;
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(base + "/develop");
+    await page.goto(base + "/examples");
     const cards = page.locator(".gallery-grid a");
     await cards.first().waitFor();
     assert.equal(await cards.count(), 9);
@@ -45,13 +45,13 @@ export async function checkExamples(page, base) {
     await page.locator(".method-examples pre").last().innerText(),
     /viewDrafts/
   );
-  await page.goto(base + "/develop");
+  await page.goto(base + "/examples");
   await link("Get the code").click();
   await page.getByRole("heading", { name: "What the page receives" }).waitFor();
-  await page.goto(base + "/develop");
+  await page.goto(base + "/examples");
   await link("Open the example").click();
   await page.getByRole("heading", { name: "Lowland Open 2027" }).waitFor();
-  await page.goto(base + "/develop");
+  await page.goto(base + "/examples");
   await page.getByRole("link", { name: /Livestream overlay/ }).click();
   await button("HTML").click();
   assert.match(
@@ -75,7 +75,7 @@ export async function checkExamples(page, base) {
   await button("Try the live overlay").click();
   const canvas = page.locator(".host-preview canvas:visible").first();
   await canvas.waitFor();
-  await page.goto(base + "/develop");
+  await page.goto(base + "/examples");
   const cards = page.locator(".gallery-grid a");
   await cards.first().waitFor();
   const paths = await cards.evaluateAll((links) => links.map((a) => a.href));
@@ -144,7 +144,7 @@ export async function checkExamples(page, base) {
       await old.dispose();
     }
   }
-  await page.goto(base + "/develop?recipe=embed");
+  await page.goto(base + "/examples?recipe=embed");
   await page.locator(".recipe-mount canvas:visible").first().waitFor();
   await page.goto(base + "/showcase");
   await page.locator("canvas:visible").first().waitFor();

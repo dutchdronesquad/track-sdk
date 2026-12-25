@@ -1,7 +1,7 @@
 import { Portal } from "../../portal-shell";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { Develop } from "../../develop";
-export const Route = createFileRoute("/develop")({
+export const Route = createFileRoute("/examples")({
   head: () => ({
     meta: [
       {
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/develop")({
   }),
   component: function Page() {
     return (
-      <Portal page="/develop">
+      <Portal page="/examples">
         <ClientOnly fallback={<main>Loading Developer examples…</main>}>
           <Develop />
         </ClientOnly>

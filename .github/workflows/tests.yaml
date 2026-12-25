@@ -47,7 +47,7 @@ jobs:
       - name: Check static portal routes
         run: |
           git diff --exit-code -- demo/src/routeTree.gen.ts
-          for page in index 404 integrations integrations/race-event playground explorer cms docs docs/quick-start docs/frameworks docs/configuration docs/loading-tracks docs/scenes docs/transparent docs/custom-controls docs/methods docs/events docs/backend docs/live-or-pinned docs/rest-api docs/snapshots docs/archives docs/troubleshooting docs/versions showcase develop scenarios; do
+          for page in index 404 integrations integrations/race-event playground explorer cms docs docs/quick-start docs/frameworks docs/configuration docs/loading-tracks docs/scenes docs/transparent docs/custom-controls docs/methods docs/events docs/backend docs/live-or-pinned docs/rest-api docs/snapshots docs/archives docs/troubleshooting docs/versions showcase examples scenarios; do
             test -s "demo/dist/client/$page.html"
           done
       - name: Install the published Quick start viewer separately

@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as CmsRouteImport } from './routes/cms'
-import { Route as DevelopRouteImport } from './routes/develop'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as ExamplesRouteImport } from './routes/examples'
 import { Route as ExplorerRouteImport } from './routes/explorer'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as PlaygroundRouteImport } from './routes/playground'
@@ -52,14 +52,14 @@ const CmsRoute = CmsRouteImport.update({
   path: '/cms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DevelopRoute = DevelopRouteImport.update({
-  id: '/develop',
-  path: '/develop',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamplesRoute = ExamplesRouteImport.update({
+  id: '/examples',
+  path: '/examples',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExplorerRoute = ExplorerRouteImport.update({
@@ -177,8 +177,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/cms': typeof CmsRoute
-  '/develop': typeof DevelopRoute
   '/docs': typeof DocsRoute
+  '/examples': typeof ExamplesRoute
   '/explorer': typeof ExplorerRoute
   '/integrations': typeof IntegrationsRoute
   '/playground': typeof PlaygroundRoute
@@ -206,8 +206,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/cms': typeof CmsRoute
-  '/develop': typeof DevelopRoute
   '/docs': typeof DocsRoute
+  '/examples': typeof ExamplesRoute
   '/explorer': typeof ExplorerRoute
   '/integrations': typeof IntegrationsRoute
   '/playground': typeof PlaygroundRoute
@@ -236,8 +236,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/cms': typeof CmsRoute
-  '/develop': typeof DevelopRoute
   '/docs': typeof DocsRoute
+  '/examples': typeof ExamplesRoute
   '/explorer': typeof ExplorerRoute
   '/integrations': typeof IntegrationsRoute
   '/playground': typeof PlaygroundRoute
@@ -267,8 +267,8 @@ export interface FileRouteTypes {
     | '/'
     | '/404'
     | '/cms'
-    | '/develop'
     | '/docs'
+    | '/examples'
     | '/explorer'
     | '/integrations'
     | '/playground'
@@ -296,8 +296,8 @@ export interface FileRouteTypes {
     | '/'
     | '/404'
     | '/cms'
-    | '/develop'
     | '/docs'
+    | '/examples'
     | '/explorer'
     | '/integrations'
     | '/playground'
@@ -325,8 +325,8 @@ export interface FileRouteTypes {
     | '/'
     | '/404'
     | '/cms'
-    | '/develop'
     | '/docs'
+    | '/examples'
     | '/explorer'
     | '/integrations'
     | '/playground'
@@ -355,8 +355,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
   CmsRoute: typeof CmsRoute
-  DevelopRoute: typeof DevelopRoute
   DocsRoute: typeof DocsRoute
+  ExamplesRoute: typeof ExamplesRoute
   ExplorerRoute: typeof ExplorerRoute
   IntegrationsRoute: typeof IntegrationsRoute
   PlaygroundRoute: typeof PlaygroundRoute
@@ -404,18 +404,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CmsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/develop': {
-      id: '/develop'
-      path: '/develop'
-      fullPath: '/develop'
-      preLoaderRoute: typeof DevelopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/docs': {
       id: '/docs'
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof DocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/examples': {
+      id: '/examples'
+      path: '/examples'
+      fullPath: '/examples'
+      preLoaderRoute: typeof ExamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/explorer': {
@@ -579,8 +579,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
   CmsRoute: CmsRoute,
-  DevelopRoute: DevelopRoute,
   DocsRoute: DocsRoute,
+  ExamplesRoute: ExamplesRoute,
   ExplorerRoute: ExplorerRoute,
   IntegrationsRoute: IntegrationsRoute,
   PlaygroundRoute: PlaygroundRoute,

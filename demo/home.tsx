@@ -48,13 +48,13 @@ const examples = [
   ],
   [
     "article",
-    "/develop?recipe=embed",
+    "/examples?recipe=embed",
     "Blog article",
     "A course between two paragraphs, like a picture you can turn.",
   ],
   [
     "screen",
-    "/develop?recipe=flight",
+    "/examples?recipe=flight",
     "Event screen",
     "Flies laps by itself between heats.",
   ],
@@ -321,7 +321,7 @@ export function Home() {
       <section className="portal-width real-pages">
         <div className="lab-between">
           <h2>See it on a real page</h2>
-          <a href="/develop">All examples</a>
+          <a href="/examples">All examples</a>
         </div>
         <div className="example-links">
           {examples.map(([image, href, title, description]) => (
@@ -336,7 +336,7 @@ export function Home() {
             </a>
           ))}
         </div>
-        <a className="lab-button all-examples" href="/develop">
+        <a className="lab-button all-examples" href="/examples">
           All examples
         </a>
       </section>

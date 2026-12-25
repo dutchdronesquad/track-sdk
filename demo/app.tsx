@@ -278,7 +278,7 @@ export function Scenarios() {
             badge={<span className="demo-badge">Demo</span>}
             links={[
               { href: "/", label: "Developers" },
-              { href: "/develop", label: "Examples" },
+              { href: "/examples", label: "Examples" },
               { href: "/scenarios", label: "Scenario tools", current: true },
               {
                 href: "https://github.com/dutchdronesquad/track-sdk",

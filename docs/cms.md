@@ -2,7 +2,7 @@
 
 Use the server entry in Node.js or Cloudflare Workers with Fetch, AbortController and Web Streams. The browser only needs the viewer. Install matching versions of `@trackdraw/schema` and `@trackdraw/viewer`. These entry points follow the development branch.
 
-The developer site covers [backend setup](https://viewer.trackdraw.app/docs/backend), [live and pinned publishing](https://viewer.trackdraw.app/docs/live-or-pinned) and [REST requests](https://viewer.trackdraw.app/docs/rest-api). See the [Laravel service](../examples/TrackDraw.php) and [TypeScript preview](../examples/backend.ts) for revision checks around the snapshot read.
+The developer site covers [backend setup](https://developers.trackdraw.app/docs/backend), [live and pinned publishing](https://developers.trackdraw.app/docs/live-or-pinned) and [REST requests](https://developers.trackdraw.app/docs/rest-api). See the [Laravel service](../examples/TrackDraw.php) and [TypeScript preview](../examples/backend.ts) for revision checks around the snapshot read.
 
 ## Choose a project
 
