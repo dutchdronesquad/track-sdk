@@ -18,7 +18,7 @@ Vercel posts a preview link on connected pull requests. Branch pushes can also c
 
 ## Publish
 
-The dedicated Worker is `track-viewer-demo`, configured in `wrangler.demo.jsonc`. The Worker only needs its static assets binding. Catalog artwork is requested from the public asset service. Imported tracks remain local to the user's browser.
+The dedicated Worker is `trackdraw-developers`, configured in `wrangler.demo.jsonc`. The Worker only needs its static assets binding. Catalog artwork is requested from the public asset service. Imported tracks remain local to the user's browser.
 
 Authenticate Wrangler with the intended Cloudflare account and run `npm run deploy:demo`. With multiple accounts, explicitly set `CLOUDFLARE_ACCOUNT_ID`. The demo is served at `https://developers.trackdraw.app/`, configured as a Worker Custom Domain in `wrangler.demo.jsonc`. Both `workers_dev` and `preview_urls` are explicitly disabled so deployments keep the production and version-specific `workers.dev` URLs disabled. Verify the custom hostname after deployment; disabling these URLs only in the Cloudflare dashboard does not persist if Wrangler configuration enables them again.
 
@@ -32,7 +32,7 @@ After publishing, verify the demo identity, qualifying/final switching, 2D/3D co
 
 Pushes to `main` publish automatically through `cf-demo`. Configure its deployment credentials before merging the demo workflow. Deployments run typecheck, lint and tests before building; concurrent publishes are serialized. Pull requests validate the minified site and Wrangler dry-run but do not publish.
 
-The GitHub environment is a deployment/credential boundary. The Cloudflare target remains the dedicated `track-viewer-demo` Worker in `wrangler.demo.jsonc`; no additional Wrangler environment is required for this single demo target. `developers.trackdraw.app` is the primary custom hostname. Keep `viewer.trackdraw.app` attached to the same Worker for permanent redirects. Both hosts map `/develop` directly to `/examples`. Other legacy paths and query strings stay intact. Browsers carry fragments across the redirect.
+The GitHub environment is a deployment/credential boundary. The Cloudflare target remains the dedicated `trackdraw-developers` Worker in `wrangler.demo.jsonc`; no additional Wrangler environment is required for this single demo target. `developers.trackdraw.app` is the primary custom hostname. Keep `viewer.trackdraw.app` attached to the same Worker for permanent redirects. Both hosts map `/develop` directly to `/examples`. Other legacy paths and query strings stay intact. Browsers carry fragments across the redirect.
 
 The demo is independently deployable from a reviewed branch. Merging the demo PR and publishing an npm release are separate actions. If this PR is stacked on the transparent-presentation PR, merge that dependency first and retarget the demo PR to `main`.
 
