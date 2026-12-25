@@ -249,6 +249,7 @@ export async function checkDataGuides(browser, base) {
         },
       })
     );
+    await button("Code").click();
     await button("Copy").click();
     const copied = await page.evaluate(() => window.archiveSource);
     assert.match(copied, /your-track.tdviewer.zip/);
@@ -259,6 +260,7 @@ export async function checkDataGuides(browser, base) {
     assert.doesNotMatch(shared, /private|blob:/);
     await page.waitForFunction(() => window.localUrls.size > 0);
     await button("Reset").click();
+    await button("Settings").click();
     await page.waitForFunction(() => window.localUrls.size === 0);
     await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
     assert.deepEqual(errors, []);

@@ -219,15 +219,14 @@ export function Portal({
           }
         />
         {children}
-        <Footer
-          short={[
-            "/playground",
-            "/explorer",
-            "/docs",
-            "/showcase",
-            "/integrations/race-event",
-          ].includes(page)}
-        />
+        {/* The Playground fills the window. */}
+        {!["/playground", "/explorer"].includes(page) && (
+          <Footer
+            short={["/docs", "/showcase", "/integrations/race-event"].includes(
+              page
+            )}
+          />
+        )}
       </div>
     </SearchProvider>
   );

@@ -10,10 +10,12 @@ import {
   cmsRecord,
   displayOptions,
   eventSnapshot,
+  formatOptions,
   layouts,
   playgroundPath,
   readPlayground,
   quickStart,
+  settingLines,
   snippets,
   startingOptions,
 } from "../../demo/portal-model";
@@ -196,5 +198,35 @@ describe("Playground presets", () => {
           encodeURIComponent(JSON.stringify({ ...options, flight: {} }))
       ).invalid
     ).toBe(true);
+  });
+});
+
+describe("playground code", () => {
+  const code = snippets({
+    ...startingOptions,
+    flight: { autoplay: true, loop: true },
+    camera3D: { position: [23, 31, 46], target: [23, 0, 18] },
+  });
+  it("keeps the options intact while making them easier to read", () => {
+    const text = formatOptions(code.JavaScript);
+    const read = (source: string) =>
+      new Function(
+        "return " + source.slice(source.indexOf(", {") + 2).split(");")[0]
+      )();
+    expect(read(text)).toEqual(read(code.JavaScript));
+    expect(text).toContain("  flight: { autoplay: true, loop: true },");
+    expect(text).toContain("    position: [23, 31, 46],");
+  });
+  it("finds every line of a setting", () => {
+    const text = formatOptions(code.JavaScript);
+    const [from, to] = settingLines(text, "camera3D");
+    expect(text.split("\n").slice(from, to + 1)).toEqual([
+      "  camera3D: {",
+      "    position: [23, 31, 46],",
+      "    target: [23, 0, 18]",
+      "  }",
+    ]);
+    expect(settingLines(text, "autoRotate")).toEqual([-1, -1]);
+    expect(settingLines(text)).toEqual([-1, -1]);
   });
 });

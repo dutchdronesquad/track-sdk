@@ -1,13 +1,9 @@
 import { HeaderIcon } from "./header-icon";
-import { Pause, ChevronDown } from "lucide-react";
-import {
-  viewerScenes,
-  type PresentationOptions,
-} from "@trackdraw/schema/presentation";
-import { scenes } from "./portal-settings";
+import { Pause } from "lucide-react";
+import type { PresentationOptions } from "@trackdraw/schema/presentation";
 import type { useViewer } from "./portal-viewer";
 
-type Viewer = ReturnType<typeof useViewer>;
+export type Viewer = ReturnType<typeof useViewer>;
 
 export function playbackHint(
   { state, error }: Viewer,
@@ -17,9 +13,9 @@ export function playbackHint(
   if (!state) return "Loading the viewer…";
   if (!state.available3D) return "3D is unavailable. The map still works.";
   if (options.presentation === "transparent")
-    return "Select a framed preset in Configure to fly.";
+    return "Select a framed preset in Settings to fly.";
   if (state.view === "2d") return "Switch to 3D to fly.";
-  if (!options.flight) return "Enable flight in Configure.";
+  if (!options.flight) return "Enable flight in Settings.";
   if (!state.cameraReady) return "Preparing the camera…";
   return state.flightAvailable
     ? ""
@@ -59,7 +55,11 @@ export function Playback({ viewer, options }: Props) {
           onClick={() => (running ? pause(viewer) : play(viewer))}
         >
           {running ? <Pause size={15} /> : <HeaderIcon name="play" size={14} />}
-          {running ? "Pause" : "Play"}
+          {running
+            ? "Pause"
+            : state?.cameraMode === "paused"
+              ? "Resume"
+              : "Play"}
         </button>
         <div className="pg-timeline">
           <span style={{ width: progress * 100 + "%" }} />
@@ -93,17 +93,12 @@ export function Playback({ viewer, options }: Props) {
     </>
   );
 }
-export function Explorer({
-  viewer,
-  options,
-  change,
-}: Props & { change: (patch: PresentationOptions) => void }) {
+export function Explorer({ viewer, options }: Props) {
   const { state, handle } = viewer;
   const mode = state?.cameraMode,
     ready = !!state?.cameraReady;
   const running = mode === "flight",
     paused = mode === "paused";
-  const transparent = options.presentation === "transparent";
   const flight = !playbackHint(viewer, options);
   const pose = mode === "top" ? "fit" : "top";
   const rotate = mode !== "rotate";
@@ -120,55 +115,49 @@ export function Explorer({
         disabled={!enabled}
         onClick={action}
       >
-        {label === "Reset camera" ? "Reset" : label}
+        {label}
         <code aria-hidden>{code}</code>
       </button>
     );
   }
   const rows = {
-    view: state?.view,
-    available3D: state?.available3D,
-    scene: state?.scene,
-    cameraReady: state?.cameraReady,
     cameraMode: mode,
-    flightAvailable: state?.flightAvailable,
     timeSeconds: state?.timeSeconds?.toFixed(2),
     durationSeconds: state?.durationSeconds?.toFixed(1),
+    flightAvailable: state?.flightAvailable,
+    cameraReady: state?.cameraReady,
+    available3D: state?.available3D,
+    view: state?.view,
+    scene: state?.scene,
   };
   return (
     <>
-      <div className="pg-title">
-        <h3>Commands</h3>
-      </div>
-      <div className="pg-commands">
-        Flight
-        {command("Play", "flight.play()", flight && !running, () =>
-          play(viewer)
-        )}
-        {command("Pause", "flight.pause()", flight && running, () =>
-          pause(viewer)
-        )}
-        {command("Stop", "flight.stop()", flight && (paused || running), () =>
+      <h2>Commands</h2>
+      <div className="pg-commands" role="group" aria-label="Flight">
+        <code>viewer.flight</code>
+        {command("Play", "play()", flight && !running, () => play(viewer))}
+        {command("Pause", "pause()", flight && running, () => pause(viewer))}
+        {command("Stop", "stop()", flight && (paused || running), () =>
           invoke(viewer, "flight.stop()", () => handle.current?.flight.stop())
         )}
       </div>
-      <div className="pg-commands">
-        Camera
+      <div className="pg-commands" role="group" aria-label="Camera">
+        <code>viewer.camera</code>
         {command(
           mode === "top" ? "Orbit view" : "Top view",
-          "camera." + pose + "()",
+          pose + "()",
           ready,
           () =>
             invoke(viewer, "camera." + pose + "()", () =>
               handle.current?.camera[pose]()
             )
         )}
-        {command("Reset camera", "camera.fit()", ready, () =>
+        {command("Fit", "fit()", ready, () =>
           invoke(viewer, "camera.fit()", () => handle.current?.camera.fit())
         )}
         {command(
-          mode === "rotate" ? "Stop rotation" : "Rotate",
-          "camera.rotate(" + rotate + ")",
+          rotate ? "Rotate" : "Stop rotation",
+          "rotate(" + rotate + ")",
           ready,
           () =>
             invoke(viewer, "camera.rotate(" + rotate + ")", () =>
@@ -176,8 +165,8 @@ export function Explorer({
             )
         )}
       </div>
-      <div className="pg-commands">
-        View
+      <div className="pg-commands" role="group" aria-label="View">
+        <code>viewer</code>
         {(["2d", "3d"] as const).map((view) => {
           const code = 'setView("' + view + '")';
           return command(
@@ -189,7 +178,7 @@ export function Explorer({
         })}
       </div>
       <section className="pg-state">
-        <h3>State now</h3>
+        <h2>State now</h2>
         {Object.entries(rows).map(([name, value]) => (
           <div key={name}>
             <span>{name}</span>
@@ -203,58 +192,13 @@ export function Explorer({
           </div>
         ))}
       </section>
-      <details>
-        <summary>
-          Scene and layers
-          <ChevronDown size={18} />
-        </summary>
-        <label>
-          Scene
-          <select
-            disabled={!ready || transparent}
-            value={state?.scene ?? options.scene3D ?? "auto"}
-            onChange={(e) => {
-              const scene3D = viewerScenes.find((s) => s === e.target.value);
-              invoke(viewer, 'update({ scene3D: "' + scene3D + '" })', () =>
-                change({ scene3D })
-              );
-            }}
-          >
-            {viewerScenes.map((s) => (
-              <option key={s} value={s}>
-                {scenes[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="pg-toggle">
-          Race line curtain
-          <input
-            type="checkbox"
-            checked={options.showRaceLineCurtain ?? !transparent}
-            disabled={!ready || running || paused}
-            onChange={(e) => {
-              const showRaceLineCurtain = e.target.checked;
-              invoke(
-                viewer,
-                "update({ showRaceLineCurtain: " + showRaceLineCurtain + " })",
-                () => change({ showRaceLineCurtain })
-              );
-            }}
-          />
-        </label>
-        <a href="/docs/events">Event reference →</a>
-      </details>
+      <a href="/docs/events">Events and state in the docs</a>
     </>
   );
 }
 export function Events({ viewer }: { viewer: Viewer }) {
   return (
-    <section className="pg-events">
-      <div>
-        <strong>Events</strong>
-        <button onClick={viewer.clear}>Clear</button>
-      </div>
+    <section className="pg-events" aria-label="Event log">
       {viewer.log.map(({ time, name, value }, i) => (
         <div key={i}>
           <time>
