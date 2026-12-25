@@ -273,6 +273,9 @@ try {
   await page.getByRole("dialog").waitFor();
   const menu = page.locator(".portal-menu");
   const phone = page.viewportSize();
+  const menuAnimation = () =>
+    menu.evaluate((el) => getComputedStyle(el).animationName);
+  assert.equal(await menuAnimation(), "none");
   assert.equal((await menu.boundingBox()).width, phone.width);
   assert.equal((await menu.boundingBox()).height, phone.height);
   await page.setViewportSize({ width: 768, height: 1024 });
@@ -286,6 +289,20 @@ try {
   await click("Light theme");
   await page.keyboard.press("Escape");
   await page.waitForSelector(".menu-toggle:focus");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [width, animation] of [
+    [640, "demo-sheet-enter"],
+    [639, "portal-slide-down"],
+  ]) {
+    await page.setViewportSize({ width, height: phone.height });
+    await click("Open navigation");
+    assert.equal(await menuAnimation(), animation);
+    await click("Close navigation");
+    await page.waitForSelector(".menu-toggle:focus");
+  }
+  await page.setViewportSize(phone);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await page.locator(".live-demo canvas:visible").first().waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
