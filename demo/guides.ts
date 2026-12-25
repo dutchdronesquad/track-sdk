@@ -517,7 +517,7 @@ entries.push(
     title: "Blog article",
     description: "A calm track without the height curtain.",
     source: "Example",
-    href: "/develop?recipe=embed",
+    href: "/examples?recipe=embed",
     aliases: "",
   }
 );

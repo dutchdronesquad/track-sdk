@@ -2,25 +2,27 @@
 
 The demo is a static developer portal for TrackDraw. The CMS and race event examples simulate project edits in browser memory and never connect to a private API. It includes a transparent hero, a fictional event with switchable qualifying/final layouts, a track briefing, obstacle previews, developer recipes and separate scenario tools. Labels identify the site as a demo and its tracks/events as samples. Examples follow this repository's source, including options that may not yet be released on npm.
 
-Public demo: [TrackDraw Viewer demo](https://viewer.trackdraw.app/).
+Public demo: [TrackDraw Viewer demo](https://developers.trackdraw.app/).
 
 ## Build and preview
 
 Run `npm ci`, then `npm run build:demo`. Production output lives in `demo/dist/client`, is minified and excludes source maps, development reload code and npm package contents. It is rebuilt from scratch to avoid deploying stale chunks. The demo remains outside the published packages.
 
-Run `npm run preview:demo` to build and serve through Wrangler's local Static Assets runtime. Check `/`, `/develop?recipe=controls`, `/develop?recipe=fallback` and `/scenarios`. The static build emits explicit HTML entry points for `/`, `/playground`, `/explorer`, `/integrations`, `/integrations/race-event`, `/cms`, `/docs`, each guide under `/docs/`, `/showcase`, `/develop` and `/scenarios`. Query parameters select recipes and scenario settings. No server-side application or SPA path fallback is needed. Unknown paths return HTTP 404 with the prerendered `404.html` page at the original address. Stable entry files revalidate through the deployed `_headers` file. Content-hashed lazy chunks live under `assets/` and use one-year immutable browser caching, so repeat visits avoid revalidating the large rendering bundles. Keep HTML and the favicon outside that immutable rule. Static Assets serves these files without invoking application Worker code.
+Run `npm run preview:demo` to build and serve through Wrangler's local Static Assets runtime. Check `/`, `/examples?recipe=controls`, `/examples?recipe=fallback` and `/scenarios`. The static build emits explicit HTML entry points for `/`, `/playground`, `/explorer`, `/integrations`, `/integrations/race-event`, `/cms`, `/docs`, each guide under `/docs/`, `/showcase`, `/examples` and `/scenarios`. Query parameters select recipes and scenario settings. No server-side application or SPA path fallback is needed. Unknown paths return HTTP 404 with the prerendered `404.html` page at the original address. Stable entry files revalidate through the deployed `_headers` file. Content-hashed lazy chunks live under `assets/` and use one-year immutable browser caching, so repeat visits avoid revalidating the large rendering bundles. Keep HTML and the favicon outside that immutable rule. The Worker handles redirects before passing other requests to Static Assets.
 
 ## Pull request previews
 
 Connect this repository to a Vercel project using the GitHub integration, the repository root and Node.js 24. Leave build overrides disabled and keep credentials out of the preview environment. The root `vercel.json` builds the portal with TanStack Start and serves only the prerendered client directory. The server bundle stays in the build environment.
 
-Vercel posts a preview link on connected pull requests. Branch pushes can also create previews. Automatic Vercel deployments from `main` are disabled. Cloudflare serves production. Check a deep link such as `/develop?recipe=controls` on the preview and verify that an unknown path returns 404.
+Vercel posts a preview link on connected pull requests. Branch pushes can also create previews. Automatic Vercel deployments from `main` are disabled. Cloudflare serves production. Check a deep link such as `/examples?recipe=controls` on the preview and verify that an unknown path returns 404.
 
 ## Publish
 
-The dedicated Worker is `track-viewer-demo`, configured in `wrangler.demo.jsonc`. It has only static assets: no database, storage binding, API credentials in the browser or server-side code. Catalog artwork is requested from the public asset service. Imported tracks remain local to the user's browser.
+The dedicated Worker is `track-viewer-demo`, configured in `wrangler.demo.jsonc`. The Worker only needs its static assets binding. Catalog artwork is requested from the public asset service. Imported tracks remain local to the user's browser.
 
-Authenticate Wrangler with the intended Cloudflare account and run `npm run deploy:demo`. With multiple accounts, explicitly set `CLOUDFLARE_ACCOUNT_ID`. The demo is served at `https://viewer.trackdraw.app/`, configured as a Worker Custom Domain in `wrangler.demo.jsonc`. Both `workers_dev` and `preview_urls` are explicitly disabled so deployments keep the production and version-specific `workers.dev` URLs disabled. Verify the custom hostname after deployment; disabling these URLs only in the Cloudflare dashboard does not persist if Wrangler configuration enables them again.
+Authenticate Wrangler with the intended Cloudflare account and run `npm run deploy:demo`. With multiple accounts, explicitly set `CLOUDFLARE_ACCOUNT_ID`. The demo is served at `https://developers.trackdraw.app/`, configured as a Worker Custom Domain in `wrangler.demo.jsonc`. Both `workers_dev` and `preview_urls` are explicitly disabled so deployments keep the production and version-specific `workers.dev` URLs disabled. Verify the custom hostname after deployment; disabling these URLs only in the Cloudflare dashboard does not persist if Wrangler configuration enables them again.
+
+Before changing Studio links, check HTTPS on both domains and confirm that `https://viewer.trackdraw.app/develop?recipe=controls` redirects directly to `https://developers.trackdraw.app/examples?recipe=controls`. Check an old download link and a Docs anchor too.
 
 After publishing, verify the demo identity, qualifying/final switching, 2D/3D controls, developer snippets, sample downloads, catalog textures, fallback, narrow layout and response headers. Check real touch-device interaction separately before declaring touch acceptance.
 
@@ -30,7 +32,7 @@ After publishing, verify the demo identity, qualifying/final switching, 2D/3D co
 
 Pushes to `main` publish automatically through `cf-demo`. Configure its deployment credentials before merging the demo workflow. Deployments run typecheck, lint and tests before building; concurrent publishes are serialized. Pull requests validate the minified site and Wrangler dry-run but do not publish.
 
-The GitHub environment is a deployment/credential boundary. The Cloudflare target remains the dedicated `track-viewer-demo` Worker in `wrangler.demo.jsonc`; no additional Wrangler environment is required for this single demo target. `viewer.trackdraw.app` is the connected custom hostname and the public demo address.
+The GitHub environment is a deployment/credential boundary. The Cloudflare target remains the dedicated `track-viewer-demo` Worker in `wrangler.demo.jsonc`; no additional Wrangler environment is required for this single demo target. `developers.trackdraw.app` is the primary custom hostname. Keep `viewer.trackdraw.app` attached to the same Worker for permanent redirects. Both hosts map `/develop` directly to `/examples`. Other legacy paths and query strings stay intact. Browsers carry fragments across the redirect.
 
 The demo is independently deployable from a reviewed branch. Merging the demo PR and publishing an npm release are separate actions. If this PR is stacked on the transparent-presentation PR, merge that dependency first and retarget the demo PR to `main`.
 

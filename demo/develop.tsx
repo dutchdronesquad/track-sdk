@@ -61,7 +61,7 @@ function RecipeDemo() {
     <div className="developer">
       <main className="developer-main">
         <div className="developer-intro">
-          <a className="dev-eyebrow" href="/develop">
+          <a className="dev-eyebrow" href="/examples">
             Examples
           </a>
           <h1>
@@ -92,7 +92,7 @@ function RecipeDemo() {
                 aria-current={selected.id === recipe.id ? "page" : undefined}
                 onClick={() => {
                   if (recipe.id === "livestream") {
-                    location.assign("/develop?recipe=livestream");
+                    location.assign("/examples?recipe=livestream");
                     return;
                   }
                   select(recipe);
@@ -104,7 +104,7 @@ function RecipeDemo() {
                   history.replaceState(
                     null,
                     "",
-                    `/develop?recipe=${recipe.id}`
+                    `/examples?recipe=${recipe.id}`
                   );
                 }}
               >

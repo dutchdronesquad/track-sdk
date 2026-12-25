@@ -210,7 +210,7 @@ export function Showcase() {
               </div>
             </div>
             <p className="track-note">{eventTrack.note}</p>
-            <a className="integration-link" href="/develop?recipe=controls">
+            <a className="integration-link" href="/examples?recipe=controls">
               Build this integration <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -357,7 +357,7 @@ export function Showcase() {
             </span>
             <span>2D + 3D · ONE TRACK</span>
           </div>
-          <a className="integration-link" href="/develop?recipe=briefing">
+          <a className="integration-link" href="/examples?recipe=briefing">
             Build a pilot briefing <span aria-hidden="true">↗</span>
           </a>
         </section>
@@ -427,7 +427,7 @@ export function Showcase() {
               </article>
             ))}
           </div>
-          <a className="integration-link" href="/develop?recipe=product">
+          <a className="integration-link" href="/examples?recipe=product">
             Build an obstacle catalog <span aria-hidden="true">↗</span>
           </a>
         </section>

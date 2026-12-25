@@ -188,8 +188,8 @@ export function Gallery() {
                 key={card.title}
                 href={
                   card.id === "livestream"
-                    ? "/develop?recipe=livestream"
-                    : "/develop?example=" + card.id
+                    ? "/examples?recipe=livestream"
+                    : "/examples?example=" + card.id
                 }
               >
                 <span className="gallery-picture">
@@ -300,7 +300,7 @@ function Detail({ card }: { card: Card }) {
   return (
     <main className="portal-width sample-page overlay-example">
       <div className="gallery-back">
-        <a href="/develop">Examples</a>
+        <a href="/examples">Examples</a>
       </div>
       <div className="overlay-intro">
         <div>

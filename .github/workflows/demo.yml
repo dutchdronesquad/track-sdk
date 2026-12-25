@@ -17,7 +17,7 @@ jobs:
     name: Deploy demo
     environment:
       name: cf-demo
-      url: https://viewer.trackdraw.app/
+      url: https://developers.trackdraw.app/
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -4,6 +4,9 @@
   "buildCommand": "npm run build:demo",
   "outputDirectory": "demo/dist/client",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/develop", "destination": "/examples", "permanent": true }
+  ],
   "git": { "deploymentEnabled": { "main": false } },
   "headers": [
     {
