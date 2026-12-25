@@ -60,3 +60,29 @@ export function advanceFpvProgress(
   const next = progress + (delta * speedMps) / length;
   return closed ? ((next % 1) + 1) % 1 : Math.min(1, Math.max(0, next));
 }
+
+/** Map playback time to path distance for a flight starting from a pad.
+ * Length includes the approach. The acceleration adds time, not track distance.
+ */
+export function createFlightTiming(length: number, approach = 0) {
+  if (
+    !Number.isFinite(length) ||
+    length <= 0 ||
+    !Number.isFinite(approach) ||
+    approach < 0
+  )
+    throw new RangeError(
+      "Expected a positive flight length and non-negative approach."
+    );
+  const ramp = Math.min(3.5, approach * 0.45);
+  const playbackLength = length + ramp;
+  function sample(progress: number) {
+    if (!ramp) return { fraction: progress, lift: 1 };
+    const elapsed = progress * playbackLength;
+    const distance =
+      elapsed < 2 * ramp ? (elapsed * elapsed) / (4 * ramp) : elapsed - ramp;
+    const t = Math.max(0, Math.min(1, elapsed / (2 * ramp)));
+    return { fraction: distance / length, lift: t * t * (3 - 2 * t) };
+  }
+  return { playbackLength, sample };
+}

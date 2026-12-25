@@ -201,6 +201,10 @@ A `ViewerDesign` may include `appearances`, containing validated resolved mappin
 
 Archives require each requested appearance to be resolved and its portable permission to be `allowed`. The DDS collection permits this usage. Archive creation reports unavailable references and denied usage before producing a download, and stores current asset integrity data and attribution. Existing archives without appearances remain supported.
 
+## Flight timing
+
+Import `createFlightTiming`, `normalizeFpvSettings` and `advanceFpvProgress` from `@trackdraw/schema/geometry/flight-timing`. Pass the actual 3D flight path length, including any approach, and the approach length in metres to `createFlightTiming`. For a repeating lap, use the lap length alone. Divide the returned `playbackLength` by `speedMps` for the duration in seconds. The SDK preserves fractional speeds. Use `sample(progress)` to map elapsed progress from 0 to 1 to the path fraction and take-off lift.
+
 ## Measuring a Race Line
 
 Use `getRaceLineMetrics(line.points)` from `@trackdraw/schema/geometry/race-line-metrics` for the horizontal distance and elevation samples. Use `polylineLength3D(line.points)` to include changes in height. These functions measure only the supplied segments. They do not smooth the path, close the lap or add a lead-in. For playback timing, read `viewer.getState().durationSeconds` once the flight is available.

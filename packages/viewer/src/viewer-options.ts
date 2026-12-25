@@ -1,5 +1,5 @@
 import type { ViewerLayers } from "./controller";
-import type { FpvSettings } from "./lib/track/fpv-settings";
+import type { FpvSettings } from "@trackdraw/schema/geometry/flight-timing";
 import type { TrackViewerLabels } from "./i18n/labels";
 import type { MeasurementUnitSystem } from "./types";
 import type { ViewerDesign } from "@trackdraw/schema/snapshot/types";
