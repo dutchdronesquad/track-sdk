@@ -16,26 +16,16 @@ function Toggle({
   label,
   checked,
   update,
-  preview = false,
   disabled = false,
 }: {
   label: string;
   checked: boolean;
   update: (checked: boolean) => void;
-  preview?: boolean;
   disabled?: boolean;
 }) {
   return (
     <label className="pg-toggle">
-      <span>
-        {label}
-        {preview && (
-          <>
-            {" "}
-            <small>Preview</small>
-          </>
-        )}
-      </span>
+      <span>{label}</span>
       <input
         type="checkbox"
         checked={checked}
@@ -100,7 +90,6 @@ export function PlaygroundOptions({
     <>
       <Toggle
         label="Let visitors fly"
-        preview
         checked={!!flight}
         update={(on) =>
           change({ flight: on ? startingOptions.flight : undefined })
@@ -162,7 +151,6 @@ export function PlaygroundOptions({
         </label>
         <Toggle
           label="Auto-rotate"
-          preview
           checked={!!o.camera?.rotate}
           update={(rotate) => change({ camera: { rotate } })}
         />

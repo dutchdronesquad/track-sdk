@@ -39,12 +39,6 @@
   flex-wrap: wrap;
   margin-bottom: 34px;
 }
-.control-links a:last-child,
-.method-group summary b {
-  font-size: 13px;
-  font-weight: 560;
-  color: var(--td-preview);
-}
 .custom-guide .control-primary {
   display: inline-flex;
   align-items: center;
@@ -308,11 +302,6 @@
   }
 }
 
-.method-note b {
-  color: var(--td-preview);
-  font-weight: 560;
-}
-
 .control-stage > [inert] {
   position: absolute;
   inset: 0;
@@ -321,19 +310,6 @@
 }
 .guide .events-guide > p:first-of-type {
   margin-bottom: 14px;
-}
-.events-guide details {
-  margin-bottom: 34px;
-}
-.events-guide summary {
-  display: inline;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 560;
-  color: var(--td-preview);
-}
-.events-guide summary::-webkit-details-marker {
-  display: none;
 }
 .events-guide section p {
   font-size: 16.5px;

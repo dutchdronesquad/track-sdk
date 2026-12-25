@@ -199,7 +199,7 @@ export function snippets(options: PresentationOptions, compact = false) {
   };
 }
 
-// Keep the npm starter independent of preview-only flight controls.
+// Keep the npm starter free of flight controls.
 const starterTrack = layouts[0];
 const starterOptions = {
   initialView: "3d",

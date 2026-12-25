@@ -103,11 +103,6 @@
   font-size: 13px;
   color: var(--td-link);
 }
-.gallery-grid div span {
-  font-size: 13px;
-  font-weight: 560;
-  color: var(--td-preview);
-}
 .gallery-picture:has(.brief-phone) {
   display: flex;
   justify-content: center;

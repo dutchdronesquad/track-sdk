@@ -22,6 +22,7 @@ import "./portal.css";
 import "./developers.css";
 import "./docs.css";
 import { SearchButton, SearchProvider } from "./docs-search";
+import { npmVersion } from "./npm-version";
 
 export const github = "https://github.com/dutchdronesquad/track-sdk";
 const menuIcons = [SlidersHorizontal, Blocks, PanelsTopLeft, BookOpen];
@@ -180,7 +181,7 @@ function Footer({ short }: { short: boolean }) {
       <div className="portal-width">
         <div>
           <Brand />
-          <div>Open source, Apache 2.0</div> npm 1.3.0
+          <div>Open source, Apache 2.0</div> npm {npmVersion}
         </div>
         {groups.map(([label, items]) => (
           <div key={label}>

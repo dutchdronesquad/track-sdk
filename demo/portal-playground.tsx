@@ -19,7 +19,7 @@ import { Explorer, Events, Playback, playbackHint } from "./portal-explorer";
 import "./playground.css";
 
 import { PlaygroundOptions } from "./playground-options";
-import { PlaygroundCode, PreviewNotice } from "./playground-code";
+import { PlaygroundCode } from "./playground-code";
 import { TrackPicker, useLocalTrack } from "./playground-tracks";
 
 import liveLight from "./assets/portal/live-light.webp";
@@ -319,7 +319,6 @@ export function Playground({
               options={visibleOptions}
               format={format}
               select={select}
-              change={change}
             />
             {controls && !narrow && <Events viewer={viewer} />}
           </div>
@@ -350,7 +349,9 @@ export function Playground({
             </>
           )}
           {narrow && !controls && (
-            <PreviewNotice options={visibleOptions} change={change} />
+            <div className="pg-notice">
+              Only what differs from the default is shown.
+            </div>
           )}
           <div className="pg-tools">
             <button
@@ -363,7 +364,7 @@ export function Playground({
             >
               <Download size={15} /> Sample JSON
             </button>
-            <a href="/docs/events#events">SDK preview setup</a>
+            <a href="/docs/versions#install">Install the SDK</a>
             <p>
               Serve {preview ? "harbour.snapshot.json" : "track.snapshot.json"}{" "}
               next to your page. Reset restores Harbour Loop and the starting

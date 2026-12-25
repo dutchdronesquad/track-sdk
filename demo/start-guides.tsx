@@ -6,13 +6,14 @@ import harbour from "./race-event/harbour.snapshot.json";
 import { downloadFile } from "./examples";
 import { Snippet } from "./guide-code";
 import { HeaderIcon } from "./header-icon";
+import { npmVersion } from "./npm-version";
 import { guides } from "./guides";
 import { playgroundPath } from "./portal-model";
 import { useNarrow } from "./portal-settings";
 
 const terminal = `npm create vite@latest my-track -- --template vanilla-ts
 cd my-track
-npm install @trackdraw/viewer@1.3.0`;
+npm install @trackdraw/viewer@${npmVersion}`;
 const html = `<div id="track" style="height: 480px"></div>
 <script type="module" src="/src/main.ts"></script>`;
 const mainScript = (

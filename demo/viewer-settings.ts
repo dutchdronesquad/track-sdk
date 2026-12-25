@@ -296,14 +296,6 @@ export const hostOnly = new Set<Setting>([
   "onViewStateChange",
   "forceWebglUnsupported",
 ]);
-export function previewOnly(name: Setting) {
-  return (
-    name.startsWith("flight") ||
-    name === "camera" ||
-    name === "controls" ||
-    name === "scenes"
-  );
-}
 export const settingId = (name: Setting) =>
   name === "showRaceLineCurtain"
     ? "curtain"

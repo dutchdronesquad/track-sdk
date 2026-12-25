@@ -229,8 +229,7 @@ try {
   }
   await page.goto(base + "/docs/events#state");
   assert.equal(await page.locator("h2:target").textContent(), "The state");
-  await page.goto(base + "/docs/events#events");
-  await page.locator("#events pre").waitFor();
+  await page.goto(base + "/docs/events", { waitUntil: "networkidle" });
   await page.locator("#subscribe button").filter({ hasText: "React" }).click();
   assert.match(
     await page.locator("#subscribe pre").innerText(),
@@ -325,7 +324,7 @@ try {
     assert.fail("Install the published Quick start viewer first");
   await click("Hall");
   await page.locator(".live-demo code").filter({ hasText: "hall" }).waitFor();
-  await click("Fly the lap (preview)");
+  await click("Fly the lap");
   await click("Stop flight");
   const article = await checkExamples(page, base);
   const eventExample = await checkRace(page, base);
@@ -443,10 +442,7 @@ try {
     1068
   );
   await click("Fit");
-  await click("Use npm 1.3.0 only");
-  await button("Use npm 1.3.0 only").waitFor({ state: "detached" });
   await click("JSON");
-  assert.doesNotMatch(await code(), /"flight"|"camera"|"controls"/);
   await click("Interactive");
   const download = page.waitForEvent("download");
   await click("Sample JSON");

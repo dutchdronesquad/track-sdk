@@ -2,6 +2,7 @@ import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  define: { __NPM_VERSION__: JSON.stringify("1.2.3") },
   resolve: {
     alias: {
       ...(process.env.TRACKDRAW_STUDIO

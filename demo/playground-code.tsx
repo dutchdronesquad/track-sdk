@@ -1,48 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { PresentationOptions } from "@trackdraw/schema/presentation";
-import { previewOnly } from "./viewer-settings";
 import { CopyButton } from "./portal-viewer";
 import { buttonExample, commands, reactSubscription } from "./control-examples";
 import { HeaderIcon } from "./header-icon";
 import { snippets } from "./portal-model";
-
-export function PreviewNotice({
-  options,
-  change,
-}: {
-  options: PresentationOptions;
-  change: (patch: PresentationOptions) => void;
-}) {
-  const preview = (
-    Object.keys(options) as (keyof PresentationOptions)[]
-  ).filter((key) => options[key] !== undefined && previewOnly(key));
-  return (
-    <div className="pg-notice">
-      <span>
-        {"Only what differs from the default is shown. "}
-        {preview.length > 0 && (
-          <em>
-            {`${preview.join(" and ")} ${preview.length === 1 ? "needs" : "need"} the preview build.`}
-          </em>
-        )}
-      </span>
-      {preview.length > 0 && (
-        <button
-          onClick={() =>
-            change({
-              camera: undefined,
-              controls: undefined,
-              scenes: undefined,
-              flight: undefined,
-            })
-          }
-        >
-          Use npm 1.3.0 only
-        </button>
-      )}
-    </div>
-  );
-}
 
 export function PlaygroundCode({
   controls,
@@ -52,7 +13,6 @@ export function PlaygroundCode({
   options,
   format,
   select,
-  change,
 }: {
   controls: boolean;
   local?: File;
@@ -61,7 +21,6 @@ export function PlaygroundCode({
   options: PresentationOptions;
   format: keyof ReturnType<typeof snippets>;
   select: (value: keyof ReturnType<typeof snippets>) => void;
-  change: (patch: PresentationOptions) => void;
 }) {
   const [language, setLanguage] = useState<"JavaScript" | "React">(
     "JavaScript"
@@ -134,8 +93,6 @@ export function PlaygroundCode({
           if (narrow) return complete.trim();
           if (local && line.includes("source:"))
             return complete + " // your own URL";
-          if (local && line.includes("flight:"))
-            return complete + " // preview build";
           return complete;
         })
         .join("\n")
@@ -170,7 +127,9 @@ export function PlaygroundCode({
             is left out of the copied code.
           </div>
         ) : (
-          <PreviewNotice options={options} change={change} />
+          <div className="pg-notice">
+            Only what differs from the default is shown.
+          </div>
         ))}
       <div className="pg-formats">
         {(Object.keys(examples) as (keyof typeof examples)[]).map((key) => {

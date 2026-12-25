@@ -139,7 +139,6 @@ export function Explorer({
     <>
       <div className="pg-title">
         <h3>Commands</h3>
-        <small>Preview build</small>
       </div>
       <div className="pg-commands">
         Flight

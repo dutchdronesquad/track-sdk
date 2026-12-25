@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { hostOnly, previewOnly, settings, settingId } from "./viewer-settings";
+import { hostOnly, settings, settingId } from "./viewer-settings";
 import { playgroundPath } from "./portal-model";
 import { useViewer, CopyButton } from "./portal-viewer";
 import { guides } from "./guides";
@@ -99,7 +99,6 @@ function SettingsList({ expanded }: { expanded: boolean }) {
                   <a href={"#" + settingId(name)}>
                     <code>{name}</code>
                   </a>
-                  {previewOnly(name) && <strong>Preview</strong>}
                   {hostOnly.has(name) && <small>Host only</small>}
                   <span>
                     {value === "required" ? (
@@ -198,8 +197,7 @@ export function Configuration() {
         >
           Every setting
         </button>{" "}
-        with its default. A setting without a label is on npm. Settings marked{" "}
-        <a href="/docs/versions#preview">Preview</a> need the preview build.
+        with its default. All of them are on npm.
       </p>
       {expanded && (
         <nav className="settings-jump" aria-label="Configuration sections">
@@ -228,15 +226,12 @@ export function Configuration() {
         ]}
       />
       <section hidden={!expanded}>
-        <h2 id="json">
-          Presentation JSON <small>Preview</small>
-        </h2>
+        <h2 id="json">Presentation JSON</h2>
         <p>
           Save settings without a Host only label in the <code>options</code> of
-          a version 1 presentation, including preview settings on the preview
-          build. The record’s separate <code>source</code> identifies a project
-          by projectId or a pinned snapshot by snapshotId. Resolve that
-          reference before mounting.
+          a version 1 presentation. The record’s separate <code>source</code>{" "}
+          identifies a project by projectId or a pinned snapshot by snapshotId.
+          Resolve that reference before mounting.
         </p>
         <p>
           Keep the mount URL, file or object, callbacks, abort signal,
@@ -346,7 +341,7 @@ export function Transparent() {
             ],
             ["3D axes", "Off by default", "Off by default"],
             ["camera3D", "Used", "Ignored"],
-            ["Fly-through", "Yes, in the preview build", "No"],
+            ["Fly-through", "Yes", "No"],
             ["Without WebGL2", "2D plan", "2D plan with its own background"],
           ]}
         />

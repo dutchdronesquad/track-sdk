@@ -189,11 +189,6 @@
 .pg-toggle input:disabled {
   opacity: 0.5;
 }
-.pg-layout aside small {
-  font-size: 13px;
-  color: var(--td-preview);
-  font-weight: 560;
-}
 .playground summary {
   min-height: 56px;
   display: flex;
@@ -245,11 +240,8 @@
 .pg-notice {
   color: var(--td-code-text);
   background: var(--td-code-bar);
+  min-height: 52px;
   padding: 10px 18px;
-}
-.pg-notice em {
-  font-style: normal;
-  color: var(--td-code-number);
 }
 .pg-formats,
 .pg-events > div:first-child {
@@ -258,7 +250,7 @@
   border-bottom: 1px solid var(--td-code-border);
   gap: 0;
 }
-.playground :is(.pg-bottom, .pg-events, .pg-notice) button {
+.playground :is(.pg-bottom, .pg-events) button {
   font: 480 14px var(--td-font);
   min-height: 44px;
   padding: 0;
@@ -267,16 +259,10 @@
   background: transparent;
   color: var(--td-code-text-muted);
 }
-.playground .pg-notice button,
 .playground .pg-events button {
   margin-left: auto;
   white-space: nowrap;
   min-height: 32px;
-}
-.playground .pg-notice button {
-  color: var(--td-code-property);
-  font-weight: 600;
-  padding: 0 6px;
 }
 .playground .pg-formats button {
   border-bottom: 2px solid transparent;

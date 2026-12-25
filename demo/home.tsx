@@ -259,13 +259,10 @@ function LiveDemo() {
           ) : (
             <>
               <HeaderIcon name="play" size={15} />
-              {narrow ? "Fly the lap (preview)" : "Fly the lap"}
+              Fly the lap
             </>
           )}
         </button>
-        <a className="preview-label" href="/docs/events#events">
-          Preview
-        </a>
         <code>
           <span>{view === "2d" ? "initialView" : "scene3D"}</span>
           {": "}

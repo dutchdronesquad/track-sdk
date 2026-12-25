@@ -7,6 +7,7 @@ import type {
 import { Preview } from "./preview";
 import { recipes, recipeCode, downloadSample, eventTracks } from "./examples";
 import { Gallery, GalleryDetail } from "./example-gallery";
+import { npmVersion } from "./npm-version";
 import "./develop.css";
 
 export function Develop() {
@@ -246,11 +247,8 @@ function RecipeDemo() {
               </button>
             </div>
             <p className="code-note">
-              For an ESM project with a bundler.{" "}
-              {selected.id === "livestream"
-                ? "This overlay works with @trackdraw/viewer 1.3.0."
-                : "Flight controls require the SDK preview."}{" "}
-              Save{" "}
+              For an ESM project with a bundler. Works with @trackdraw/viewer{" "}
+              {npmVersion}. Save{" "}
               {selected.id === "controls" ? (
                 "both downloaded snapshots"
               ) : (
