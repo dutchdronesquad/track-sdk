@@ -1,21 +1,7 @@
 import logo from "./assets/portal/logo-light.svg";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeaderIcon } from "./header-icon";
-import {
-  Moon,
-  Sun,
-  BookOpen,
-  PanelsTopLeft,
-  SlidersHorizontal,
-  Blocks,
-  ExternalLink,
-} from "lucide-react";
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "./components/ui/sheet";
+import { PortalMenu } from "./portal-menu";
 import "./navigation.css";
 import "./tokens.css";
 import "./portal.css";
@@ -25,12 +11,11 @@ import { SearchButton, SearchProvider } from "./docs-search";
 import { npmVersion } from "./npm-version";
 
 export const github = "https://github.com/dutchdronesquad/track-sdk";
-const menuIcons = [SlidersHorizontal, Blocks, PanelsTopLeft, BookOpen];
 const links = [
-  ["/playground", "Playground", "Configure a viewer and copy the code"],
-  ["/integrations", "Integrations", "From your backend to your visitors"],
-  ["/examples", "Examples", "Finished pages to start from"],
-  ["/docs", "Docs", "Guides, settings, controls and help"],
+  ["/playground", "Playground"],
+  ["/integrations", "Integrations"],
+  ["/examples", "Examples"],
+  ["/docs", "Docs"],
 ];
 const groups: [string, string[][]][] = [
   [
@@ -70,7 +55,7 @@ function Brand({ header = false }: { header?: boolean }) {
     </a>
   );
 }
-function Theme({ header = false }: { header?: boolean }) {
+function Theme() {
   function toggle() {
     const root = document.documentElement;
     const next =
@@ -85,11 +70,11 @@ function Theme({ header = false }: { header?: boolean }) {
   return (
     <button className="theme-toggle" onClick={toggle}>
       <span>
-        {header ? <HeaderIcon name="moon" /> : <Moon size={18} aria-hidden />}
+        <HeaderIcon name="moon" />
         <span>Dark theme</span>
       </span>
       <span>
-        {header ? <HeaderIcon name="sun" /> : <Sun size={18} aria-hidden />}
+        <HeaderIcon name="sun" />
         <span>Light theme</span>
       </span>
     </button>
@@ -98,108 +83,35 @@ function Theme({ header = false }: { header?: boolean }) {
 function Header({ page }: { page: string }) {
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
-  const [phone, setPhone] = useState(false);
-  const [menuTop, setMenuTop] = useState(0);
-  useEffect(() => {
-    const desktop = matchMedia("(min-width: 901px)");
-    const mobile = matchMedia("(width < 640px)");
-    const sync = () => {
-      setPhone(mobile.matches);
-      setMenuTop(header.current?.getBoundingClientRect().bottom ?? 0);
-      if (desktop.matches) setOpen(false);
-    };
-    sync();
-    desktop.addEventListener("change", sync);
-    mobile.addEventListener("change", sync);
-    return () => {
-      desktop.removeEventListener("change", sync);
-      mobile.removeEventListener("change", sync);
-    };
-  }, []);
-  const nav = (mobile = false) => (
-    <nav aria-label="Developer navigation">
-      {links.map(([href, title, hint], i) => {
-        const Icon = menuIcons[i];
-        return (
-          <a
-            key={href}
-            href={href}
-            aria-current={
-              (page === "/explorer" ? "/playground" : page) === href
-                ? "page"
-                : undefined
-            }
-            onClick={() => setOpen(false)}
-          >
-            {mobile ? (
-              <>
-                <Icon aria-hidden />
-                <span>
-                  {title}
-                  <small>{hint}</small>
-                </span>
-              </>
-            ) : (
-              title
-            )}
-          </a>
-        );
-      })}
-    </nav>
-  );
+  const current = page === "/explorer" ? "/playground" : page;
   return (
-    <header ref={header} className="portal-nav">
+    <header ref={header} className="portal-nav" data-menu-open={open}>
       <div className="portal-width">
         <Brand header />
-        {nav()}
+        <nav aria-label="Developer navigation">
+          {links.map(([href, title]) => (
+            <a
+              key={href}
+              href={href}
+              aria-current={current === href ? "page" : undefined}
+            >
+              {title}
+            </a>
+          ))}
+        </nav>
         <SearchButton header />
         <a className="repo-link" href={github}>
           GitHub
         </a>
-        <Theme header />
-        <Sheet
-          modal={!phone}
+        <Theme />
+        <PortalMenu
+          header={header}
+          links={links}
+          current={current}
+          github={github}
           open={open}
-          onOpenChange={(next) => {
-            if (next && phone)
-              setMenuTop(header.current?.getBoundingClientRect().bottom ?? 0);
-            setOpen(next);
-          }}
-        >
-          <SheetTrigger asChild>
-            <button
-              className="menu-toggle"
-              aria-label={
-                phone && open ? "Close navigation" : "Open navigation"
-              }
-            >
-              <HeaderIcon name={phone && open ? "dismiss" : "menu"} size={22} />
-            </button>
-          </SheetTrigger>
-          <SheetContent
-            className="portal-menu"
-            style={phone ? { top: menuTop } : undefined}
-            closeLabel="Close navigation"
-            aria-describedby={undefined}
-          >
-            <SheetTitle className="visually-hidden">
-              Developer navigation
-            </SheetTitle>
-            {!phone && (
-              <>
-                <Brand />
-                <SearchButton onOpen={() => setOpen(false)} />
-              </>
-            )}
-            {nav(true)}
-            <div className="lab-between">
-              <Theme />
-              <a href={github}>
-                GitHub <ExternalLink size={15} aria-hidden />
-              </a>
-            </div>
-          </SheetContent>
-        </Sheet>
+          setOpen={setOpen}
+        />
       </div>
     </header>
   );
@@ -275,7 +187,7 @@ export function MissingPage() {
         <nav aria-label="Places to start">
           {[
             ["/docs/quick-start", "Quick start", "Your first track"],
-            ["/playground", "Playground", "Configure and copy the code"],
+            ["/playground", "Playground"],
             ["/docs/configuration", "Configuration", "Every setting"],
             [
               "/docs/troubleshooting",

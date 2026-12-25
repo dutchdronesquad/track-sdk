@@ -275,42 +275,62 @@ try {
   await page.getByRole("dialog").waitFor();
   const menu = page.locator(".portal-menu");
   const phone = page.viewportSize();
-  const menuAnimation = () =>
-    menu.evaluate((el) => getComputedStyle(el).animationName);
-  assert.equal(await menuAnimation(), "none");
+  const panel = menu.locator(".portal-menu-panel");
+  assert.equal(
+    await panel.evaluate((el) => getComputedStyle(el).animationName),
+    "none"
+  );
   assert.deepEqual(await header.boundingBox(), headerBox);
   assert.deepEqual(await button("Close navigation").boundingBox(), toggleBox);
   assert.equal(await menu.locator(".portal-brand, .docs-search").count(), 0);
-  assert.deepEqual(await menu.boundingBox(), {
-    x: 0,
-    y: headerBox.y + headerBox.height,
-    width: phone.width,
-    height: phone.height - headerBox.y - headerBox.height,
-  });
+  const panelBox = await panel.boundingBox();
+  assert.equal(panelBox.y, headerBox.y + headerBox.height);
+  assert.equal(panelBox.width, phone.width);
+  assert.ok(panelBox.height < 320, "The phone menu is as tall as its content");
   await page.setViewportSize({ width: 768, height: 1024 });
-  assert.equal((await menu.boundingBox()).width, 352);
+  assert.equal((await panel.boundingBox()).width, 352);
   await page.setViewportSize(phone);
   assert.equal(await menu.locator("nav a").count(), 4);
   assert.equal(
-    await menu.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    await panel.evaluate((el) => el.scrollWidth <= el.clientWidth),
     true
   );
+  for (let i = 0; i < 9; i++) {
+    assert.ok(await menu.evaluate((el) => el.contains(document.activeElement)));
+    await page.keyboard.press("Tab");
+  }
+  const theme = () => page.locator("html").getAttribute("data-theme");
+  await click("Dark theme");
+  assert.equal(await theme(), "dark");
+  await click("System theme");
+  assert.equal(await theme(), null);
   await click("Light theme");
   await page.keyboard.press("Escape");
   await page.waitForSelector(".menu-toggle:focus");
+  await click("Open navigation");
+  await page.mouse.click(phone.width / 2, phone.height - 20);
+  await menu.waitFor({ state: "detached" });
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  for (const [width, animation] of [
-    [640, "demo-sheet-enter"],
-    [639, "portal-expand"],
+  for (const [width, property] of [
+    [640, "translate"],
+    [639, "clip-path"],
   ]) {
     await page.setViewportSize({ width, height: phone.height });
     await click("Open navigation");
-    assert.equal(await menuAnimation(), animation);
-    if (width < 640) {
-      assert.equal((await menu.boundingBox()).y, headerBox.height);
-      assert.equal(await page.locator(".demo-sheet-overlay").count(), 0);
-    }
+    assert.equal((await menu.boundingBox()).y, headerBox.height);
+    assert.equal(
+      await panel.evaluate(
+        (el, name) =>
+          getComputedStyle(el)
+            .getPropertyValue(
+              name === "translate" ? "--menu-shift" : "--menu-from"
+            )
+            .trim() !== "none",
+        property
+      ),
+      true
+    );
     await click("Close navigation");
     await page.waitForSelector(".menu-toggle:focus");
   }
