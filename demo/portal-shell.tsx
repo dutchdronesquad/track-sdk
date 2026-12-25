@@ -1,5 +1,5 @@
 import logo from "./assets/portal/logo-light.svg";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeaderIcon } from "./header-icon";
 import {
   Moon,
@@ -96,13 +96,24 @@ function Theme({ header = false }: { header?: boolean }) {
 }
 function Header({ page }: { page: string }) {
   const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const [phone, setPhone] = useState(false);
+  const [menuTop, setMenuTop] = useState(0);
   useEffect(() => {
     const desktop = matchMedia("(min-width: 901px)");
-    const close = () => {
+    const mobile = matchMedia("(width < 640px)");
+    const sync = () => {
+      setPhone(mobile.matches);
+      setMenuTop(header.current?.getBoundingClientRect().bottom ?? 0);
       if (desktop.matches) setOpen(false);
     };
-    desktop.addEventListener("change", close);
-    return () => desktop.removeEventListener("change", close);
+    sync();
+    desktop.addEventListener("change", sync);
+    mobile.addEventListener("change", sync);
+    return () => {
+      desktop.removeEventListener("change", sync);
+      mobile.removeEventListener("change", sync);
+    };
   }, []);
   const nav = (mobile = false) => (
     <nav aria-label="Developer navigation">
@@ -136,7 +147,7 @@ function Header({ page }: { page: string }) {
     </nav>
   );
   return (
-    <header className="portal-nav">
+    <header ref={header} className="portal-nav">
       <div className="portal-width">
         <Brand header />
         {nav()}
@@ -145,22 +156,40 @@ function Header({ page }: { page: string }) {
           GitHub
         </a>
         <Theme header />
-        <Sheet open={open} onOpenChange={setOpen}>
+        <Sheet
+          modal={!phone}
+          open={open}
+          onOpenChange={(next) => {
+            if (next && phone)
+              setMenuTop(header.current?.getBoundingClientRect().bottom ?? 0);
+            setOpen(next);
+          }}
+        >
           <SheetTrigger asChild>
-            <button className="menu-toggle" aria-label="Open navigation">
-              <HeaderIcon name="menu" size={22} />
+            <button
+              className="menu-toggle"
+              aria-label={
+                phone && open ? "Close navigation" : "Open navigation"
+              }
+            >
+              <HeaderIcon name={phone && open ? "dismiss" : "menu"} size={22} />
             </button>
           </SheetTrigger>
           <SheetContent
             className="portal-menu"
+            style={phone ? { top: menuTop } : undefined}
             closeLabel="Close navigation"
             aria-describedby={undefined}
           >
             <SheetTitle className="visually-hidden">
               Developer navigation
             </SheetTitle>
-            <Brand />
-            <SearchButton onOpen={() => setOpen(false)} />
+            {!phone && (
+              <>
+                <Brand />
+                <SearchButton onOpen={() => setOpen(false)} />
+              </>
+            )}
             {nav(true)}
             <div className="lab-between">
               <Theme />

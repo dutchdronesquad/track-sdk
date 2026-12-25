@@ -176,36 +176,39 @@
   border-radius: var(--td-radius-control);
 }
 @media (width < 640px) {
+  body:has(.portal-menu) {
+    overflow: hidden;
+  }
   .demo-sheet.portal-menu {
     width: 100%;
+    height: auto;
     border-left: 0;
     box-shadow: none;
-  }
-  .portal-menu > .portal-brand {
-    margin: 10px 0 10px 4px;
-    height: 44px;
-    width: min(100% - 48px, var(--mobile-brand-height) * 1822 / 200);
+    padding-top: 0;
   }
   .portal-menu .demo-sheet-close {
-    right: max(8px, env(safe-area-inset-right));
+    display: none;
   }
 }
 @media (width < 640px) and (prefers-reduced-motion: no-preference) {
+  .demo-sheet.portal-menu {
+    clip-path: inset(0);
+  }
   .portal-menu[data-state="open"] {
-    animation: portal-slide-down 250ms ease-out;
+    animation: portal-expand 230ms ease-out;
   }
   .portal-menu[data-state="closed"] {
-    animation: portal-slide-up 200ms ease-in;
+    animation: portal-collapse 180ms ease-in;
   }
 }
-@keyframes portal-slide-down {
+@keyframes portal-expand {
   from {
-    transform: translateY(-100%);
+    clip-path: inset(0 0 100%);
   }
 }
-@keyframes portal-slide-up {
+@keyframes portal-collapse {
   to {
-    transform: translateY(-100%);
+    clip-path: inset(0 0 100%);
   }
 }
 .portal-menu nav {
