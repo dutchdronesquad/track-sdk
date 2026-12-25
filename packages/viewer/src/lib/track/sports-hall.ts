@@ -342,25 +342,31 @@ function createFloorReflection(geometry: THREE.BufferGeometry, matte: boolean) {
   shader.transparent = true;
   shader.depthWrite = false;
   shader.uniforms.strength = { value: 1 };
-  if (matte) shader.defines.MATTE_FLOOR = 1;
+  if (matte) {
+    // Separate the reflection from the coplanar Alkmaar floor.
+    shader.defines.MATTE_FLOOR = 1;
+    shader.polygonOffset = true;
+    shader.polygonOffsetFactor = shader.polygonOffsetUnits = -1;
+  }
   shader.fragmentShader = `
     uniform sampler2D tDiffuse;
     uniform float strength;
     varying vec4 vUv;
     void main(){
       vec2 uv=vUv.xy/vUv.w;
-      float grain=fract(sin(dot(floor(uv*vec2(3200.,1900.)),vec2(12.9898,78.233)))*43758.545);
-      vec3 image=textureLod(tDiffuse,uv+(grain-.5)*vec2(.002,.007),.85+grain*.65).rgb;
       #ifdef MATTE_FLOOR
-        // Soft highlights and fine grain on the synthetic sports surface.
-        vec3 soft=textureLod(tDiffuse,uv+(grain-.5)*vec2(.01,.045),2.1).rgb;
+        // Fixed samples keep the matte highlights stable as the camera moves.
+        vec3 image=textureLod(tDiffuse,uv,1.175).rgb;
+        vec3 soft=textureLod(tDiffuse,uv,2.1).rgb;
         float light=0.;
         for(int i=0;i<5;i++){
-          vec2 offset=vec2(0.,(float(i)-2.+grain-.5)*.012);
+          vec2 offset=vec2(0.,(float(i)-2.)*.012);
           light+=dot(textureLod(tDiffuse,uv+offset,1.8).rgb,vec3(.2126,.7152,.0722))*.2;
         }
-        gl_FragColor=vec4(mix(soft,image,.18)+vec3(.24*grain),strength*(.1+.25*smoothstep(.32,.85,light)));
+        gl_FragColor=vec4(mix(soft,image,.18)+vec3(.12),strength*(.1+.25*smoothstep(.32,.85,light)));
       #else
+        float grain=fract(sin(dot(floor(uv*vec2(3200.,1900.)),vec2(12.9898,78.233)))*43758.545);
+        vec3 image=textureLod(tDiffuse,uv+(grain-.5)*vec2(.002,.007),.85+grain*.65).rgb;
         gl_FragColor=vec4(image,strength*.135);
       #endif
       #include <tonemapping_fragment>

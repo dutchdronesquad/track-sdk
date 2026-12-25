@@ -235,4 +235,10 @@ TRACKDRAW_STUDIO=../trackdraw npx vitest run tests/geometry/studio-parity.test.t
 
 The command runs both implementations against the same fixed expectations. Studio and the SDK use different distance tables, so the Studio comparison allows 2 mm in flight length, 1 mm per camera coordinate, 0.001 per up-vector component and 0.0001 radians of bank. The comparison checks all smoothed 2D and 3D points, adaptive segment counts, 2D arrow positions and angles, elevation samples, planar length and Alkmaar dimensions. The Alkmaar comparison samples the inner edge, measuring line and outer edge every half metre along the lap. The viewer also checks centring and overflow when adapting a course to Alkmaar. Studio uses native venue coordinates.
 
+To compare the Alkmaar floor with Studio in Chrome, run the following command. Set `CHROME_PATH` if Chrome is installed outside its default location. The test compares the floor and markings textures pixel for pixel, then checks the overview and interior at both quality levels in the same browser.
+
+```sh
+TRACKDRAW_STUDIO=../trackdraw node tests/geometry/alkmaar-floor.browser.mjs
+```
+
 When a comparison fails, inspect the input geometry and sampling before changing expected values. The reference values come from the SDK at `26f69d3` and were checked against Studio at `9103432d`.

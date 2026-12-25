@@ -25,7 +25,7 @@ export function paintInfield(ctx: CanvasRenderingContext2D, lines = false) {
     ctx.beginPath();
     ctx.roundRect(-48.3, -25, 96.6, 50, 25);
     ctx.fill();
-    ctx.fillStyle = "#63737b";
+    ctx.fillStyle = "#72868f";
     ctx.fillRect(-23, -21, 46, 42);
     // Bake contact shadows for the trackside furniture into the floor.
     function shade(x: number, z: number, w: number, d: number) {
@@ -63,36 +63,86 @@ export function paintInfield(ctx: CanvasRenderingContext2D, lines = false) {
   ctx.roundRect(-45, -21.8, 90, 43.6, 21.8);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.lineWidth = 0.085;
-  ctx.strokeStyle = "#f1f1db";
-  ctx.strokeRect(-20, -10, 40, 20);
-  for (let i = 0; i < 2; i++) {
-    ctx.beginPath();
-    ctx.arc(-20, 0, 6, -Math.PI / 2, Math.PI / 2);
-    ctx.stroke();
-    ctx.rotate(Math.PI);
+  paintCourtMarkings(ctx);
+}
+
+// Court coordinates are in metres, relative to the centre of the infield.
+// Keep each sport in paint order: the last stroke owns the crossing.
+function paintCourtMarkings(c: CanvasRenderingContext2D) {
+  const segment = (x: number, y: number, toX: number, toY: number) => {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(toX, toY);
+    c.stroke();
+  };
+  const ring = (radius: number, x = 0) => {
+    c.beginPath();
+    c.arc(x, 0, radius, 0, Math.PI * 2);
+    c.stroke();
+  };
+  const halfTurn = Math.PI;
+  const quarterTurn = halfTurn / 2;
+
+  c.save();
+  c.lineCap = c.lineJoin = "round";
+  c.lineWidth = 0.1;
+  c.strokeStyle = "#000000";
+  c.strokeRect(-23, -21, 46, 42);
+
+  // The two handball courts share the same goal areas, rotated 90 degrees.
+  for (const vertical of [true, false]) {
+    c.save();
+    if (vertical) c.rotate(quarterTurn);
+    else c.strokeStyle = "#22b573";
+    c.strokeRect(-20, -10, 40, 20);
+    for (const direction of [-1, 1]) {
+      c.save();
+      c.scale(direction, 1);
+      c.strokeRect(20, -1.5, 1, 3);
+      c.beginPath();
+      c.arc(20, 1.5, 4.5, quarterTurn, halfTurn);
+      c.arc(20, -1.5, 4.5, halfTurn, 3 * quarterTurn);
+      c.stroke();
+      c.beginPath();
+      c.arc(20, 0, 9, quarterTurn, 3 * quarterTurn);
+      c.stroke();
+      segment(13, -0.5, 13, 0.5);
+      c.restore();
+    }
+    c.restore();
   }
-  ctx.strokeStyle = "#ffca46";
-  for (const x of [-15, -5, 5, 15]) {
-    ctx.strokeRect(x - 4.5, -9, 9, 18);
-    ctx.strokeRect(x - 4.5, -3, 9, 6);
+
+  c.strokeStyle = "#ed1c24";
+  c.strokeRect(-13.88, -7.43, 27.76, 14.86);
+  segment(0, -7.43, 0, 7.43);
+  ring(1.77);
+  for (const sign of [-1, 1]) {
+    ring(1.77, sign * 8.13);
+    segment(sign * 13.88, -2.96, sign * 7.77, -1.73);
+    segment(sign * 13.88, 2.96, sign * 7.77, 1.73);
   }
-  ctx.strokeStyle = "#c7dd70";
-  for (const x of [-14, 0, 14]) {
-    ctx.strokeRect(x - 5.48, -11.89, 10.96, 23.78);
-    ctx.strokeRect(x - 4.11, -6.4, 8.22, 12.8);
+  c.strokeStyle = "#000000";
+  ring(3);
+  segment(-10, 0, 10, 0);
+
+  c.strokeStyle = "#ffffff";
+  for (const centre of [-15.07, 0, 15.07]) {
+    for (const width of [10.97, 8.23]) {
+      c.strokeRect(centre - width / 2, -11.89, width, 23.78);
+    }
+    for (const y of [-6.4, 6.4]) segment(centre - 4.115, y, centre + 4.115, y);
+    segment(centre, -6.4, centre, 6.4);
   }
-  ctx.strokeStyle = "#de8790";
-  ctx.strokeRect(-10, -20, 20, 40);
-  ctx.beginPath();
-  ctx.arc(0, 0, 3, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-20, 0);
-  ctx.lineTo(20, 0);
-  ctx.moveTo(0, -20);
-  ctx.lineTo(0, 20);
-  ctx.stroke();
+
+  c.strokeStyle = "#ffff00";
+  for (const left of [-21, 3]) {
+    for (const top of [-16.5, 7.5]) {
+      c.strokeRect(left, top, 18, 9);
+      for (const x of [left + 6, left + 9, left + 12])
+        segment(x, top, x, top + 9);
+    }
+  }
+  c.restore();
 }
 
 // The high landings meet the exit thresholds below the eaves. The short
