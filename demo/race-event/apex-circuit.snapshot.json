@@ -1,6 +1,6 @@
 {
   "schema": "trackdraw.viewer-snapshot.v1",
-  "snapshotId": "sha256:4b92122cf00df77cdc1e8c2cb3490ba71182439eeb23b3b56c162805f7e1e32d",
+  "snapshotId": "sha256:5629fd5438144c1a474147fa861b49c7235c5fc46564fef2693fb6dc73d808b2",
   "requiredViewer": {
     "schema": "trackdraw.viewer-snapshot.v1",
     "minRendererVersion": "0.1.0",
@@ -17,7 +17,7 @@
   },
   "design": {
     "version": 2,
-    "title": "Harbour Loop",
+    "title": "Apex Circuit",
     "field": {
       "width": 46,
       "height": 32,
@@ -121,7 +121,7 @@
         "height": 2
       },
       {
-        "id": "harbour-race-line",
+        "id": "apex-circuit-race-line",
         "x": 0,
         "y": 0,
         "rotation": 0,

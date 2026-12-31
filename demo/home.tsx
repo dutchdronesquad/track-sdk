@@ -73,7 +73,7 @@ function Starter() {
         )
       : starter[format]
   )
-    .replaceAll("./track.snapshot.json", "/harbour.snapshot.json")
+    .replaceAll("./track.snapshot.json", "/apex-circuit.snapshot.json")
     .replace("\nconst viewer", "\n\nconst viewer");
   return (
     <div className="starter">

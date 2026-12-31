@@ -29,12 +29,9 @@ export async function checkExamples(page, base) {
       width
     );
   }
-  await page.getByLabel(/Breakwater Final/).check();
+  await page.getByLabel(/Apex Finals/).check();
   await button("Publish").click();
-  await page
-    .getByRole("status")
-    .filter({ hasText: "Breakwater Final" })
-    .waitFor();
+  await page.getByRole("status").filter({ hasText: "Apex Finals" }).waitFor();
   await button("TypeScript").first().click();
   assert.match(
     await page.locator(".method-examples pre").first().innerText(),
@@ -56,13 +53,13 @@ export async function checkExamples(page, base) {
   await button("HTML").click();
   assert.match(
     await page.locator(".overlay-guide pre").nth(1).innerText(),
-    /breakwater.snapshot.json/
+    /apex-finals.snapshot.json/
   );
   const [file] = await Promise.all([
     page.waitForEvent("download"),
     button("Download the sample track").click(),
   ]);
-  assert.equal(file.suggestedFilename(), "breakwater.snapshot.json");
+  assert.equal(file.suggestedFilename(), "apex-finals.snapshot.json");
   const url = new URL(
     await link("Open in Playground").getAttribute("href"),
     base
@@ -92,11 +89,11 @@ export async function checkExamples(page, base) {
       id
     );
     if (id === "season") {
-      await page.getByLabel("Round").selectOption("harbour");
+      await page.getByLabel("Round").selectOption("apex-circuit");
       await page.waitForFunction(() =>
         document
           .querySelector(".overlay-intro a")
-          ?.href.includes("track=harbour")
+          ?.href.includes("track=apex-circuit")
       );
     }
     if (id === "custom") {
@@ -113,7 +110,7 @@ export async function checkExamples(page, base) {
       .searchParams;
     assert.equal(
       settings.get("track"),
-      id === "season" ? "harbour" : "breakwater"
+      id === "season" ? "apex-circuit" : "apex-finals"
     );
     if (id === "article") {
       await page.evaluate(() =>
@@ -131,11 +128,14 @@ export async function checkExamples(page, base) {
         .first()
         .click();
       article = await page.evaluate(() => window.exampleScript);
-      assert.match(article, /breakwater.snapshot.json/);
+      assert.match(article, /apex-finals.snapshot.json/);
       const old = await canvas.elementHandle();
       await open.click();
       await page.locator(".pg-stage canvas:visible").first().waitFor();
-      assert.equal(new URL(page.url()).searchParams.get("track"), "breakwater");
+      assert.equal(
+        new URL(page.url()).searchParams.get("track"),
+        "apex-finals"
+      );
       assert.equal(
         JSON.parse(new URL(page.url()).searchParams.get("options"))
           .showRaceLineCurtain,

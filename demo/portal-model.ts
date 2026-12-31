@@ -9,8 +9,8 @@ import { eventTracks, recipes, sampleSnapshot } from "./examples";
 const extraTracks = [
   {
     id: "club",
-    name: "Club night",
-    design: { ...projects[2].snapshot.design, title: "Club night" },
+    name: projects[2].title,
+    design: projects[2].snapshot.design,
   },
   {
     id: "no-line",
@@ -32,8 +32,8 @@ export const layouts = [
   },
   {
     id: "technical",
-    name: "Technical final",
-    design: { ...eventTracks[1].design, title: "Technical final" },
+    name: "Technical Challenge",
+    design: { ...eventTracks[1].design, title: "Technical Challenge" },
   },
   ...projects.slice(0, 2).map(({ id, title, snapshot }) => ({
     id,
@@ -106,9 +106,12 @@ export function displayOptions(options: PresentationOptions) {
 
 export function readPlayground(search: string) {
   const query = new URLSearchParams(search);
+  // Keep previously shared Playground links working.
+  let id = query.get("track");
+  if (id === "harbour") id = "apex-circuit";
+  if (id === "breakwater") id = "apex-finals";
   const layout =
-    playgroundTracks.find((track) => track.id === query.get("track")) ??
-    layouts[0];
+    playgroundTracks.find((track) => track.id === id) ?? layouts[0];
   const raw = query.get("options");
   if (raw && raw.length <= 3000) {
     try {

@@ -47,9 +47,12 @@ function presetOptions(preset: Preset): PresentationOptions {
     theme,
   };
 }
-const harbour = layouts.find((l) => l.id === "harbour")!;
-const harbourCamera: Camera = { position: [23, 31, 46], target: [23, 0, 18] };
-const harbourPhoneCamera: Camera = {
+const apexCircuit = layouts.find((l) => l.id === "apex-circuit")!;
+const apexCircuitCamera: Camera = {
+  position: [23, 31, 46],
+  target: [23, 0, 18],
+};
+const apexCircuitPhoneCamera: Camera = {
   position: [23, 41, 58],
   target: [23, 0, 18],
 };
@@ -81,7 +84,7 @@ export function Playground({
     return query.has("options") || query.has("track")
       ? readPlayground(location.search)
       : {
-          layout: harbour,
+          layout: apexCircuit,
           options: presetOptions(presets[0]),
           invalid: false,
         };
@@ -118,14 +121,15 @@ export function Playground({
     // Local files and the small indoor course use the viewer's own framing.
     if (options.camera3D || transparent || local.file || layout.id === "club")
       return options;
-    const onHarbour = layout.id === "harbour" || layout.id === "no-line";
+    const onApexCircuit =
+      layout.id === "apex-circuit" || layout.id === "no-line";
     return {
       ...options,
       camera3D: narrow
-        ? onHarbour
-          ? harbourPhoneCamera
+        ? onApexCircuit
+          ? apexCircuitPhoneCamera
           : narrowCamera
-        : frame(onHarbour ? harbourCamera : wideCamera!, phone),
+        : frame(onApexCircuit ? apexCircuitCamera : wideCamera!, phone),
     };
   }, [local.file, options, narrow, phone, transparent, layout.id]);
   const camera3D =
@@ -198,7 +202,7 @@ export function Playground({
   }
   function restart() {
     local.clear();
-    choose(harbour);
+    choose(apexCircuit);
     pick(presets[0]);
     set(presetOptions(presets[0]));
     setEdits([]);
@@ -261,7 +265,7 @@ export function Playground({
       <button
         className="pg-action"
         aria-label="Reset"
-        title="Restore Harbour Loop and the starting settings"
+        title="Restore Apex Circuit and the starting settings"
         onClick={restart}
       >
         <HeaderIcon name="reset" size={16} />

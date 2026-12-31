@@ -13,7 +13,7 @@ export async function checkPresets(page, base) {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   const valid = JSON.parse(
-    readFileSync("demo/race-event/breakwater.snapshot.json")
+    readFileSync("demo/race-event/apex-finals.snapshot.json")
   );
   const upload = (name) =>
     page.locator(".pg-picker input").setInputFiles({
@@ -74,14 +74,14 @@ export async function checkPresets(page, base) {
       new PageTransitionEvent("pagehide", { persisted: true })
     )
   );
-  await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
+  await page.getByText("Apex Circuit", { exact: true }).first().waitFor();
   await track.click();
   await page
     .locator(".pg-picker input")
-    .setInputFiles("demo/race-event/breakwater.snapshot.json");
-  await page.getByText("breakwater.snapshot.json", { exact: true }).waitFor();
+    .setInputFiles("demo/race-event/apex-finals.snapshot.json");
+  await page.getByText("apex-finals.snapshot.json", { exact: true }).waitFor();
   await page.reload();
-  await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
+  await page.getByText("Apex Circuit", { exact: true }).first().waitFor();
   await track.click();
   await page.getByRole("button", { name: /^No Race Line/ }).click();
   await page.getByText(/No playable race line/).waitFor();
@@ -101,7 +101,7 @@ export async function checkPresets(page, base) {
     loop: true,
   });
   await track.click();
-  await page.getByRole("button", { name: /^Technical final/ }).click();
+  await page.getByRole("button", { name: /^Technical Challenge/ }).click();
   await press("Transparent");
   const overlay = page.locator('.lab-screen [data-presentation="transparent"]');
   await overlay.waitFor();
@@ -113,7 +113,7 @@ export async function checkPresets(page, base) {
     presentation: "transparent",
     showResetControl: false,
   });
-  assert.equal(await track.innerText(), "Technical final");
+  assert.equal(await track.innerText(), "Technical Challenge");
   await press("Dark");
   await page.getByText("Theme changed", { exact: true }).waitFor();
   const saved = await code();
@@ -124,7 +124,7 @@ export async function checkPresets(page, base) {
   await press("Settings");
   await press("JSON");
   assert.deepEqual(await code(), saved);
-  assert.equal(await track.innerText(), "Technical final");
+  assert.equal(await track.innerText(), "Technical Challenge");
   assert.equal(
     await button("Transparent").getAttribute("aria-pressed"),
     "true"
@@ -138,9 +138,9 @@ export async function checkPresets(page, base) {
   assert.equal((await code()).flight.speed, 3);
   await press("Interactive");
   assert.equal((await code()).scene3D, "daylight");
-  assert.equal(await track.innerText(), "Technical final");
+  assert.equal(await track.innerText(), "Technical Challenge");
   await press("Reset");
-  assert.equal(await track.innerText(), "Harbour Loop");
+  assert.equal(await track.innerText(), "Apex Circuit");
   assert.equal(await button("JavaScript").getAttribute("aria-pressed"), "true");
   await checkEdits(page, press);
 }

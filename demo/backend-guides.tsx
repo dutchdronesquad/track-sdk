@@ -100,7 +100,7 @@ TRACKDRAW_TEAM_ID=only-for-a-team-key`}
         <Snippet
           heading="Example answer, fictional data"
           code={`{
-  "data": [{ "id": "prj_harbour", "title": "Harbour Loop", "revision": 8 }],
+  "data": [{ "id": "prj_apex_circuit", "title": "Apex Circuit", "revision": 8 }],
   "pagination": { "next_cursor": null }
 }`}
         />
@@ -367,7 +367,7 @@ function Requests() {
             aria-controls="request-example"
             onClick={() => setActive(active === i ? -1 : i)}
           >
-            <b>GET</b>&nbsp; {path.replace("harbour", "{id}")}
+            <b>GET</b>&nbsp; {path.replace("apex-circuit", "{id}")}
           </button>,
           requestLabels[i],
         ])}
@@ -377,7 +377,7 @@ function Requests() {
           <>
             <p>
               Run curl on your server only. For personal keys omit team_id. Use
-              an authorised project ID instead of harbour.
+              an authorised project ID instead of apex-circuit.
             </p>
             <Samples
               key={active}
@@ -429,8 +429,8 @@ Accept: application/json`}
   "data": [
     {
       "type": "project",
-      "id": "prj_harbour",
-      "title": "Harbour Loop",
+      "id": "prj_apex_circuit",
+      "title": "Apex Circuit",
       "field": { "width": 46, "height": 32, "unit": "m" },
       "shape_count": 14,
       "updated_at": "2027-02-11T09:30:00.000Z"
@@ -454,9 +454,9 @@ Accept: application/json`}
   "data": {
     "type": "viewer_snapshot",
     "schema": "trackdraw.viewer-snapshot.v1",
-    "source": { "type": "project", "id": "prj_harbour" },
+    "source": { "type": "project", "id": "prj_apex_circuit" },
     "snapshot_id": "sha256:…",
-    "design": { "version": 2, "title": "Harbour Loop", "shapes": [] },
+    "design": { "version": 2, "title": "Apex Circuit", "shapes": [] },
     "assets": []
   },
   "meta": { "api_version": "v1" }

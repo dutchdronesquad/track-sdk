@@ -214,7 +214,7 @@ export function Gallery() {
 }
 
 const overlay = setups.livestream.options;
-const sample = "breakwater.snapshot.json";
+const sample = "apex-finals.snapshot.json";
 const overlayFiles = snippets(overlay, true);
 const source = (code: string) =>
   code.replace("./track.snapshot.json", "/" + sample);
@@ -262,7 +262,7 @@ function ExamplePreview({
         </label>
       )}
       {id === "article" && <p>Follow the line past the first gate.</p>}
-      {id === "club" && <p>Club night · Thursday at 19:00</p>}
+      {id === "club" && <p>Club Night · Thursday at 19:00</p>}
       {id === "hero" && <h2>Lowland Open</h2>}
       <Screen host={host} state={state} error={error} />
       {id === "article" && <p>Watch the turn into the finish.</p>}
@@ -373,7 +373,7 @@ function Detail({ card }: { card: Card }) {
               }
               files={{
                 JavaScript: `const viewer = await mountTrack("#track", {
-  source: "/breakwater.snapshot.json",
+  source: "/apex-finals.snapshot.json",
   presentation: "transparent",
   showResetControl: false,
 });`,

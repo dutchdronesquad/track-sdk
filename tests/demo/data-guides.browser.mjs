@@ -32,7 +32,7 @@ export async function checkDataGuides(browser, base) {
       });
     if (path === "/local.css")
       return route.fulfill({ contentType: "text/css", body: css });
-    if (path === "/harbour.tdviewer.zip")
+    if (path === "/apex-circuit.tdviewer.zip")
       return route.fulfill({ contentType: "application/zip", body: zip });
     return route.fulfill({
       path: "demo/dist/client" + path + (path.includes(".") ? "" : ".html"),
@@ -60,7 +60,7 @@ export async function checkDataGuides(browser, base) {
     const status = page.locator(".file-check [role=status]");
     assert.match(await status.innerText(), /design.shapes.0.width/);
     await button("Restore the sample").press("Enter");
-    assert.match(await status.innerText(), /Harbour Loop/);
+    assert.match(await status.innerText(), /Apex Circuit/);
     await button("Invalid width").click();
     assert.match(await status.innerText(), /A gate needs a width above 0/);
     await button("Wrong version").press("Enter");
@@ -99,7 +99,7 @@ export async function checkDataGuides(browser, base) {
     await (
       await picker
     ).setFiles({
-      name: "harbour.tdviewer.zip",
+      name: "apex-circuit.tdviewer.zip",
       buffer: sample,
       mimeType: "application/zip",
     });
@@ -166,7 +166,7 @@ export async function checkDataGuides(browser, base) {
         }
       };
       const bytes = new Uint8Array(
-        await (await fetch("./harbour.tdviewer.zip")).arrayBuffer()
+        await (await fetch("./apex-circuit.tdviewer.zip")).arrayBuffer()
       );
       const source = readViewerArchive(bytes);
       assertViewerSnapshotSupported(source.snapshot);
@@ -205,7 +205,7 @@ export async function checkDataGuides(browser, base) {
       ];
     }, json);
     assert.deepEqual(checks, [
-      "Harbour Loop",
+      "Apex Circuit",
       46,
       "gate",
       true,
@@ -262,7 +262,7 @@ export async function checkDataGuides(browser, base) {
     await button("Reset").click();
     await button("Settings").click();
     await page.waitForFunction(() => window.localUrls.size === 0);
-    await page.getByText("Harbour Loop", { exact: true }).first().waitFor();
+    await page.getByText("Apex Circuit", { exact: true }).first().waitFor();
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
   } finally {

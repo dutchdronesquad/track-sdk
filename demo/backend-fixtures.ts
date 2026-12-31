@@ -1,7 +1,7 @@
-import snapshot from "./race-event/harbour.snapshot.json" with { type: "json" };
+import snapshot from "./race-event/apex-circuit.snapshot.json" with { type: "json" };
 const project = {
   type: "project",
-  id: "harbour",
+  id: "apex-circuit",
   title: snapshot.design.title,
   field: {
     width: snapshot.design.field.width,
@@ -34,7 +34,7 @@ export const answers = [
       project_access: {
         mode: "selected",
         teamId: "club",
-        projectIds: ["harbour", "breakwater"],
+        projectIds: ["apex-circuit", "apex-finals"],
       },
     },
     meta,
@@ -59,8 +59,8 @@ export const answers = [
 export const paths = [
   "/me",
   "/projects",
-  "/projects/harbour",
-  "/projects/harbour/viewer-snapshot",
+  "/projects/apex-circuit",
+  "/projects/apex-circuit/viewer-snapshot",
 ];
 export function curl(index: number) {
   const args =

@@ -11,8 +11,8 @@ type Layout = (typeof layouts)[number];
 export const sampleFile = (layout: Layout) => layout.id + ".snapshot.json";
 type Problem = { name: string; detail: string };
 const samples = [
-  ["harbour", "outdoor"],
-  ["breakwater", "outdoor"],
+  ["apex-circuit", "outdoor"],
+  ["apex-finals", "outdoor"],
   ["club", "indoor"],
   ["no-line", "to test a missing flight"],
   ["technical", ""],

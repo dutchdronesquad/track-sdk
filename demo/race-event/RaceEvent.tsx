@@ -34,7 +34,7 @@ const actions = ["choose", "publish", "edit", "fail", "retry"] as const;
 // The final is published at revision 12. The management preview shows the
 // next draft. All other revisions and venues render directly from the viewer.
 function trackPoster(copy: Copy, round: Round | undefined, narrow: boolean) {
-  if (copy.id !== "breakwater" || copy.revision !== (round ? 12 : 13)) return;
+  if (copy.id !== "apex-finals" || copy.revision !== (round ? 12 : 13)) return;
   if (copy.scene !== "daylight" && copy.scene !== "hall") return;
   const daylight = copy.scene === "daylight";
   if (round && !narrow) return daylight ? liveLight : liveDark;
@@ -47,7 +47,7 @@ function Track({ copy, round }: { copy: Copy; round?: Round }) {
   const poster = interacted ? undefined : trackPoster(copy, round, narrow);
   const options = useMemo<MountTrackOptions>(() => {
     const { width, height } = copy.snapshot.design.field;
-    const breakwater = copy.id === "breakwater";
+    const apexFinals = copy.id === "apex-finals";
     const d = Math.max(width, height) * (narrow ? 1.25 : 0.83);
     const wide = round && !narrow;
     return {
@@ -60,7 +60,7 @@ function Track({ copy, round }: { copy: Copy; round?: Round }) {
       showViewControls: false,
       controls: false,
       flight: round ? {} : undefined,
-      camera3D: breakwater
+      camera3D: apexFinals
         ? {
             target: [23, 0, wide ? 17 : 16.5],
             position: wide ? [23, 24, 46] : [23, 32, 48],

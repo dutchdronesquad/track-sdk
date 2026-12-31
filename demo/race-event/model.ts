@@ -1,7 +1,7 @@
 import { validateViewerDesignSnapshot } from "@trackdraw/schema";
 import { getViewerSnapshotId } from "@trackdraw/schema/snapshot/identity";
-import harbour from "./harbour.snapshot.json";
-import breakwater from "./breakwater.snapshot.json";
+import apexCircuit from "./apex-circuit.snapshot.json";
+import apexFinals from "./apex-finals.snapshot.json";
 import club from "./club.snapshot.json";
 
 function project(id: string, revision: number, data: unknown) {
@@ -9,8 +9,8 @@ function project(id: string, revision: number, data: unknown) {
   return { id, revision, title: snapshot.design.title!, snapshot };
 }
 export const projects = [
-  project("harbour", 8, harbour),
-  project("breakwater", 12, breakwater),
+  project("apex-circuit", 8, apexCircuit),
+  project("apex-finals", 12, apexFinals),
   project("club", 4, club),
 ];
 export type Project = (typeof projects)[number];
@@ -51,12 +51,12 @@ export const initialRace: Race = {
   projects,
   entries: {
     Qualifying: {
-      id: "harbour",
+      id: "apex-circuit",
       scene: "daylight",
       stage: "published",
       saved: { ...projects[0], scene: "daylight" },
     },
-    Final: { id: "breakwater", scene: "daylight", stage: "choose" },
+    Final: { id: "apex-finals", scene: "daylight", stage: "choose" },
   },
   requests: [
     {
