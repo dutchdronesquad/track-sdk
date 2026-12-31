@@ -58,15 +58,17 @@ try {
       return route.fulfill({
         path:
           "demo/race-event/" +
-          (path.endsWith("final") ? "breakwater" : "harbour") +
+          (path.endsWith("final") ? "apex-finals" : "apex-circuit") +
           ".snapshot.json",
       });
-    if (path === "/breakwater.snapshot.json")
+    if (path === "/apex-finals.snapshot.json")
       return route.fulfill({
-        path: "demo/race-event/breakwater.snapshot.json",
+        path: "demo/race-event/apex-finals.snapshot.json",
       });
-    if (path === "/harbour.snapshot.json")
-      return route.fulfill({ path: "demo/race-event/harbour.snapshot.json" });
+    if (path === "/apex-circuit.snapshot.json")
+      return route.fulfill({
+        path: "demo/race-event/apex-circuit.snapshot.json",
+      });
     if (
       path === "/vendor/trackdraw-viewer.css" ||
       path === "/vendor/trackdraw-viewer.global.js"
@@ -105,7 +107,7 @@ try {
         await row.click();
         const path = (await row.innerText())
           .replace(/^GET\s+/, "")
-          .replace("{id}", "harbour");
+          .replace("{id}", "apex-circuit");
         assert.ok(
           (await page.locator("#request-example pre").innerText()).includes(
             "/api/v1" + path + "'"
@@ -256,7 +258,7 @@ try {
   await checkHomeLayout(page);
   assert.match(
     await page.locator(".starter code").textContent(),
-    /source: "\/harbour.snapshot.json"/
+    /source: "\/apex-circuit.snapshot.json"/
   );
   await page.locator(".live-demo .viewer-poster").waitFor();
   await page.locator(".live-demo .lab-screen").click();
@@ -363,6 +365,13 @@ try {
   const article = await checkExamples(page, base);
   const eventExample = await checkRace(page, base);
   await checkPresets(page, base);
+  for (const [legacy, title] of [
+    ["harbour", "Apex Circuit"],
+    ["breakwater", "Apex Finals"],
+  ]) {
+    await page.goto(base + "/playground?track=" + legacy);
+    await page.locator(".pg-track>button").filter({ hasText: title }).waitFor();
+  }
   await page.goto(base + "/explorer");
   await page.getByRole("heading", { name: "State now" }).waitFor();
   for (const width of [390, 1440]) {
@@ -407,7 +416,7 @@ try {
   const scene = page.getByRole("combobox", { name: "Scene", exact: true });
   await click("Settings");
   await page.locator(".pg-track>button").click();
-  await page.getByRole("button", { name: /^Technical final/ }).click();
+  await page.getByRole("button", { name: /^Technical Challenge/ }).click();
   await scene.selectOption("daylight");
   await page.getByLabel("Obstacle numbers").check();
   await click("Controls");
@@ -415,7 +424,7 @@ try {
   await page.getByRole("heading", { name: "State now" }).waitFor();
   assert.equal(
     await page.locator(".pg-track>button").innerText(),
-    "Technical final"
+    "Technical Challenge"
   );
   await click("Settings");
   assert.equal(await scene.inputValue(), "daylight");
@@ -423,7 +432,7 @@ try {
   await click("Reset");
   assert.equal(
     await page.locator(".pg-track>button").innerText(),
-    "Harbour Loop"
+    "Apex Circuit"
   );
   await scene.selectOption("hall");
   await click("Controls");
@@ -479,7 +488,7 @@ try {
   await click("Interactive");
   const download = page.waitForEvent("download");
   await page.locator(".pg-track>button").click();
-  await click("Download Harbour Loop");
+  await click("Download Apex Circuit");
   snapshot = await (await download).path();
   await page.keyboard.press("Escape");
   const examples = {};
@@ -564,7 +573,7 @@ try {
       if (format === "Inertia") {
         await click("final");
         await page
-          .getByRole("heading", { name: "Breakwater Final · Revision 12" })
+          .getByRole("heading", { name: "Apex Finals · Revision 12" })
           .waitFor();
         await page.locator("canvas:visible").first().waitFor();
       }

@@ -7,9 +7,9 @@ import { ReferenceTable } from "./reference-table";
 import { Check } from "lucide-react";
 import { LocalTrack } from "./track-guides";
 import { downloadFile } from "./examples";
-import { harbourArchive } from "./archive-sample";
+import { apexCircuitArchive } from "./archive-sample";
 import { checkFile, checkJson } from "./track-check";
-import harbour from "./race-event/harbour.snapshot.json";
+import apexCircuit from "./race-event/apex-circuit.snapshot.json";
 import "./data-guides.css";
 
 function Downloads({ onOpen }: { onOpen?: () => void }) {
@@ -18,10 +18,10 @@ function Downloads({ onOpen }: { onOpen?: () => void }) {
   const [failed, setFailed] = useState(false);
   async function archive() {
     try {
-      const bytes = await harbourArchive();
+      const bytes = await apexCircuitArchive();
       downloadFile(
         new Blob([new Uint8Array(bytes)], { type: "application/zip" }),
-        "harbour.tdviewer.zip"
+        "apex-circuit.tdviewer.zip"
       );
       setFailed(false);
     } catch {
@@ -35,10 +35,10 @@ function Downloads({ onOpen }: { onOpen?: () => void }) {
           disabled={!ready}
           onClick={() =>
             downloadFile(
-              new Blob([JSON.stringify(harbour, null, 2)], {
+              new Blob([JSON.stringify(apexCircuit, null, 2)], {
                 type: "application/json",
               }),
-              "harbour.snapshot.json"
+              "apex-circuit.snapshot.json"
             )
           }
         >
@@ -61,20 +61,20 @@ function Downloads({ onOpen }: { onOpen?: () => void }) {
     </div>
   );
 }
-const sample = JSON.stringify(harbour, null, 2);
-const invalidGate = { ...harbour.design.shapes[0], width: -2.6 };
+const sample = JSON.stringify(apexCircuit, null, 2);
+const invalidGate = { ...apexCircuit.design.shapes[0], width: -2.6 };
 const broken = JSON.stringify({
-  ...harbour,
+  ...apexCircuit,
   design: {
-    ...harbour.design,
-    shapes: [invalidGate, ...harbour.design.shapes.slice(1)],
+    ...apexCircuit.design,
+    shapes: [invalidGate, ...apexCircuit.design.shapes.slice(1)],
   },
 });
 const excerpt = JSON.stringify(
   {
-    schema: harbour.schema,
+    schema: apexCircuit.schema,
     design: {
-      title: harbour.design.title,
+      title: apexCircuit.design.title,
       shapes: [{ kind: invalidGate.kind, width: invalidGate.width }],
     },
   },
@@ -82,7 +82,7 @@ const excerpt = JSON.stringify(
   2
 );
 const unsupported = JSON.stringify(
-  { ...harbour, schema: "trackdraw.viewer-snapshot.v9" },
+  { ...apexCircuit, schema: "trackdraw.viewer-snapshot.v9" },
   null,
   2
 );
@@ -250,7 +250,7 @@ for (const shape of design.shapes) console.log(shape.kind, shape.id);`}
 }
 const archiveModule = `import { mountTrack } from "@trackdraw/viewer";
 
-export async function showTrack(source = "./harbour.tdviewer.zip") {
+export async function showTrack(source = "./apex-circuit.tdviewer.zip") {
   const viewer = await mountTrack("#track", { source });
   return () => viewer.destroy();
 }

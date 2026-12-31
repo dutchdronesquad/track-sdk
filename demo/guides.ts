@@ -35,7 +35,7 @@ export const guides = {
       [
         "snapshot",
         "Add a track",
-        "Download harbour.snapshot.json into the public folder.",
+        "Download apex-circuit.snapshot.json into the public folder.",
       ],
       [
         "mount",

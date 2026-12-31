@@ -75,12 +75,12 @@ export const setups = {
     reasons: [
       ["Indoor scene", "Show the venue around the course."],
       [
-        "Club night",
+        "Club Night",
         "Keep times and directions outside the viewer so they stay readable.",
       ],
     ],
     css: "#track { height: 420px; border-radius: 12px; overflow: hidden; }",
-    markup: '<p>Club night · Thursday at 19:00</p>\n<div id="track"></div>',
+    markup: '<p>Club Night · Thursday at 19:00</p>\n<div id="track"></div>',
   },
   custom: {
     options: {
@@ -125,7 +125,7 @@ lap.oninput = () => viewer.flight.seek(lap.valueAsNumber);`,
     ],
     css: "#track { height: 420px; }\nselect { margin-bottom: 12px; }",
     markup:
-      '<select aria-label="Round" id="round">\n  <option value="breakwater">Breakwater Final</option>\n  <option value="harbour">Harbour Loop</option>\n</select>\n<div id="track"></div>',
+      '<select aria-label="Round" id="round">\n  <option value="apex-finals">Apex Finals</option>\n  <option value="apex-circuit">Apex Circuit</option>\n</select>\n<div id="track"></div>',
     script:
       'const round = document.querySelector("#round");\nround.onchange = () => viewer.setSource("/" + round.value + ".snapshot.json");',
   },

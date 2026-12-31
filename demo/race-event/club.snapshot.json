@@ -1,6 +1,6 @@
 {
   "schema": "trackdraw.viewer-snapshot.v1",
-  "snapshotId": "sha256:6758ac08f0657ebcf0ad0ce3f491658fd33cdeb5ed841856008e295f7385fe2e",
+  "snapshotId": "sha256:eb24237ffac89b4266ccf2b4c5b4c7e9b14f11440dc19e6b8b3da70cbbe5f5d0",
   "requiredViewer": {
     "schema": "trackdraw.viewer-snapshot.v1",
     "minRendererVersion": "0.1.0",
@@ -16,7 +16,7 @@
   },
   "design": {
     "version": 2,
-    "title": "Tuesday Whoop Night",
+    "title": "Club Night",
     "field": {
       "ceilingHeight": 7,
       "width": 24,

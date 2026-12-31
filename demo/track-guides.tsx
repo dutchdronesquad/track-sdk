@@ -70,7 +70,7 @@ function LoadStates() {
       </figure>
       <figure>
         <div>
-          <img alt="Harbour Loop" className="track-ready" src={daylight} />
+          <img alt="Apex Circuit" className="track-ready" src={daylight} />
         </div>
         <figcaption>
           <h3>Ready</h3>
@@ -206,7 +206,7 @@ function CameraPlan() {
   return (
     <figure className="camera-plan">
       <div>
-        <img src={plan} alt="Plan of Harbour Loop with the camera position" />
+        <img src={plan} alt="Plan of Apex Circuit with the camera position" />
         <svg aria-hidden viewBox="0 0 400 262">
           <path
             d="M200 236 L200 137"
@@ -239,7 +239,7 @@ export function Scenes() {
         {scenes.map(([scene, description]) => (
           <figure key={scene}>
             <a
-              href={playgroundPath("harbour", {
+              href={playgroundPath("apex-circuit", {
                 initialView: "3d",
                 scene3D: scene,
               })}
@@ -299,7 +299,7 @@ const camera3D = narrow ? phoneCamera : wideCamera;`}
       <div className="track-action">
         Find a camera by moving the track, then copy it.
         <a
-          href={playgroundPath("harbour", {
+          href={playgroundPath("apex-circuit", {
             initialView: "3d",
             scene3D: "daylight",
             camera3D,

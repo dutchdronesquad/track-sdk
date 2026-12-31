@@ -19,7 +19,7 @@ export async function checkHomeLayout(page) {
     );
     assert.equal(
       url.searchParams.get("track"),
-      phone ? "harbour" : "breakwater"
+      phone ? "apex-circuit" : "apex-finals"
     );
     assert.equal(JSON.parse(url.searchParams.get("options")).scene3D, scene);
     const header = page.locator(".portal-nav");

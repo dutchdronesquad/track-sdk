@@ -2,7 +2,7 @@ import { useDarkTheme } from "./use-dark-theme";
 import { useEffect, useState, type ReactNode } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import sampleTrack from "./assets/portal/qs-light.webp";
-import harbour from "./race-event/harbour.snapshot.json";
+import apexCircuit from "./race-event/apex-circuit.snapshot.json";
 import { downloadFile } from "./examples";
 import { Snippet } from "./guide-code";
 import { HeaderIcon } from "./header-icon";
@@ -22,7 +22,7 @@ const mainScript = (
 import "@trackdraw/viewer/static/trackdraw-viewer.css";
 
 await mountTrack("#track", {
-  source: "/harbour.snapshot.json",
+  source: "/apex-circuit.snapshot.json",
   initialView: "3d",
   scene3D: "${scene}",
 });`;
@@ -60,13 +60,13 @@ const standalone = `<link rel="stylesheet" href="/vendor/trackdraw-viewer.css">
 <script src="/vendor/trackdraw-viewer.global.js"></script>
 <script type="module">
   const viewer = await TrackDrawViewer.mountTrack("#track", {
-    source: "/harbour.snapshot.json",
+    source: "/apex-circuit.snapshot.json",
     initialView: "3d",
   });
 </script>`;
 const mountBody = `const abort = new AbortController();
   const pending = mountTrack(host, {
-    source: "/harbour.snapshot.json",
+    source: "/apex-circuit.snapshot.json",
     initialView: "3d",
     signal: abort.signal
   }).catch(error => {
@@ -149,15 +149,15 @@ export function QuickStart() {
             className="download-track"
             onClick={() =>
               downloadFile(
-                new Blob([JSON.stringify(harbour, null, 2)], {
+                new Blob([JSON.stringify(apexCircuit, null, 2)], {
                   type: "application/json",
                 }),
-                "harbour.snapshot.json"
+                "apex-circuit.snapshot.json"
               )
             }
           >
             <HeaderIcon name="file" size={16} />
-            Download harbour.snapshot.json
+            Download apex-circuit.snapshot.json
           </button>
         </Step>
         <Step index={2}>
@@ -191,7 +191,7 @@ export function QuickStart() {
       <div className="quick-result">
         <h3>You should see this</h3>
         <div className="quick-picture">
-          <img src={sampleTrack} alt="Harbour Loop in the TrackDraw viewer" />
+          <img src={sampleTrack} alt="Apex Circuit in the TrackDraw viewer" />
         </div>
         <p>
           Nothing there? Check that the file opens in your browser and that the
@@ -200,7 +200,7 @@ export function QuickStart() {
         <a href="/docs/troubleshooting#blank">More causes</a>
         <h3>Next</h3>
         <a
-          href={playgroundPath("harbour", {
+          href={playgroundPath("apex-circuit", {
             initialView: "3d",
             scene3D: scene,
           })}

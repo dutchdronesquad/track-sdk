@@ -17,8 +17,8 @@ export async function checkRace(page, base) {
     .getByRole("alert")
     .filter({ hasText: "still unpublished" })
     .waitFor();
-  await page.getByLabel("Harbour Loop", { exact: true }).check();
-  await page.getByLabel("Breakwater Final", { exact: true }).check();
+  await page.getByLabel("Apex Circuit", { exact: true }).check();
+  await page.getByLabel("Apex Finals", { exact: true }).check();
   await click("Publish revision 12");
   await click("Simulate a track edit");
   await click("Simulate failed refresh");
@@ -84,7 +84,7 @@ export async function checkRace(page, base) {
   const source = await page.locator("#react-example code").textContent();
   await click("Management");
   await page.locator(".failed button").click();
-  await page.getByText(/Visitors see Breakwater Final, revision 13/).waitFor();
+  await page.getByText(/Visitors see Apex Finals, revision 13/).waitFor();
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth),
     390

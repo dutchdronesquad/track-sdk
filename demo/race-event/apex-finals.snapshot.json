@@ -1,6 +1,6 @@
 {
   "schema": "trackdraw.viewer-snapshot.v1",
-  "snapshotId": "sha256:ed8184d866ace5ce7dae42428faabc954c2b798a9cc8e46271da881cf20a1f01",
+  "snapshotId": "sha256:3dfc755f4091fa0541802537ebab4fb25d681fd1a409e88d20147612d0d7e8a5",
   "requiredViewer": {
     "schema": "trackdraw.viewer-snapshot.v1",
     "minRendererVersion": "0.1.0",
@@ -18,7 +18,7 @@
   },
   "design": {
     "version": 2,
-    "title": "Breakwater Final",
+    "title": "Apex Finals",
     "field": {
       "width": 46,
       "height": 32,
@@ -143,7 +143,7 @@
         "height": 2
       },
       {
-        "id": "breakwater-race-line",
+        "id": "apex-finals-race-line",
         "x": 0,
         "y": 0,
         "rotation": 0,

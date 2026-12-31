@@ -133,19 +133,19 @@ function SettingsExample() {
 showRaceLineCurtain: ${sport.showRaceLineCurtain},`}
       />
       <figure>
-        <a href={playgroundPath("harbour", { ...sport, scene3D: "grid" })}>
-          <img className="grid" src={grid} alt="Harbour Loop on the grid" />
+        <a href={playgroundPath("apex-circuit", { ...sport, scene3D: "grid" })}>
+          <img className="grid" src={grid} alt="Apex Circuit on the grid" />
         </a>
         <figcaption>
           <strong>Grid.</strong> True positions, no venue.
         </figcaption>
       </figure>
       <figure>
-        <a href={playgroundPath("harbour", sport)}>
+        <a href={playgroundPath("apex-circuit", sport)}>
           <img
             className="alkmaar"
             src={alkmaar}
-            alt="Harbour Loop in Sportpaleis Alkmaar"
+            alt="Apex Circuit in Sportpaleis Alkmaar"
           />
         </a>
         <figcaption>
@@ -157,7 +157,7 @@ showRaceLineCurtain: ${sport.showRaceLineCurtain},`}
         Does a track look misplaced? Compare both. If it is also off in Grid,
         the cause is in the track.
       </p>
-      <a className="settings-open" href={playgroundPath("harbour", sport)}>
+      <a className="settings-open" href={playgroundPath("apex-circuit", sport)}>
         Open this in the Playground
       </a>
     </div>
@@ -254,7 +254,7 @@ const overlay = {
   showResetControl: false,
 } as const;
 const overlayCode = `const viewer = await mountTrack("#track", {
-  source: "/breakwater.snapshot.json",
+  source: "/apex-finals.snapshot.json",
   presentation: "transparent",
   showResetControl: false,
 });
@@ -293,12 +293,12 @@ export function Transparent() {
             <button
               type="button"
               className="overlay-start"
-              aria-label="Explore Breakwater in 3D"
+              aria-label="Explore Apex Finals in 3D"
               onClick={() => setActive(true)}
             >
               <img
                 src={poster}
-                alt="Breakwater, drawn on a page with its own background"
+                alt="Apex Finals, drawn on a page with its own background"
               />
             </button>
           )}

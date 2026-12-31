@@ -161,7 +161,7 @@ export function CustomControls() {
         <Snippet
           focus={/controls|flight/}
           code={`const viewer = await mountTrack("#track", {
-  source: "/harbour.snapshot.json",
+  source: "/apex-circuit.snapshot.json",
   view: "3d",
   controls: false,
   flight: {},

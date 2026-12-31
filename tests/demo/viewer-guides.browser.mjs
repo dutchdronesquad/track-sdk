@@ -40,12 +40,12 @@ export async function guideExamples(page, base) {
   const settings = await page.evaluate(() => window.copiedOptions);
   assert.equal(settings, await page.locator("#hide-curtain pre").textContent());
   output.Sportpaleis = `${imports}
-await mountTrack("#track",{source:"/harbour.snapshot.json",initialView:"3d",${settings}});`;
+await mountTrack("#track",{source:"/apex-circuit.snapshot.json",initialView:"3d",${settings}});`;
   const link = new URL(
     await page.getByText("Open this in the Playground").getAttribute("href"),
     base
   );
-  assert.equal(link.searchParams.get("track"), "harbour");
+  assert.equal(link.searchParams.get("track"), "apex-circuit");
   const options = JSON.parse(link.searchParams.get("options"));
   assert.deepEqual(options, {
     initialView: "3d",
@@ -76,7 +76,7 @@ await mountTrack("#track",{source:"/harbour.snapshot.json",initialView:"3d",${se
     await page.getByRole("button", { name, exact: true }).press("Enter");
     await page.locator(".overlay-track." + name).waitFor();
   }
-  await page.getByRole("button", { name: "Explore Breakwater in 3D" }).click();
+  await page.getByRole("button", { name: "Explore Apex Finals in 3D" }).click();
   await page.locator(".overlay-track canvas:visible").first().waitFor();
   await page.getByRole("button", { name: "Reset view", exact: true }).click();
   await fits();
@@ -118,10 +118,12 @@ resetButton.click();`;
     page.waitForEvent("download"),
     page.locator(".download-track").click(),
   ]);
-  assert.equal(sample.suggestedFilename(), "harbour.snapshot.json");
+  assert.equal(sample.suggestedFilename(), "apex-circuit.snapshot.json");
   assert.deepEqual(
     JSON.parse(await readFile(await sample.path(), "utf8")),
-    JSON.parse(await readFile("demo/race-event/harbour.snapshot.json", "utf8"))
+    JSON.parse(
+      await readFile("demo/race-event/apex-circuit.snapshot.json", "utf8")
+    )
   );
   const modulePanel = page
     .locator(".steps .example-code")
@@ -138,7 +140,7 @@ resetButton.click();`;
   await modulePanel.getByRole("button", { name: "Copy" }).click();
   output.QuickStart = await page.evaluate(() => window.copiedModule);
   assert.match(output.QuickStart, /static\/trackdraw-viewer.css/);
-  assert.match(output.QuickStart, /harbour.snapshot.json/);
+  assert.match(output.QuickStart, /apex-circuit.snapshot.json/);
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth),
     390
@@ -174,7 +176,7 @@ resetButton.click();`;
         jsx: "automatic",
       })
     ).code +
-    '\nimport { createRoot } from "react-dom/client";createRoot(document.querySelector("#track")).render(<Track source="/harbour.snapshot.json"/>);';
+    '\nimport { createRoot } from "react-dom/client";createRoot(document.querySelector("#track")).render(<Track source="/apex-circuit.snapshot.json"/>);';
   output.HTML = await page.locator("section:has(#html) pre").textContent();
   await page.setViewportSize(viewport);
   return output;
@@ -189,7 +191,7 @@ async function trackGuides(page, base) {
     `
 import { mountTrack as mount } from "@trackdraw/viewer";
 import "@trackdraw/viewer/static/trackdraw-viewer.css";
-const source = "/harbour.snapshot.json";
+const source = "/apex-circuit.snapshot.json";
 const signal = new AbortController().signal;
 const message = document.createElement("p");
 function showMessage(text) { throw new Error(text); }
@@ -203,7 +205,7 @@ ${loading}
 }
 await open();
 ${replace}
-await show("/breakwater.snapshot.json");
+await show("/apex-finals.snapshot.json");
 if (message.textContent) throw new Error(message.textContent);
 `,
     { loader: "ts" }
@@ -229,7 +231,7 @@ if (message.textContent) throw new Error(message.textContent);
   await page.locator(".local-track [role=alert]").waitFor();
   await page
     .locator(".track-action input")
-    .setInputFiles("demo/race-event/harbour.snapshot.json");
+    .setInputFiles("demo/race-event/apex-circuit.snapshot.json");
   await page.locator(".local-track canvas:visible").first().waitFor();
   await checkWidth();
   await page
@@ -252,7 +254,7 @@ if (message.textContent) throw new Error(message.textContent);
     await page.locator(".track-action a").getAttribute("href"),
     base
   );
-  assert.equal(link.searchParams.get("track"), "harbour");
+  assert.equal(link.searchParams.get("track"), "apex-circuit");
   assert.deepEqual(JSON.parse(link.searchParams.get("options")).camera3D, {
     position: [23, 32, 48],
     target: [23, 0, 16],

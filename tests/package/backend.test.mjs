@@ -37,25 +37,25 @@ test("the server examples reject a concurrent edit and keep the published copy r
   assert.equal((await listProjects("page_one")).next, "page_two");
   const draft = {
     version: 1,
-    source: { type: "project", projectId: "harbour" },
+    source: { type: "project", projectId: "apex-circuit" },
     options: { scene3D: "alkmaar" },
   };
-  const published = await candidate(draft, "harbour", 8);
+  const published = await candidate(draft, "apex-circuit", 8);
   await assert.rejects(
-    candidate(draft, "harbour", 8),
+    candidate(draft, "apex-circuit", 8),
     /Review the new revision/
   );
-  await assert.rejects(candidate(draft, "harbour", 8), {
+  await assert.rejects(candidate(draft, "apex-circuit", 8), {
     status: 429,
     retryAfterSeconds: 30,
   });
   await assert.rejects(
-    candidate({ ...draft, options: { scene3D: "unknown" } }, "harbour", 8)
+    candidate({ ...draft, options: { scene3D: "unknown" } }, "apex-circuit", 8)
   );
   const options = await readEvent(published.record, {
     loadSnapshot: async () => published.snapshot,
   });
-  assert.equal(options.source.design.title, "Harbour Loop");
+  assert.equal(options.source.design.title, "Apex Circuit");
   assert.ok(!JSON.stringify(options).includes('"projectId"'));
 });
 
